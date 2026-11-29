@@ -558,8 +558,8 @@ CloseButton.Position=UDim2.new(1,-dimensions.ContentPaddingX-Theme.Sizes.
 HeaderActionSize-Theme.Sizes.HeaderActionGap,0.5,0)self.DestroyButton.Position=
 UDim2.new(1,-dimensions.ContentPaddingX,0.5,0)self.ContentScroll.Position=UDim2.
 fromOffset(0,dimensions.HeaderHeight)self.ContentScroll.Size=UDim2.new(1,0,1,-
-dimensions.HeaderHeight)for _,tab in self._tabs do tab.Page.Position=UDim2.
-fromOffset(0,dimensions.HeaderHeight)tab.Page.Size=UDim2.new(1,0,1,-dimensions.
+dimensions.HeaderHeight)for _,tab in self._tabs do tab.Fade.Position=UDim2.
+fromOffset(0,dimensions.HeaderHeight)tab.Fade.Size=UDim2.new(1,0,1,-dimensions.
 HeaderHeight)tab.Button.Size=UDim2.new(1,0,0,dimensions.TabHeight)tab.Label.
 Visible=true self:_BindLocale(tab.Label,'Text',function()local text=self:
 _Translate(tab.Name)if not self.Compact then return text end local length=utf8.
@@ -1379,49 +1379,53 @@ tabName then selected=tab break end end assert(selected,'Unknown tab: '..tabName
 _CloseDropdown()self:_CancelSlider()local focused=UserInputService:
 GetFocusedTextBox()if focused then focused:ReleaseFocus()end self.ContentScroll.
 Visible=false for _,tab in self._tabs do local active=tab==selected tab.Page.
-Visible=active self:_Animate(tab.Button,Theme.Motion.Fast,{BackgroundColor3=
-active and'TabSelected'or'TabHover',BackgroundTransparency=active and 0 or 1})
-self:_Animate(tab.Label,Theme.Motion.Fast,{TextColor3=active and'Text'or
-'TextSecondary'})tab.Button:SetAttribute('Selected',active)end self.ActiveTab=
-selected self:_BindLocale(self.HeaderTitle,'Text',tabName)self:_BindLocale(self.
-HeaderSubtitle,'Text',function()return self:_Translate(self.Title)..' / '..self:
-_Translate(tabName)end)self.Gui:SetAttribute('ActiveTab',tabName)if changed then
-selected.Fade.GroupTransparency=1 self:_Animate(selected.Fade,Theme.Motion.Enter
-,{GroupTransparency=0})end end function Library:AddTab(config:{name:string}):any
-assert(type(config)=='table','AddTab expects a configuration table')local
-tabName=config.name assert(type(tabName)=='string'and#tabName>0 and#tabName<=60,
-'Tab name must be 1 to 60 bytes')for _,tab in self._tabs do assert(tab.Name~=
-tabName,'Duplicate tab: '..tabName)end self:CreateSidebar({})self:
-CreateContentArea({})local button=create('TextButton',{Name=tabName..'Tab',
-Parent=self.Navigation,Size=UDim2.new(1,0,0,43),Text='',BackgroundColor3=
-'TabHover',BackgroundTransparency=1,BorderSizePixel=0,AutoButtonColor=false,
-LayoutOrder=#self._tabs+1})corner(button,7)local textLabel=label(button,'Label',
-tabName,12,'TextSecondary',UDim2.new(1,-30,1,0),UDim2.fromOffset(17,0))local
-page=create('ScrollingFrame',{Name=tabName,Parent=self.Content,Size=self.
-ContentScroll.Size,Position=self.ContentScroll.Position,BackgroundTransparency=1
-,BorderSizePixel=0,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize
-.Y,ScrollBarThickness=5,ScrollBarImageColor3='Border',ScrollingDirection=Enum.
-ScrollingDirection.Y,ClipsDescendants=true,Visible=false})page:SetAttribute(
-'ConfigScope',tabName)create('UIPadding',{Parent=page,PaddingBottom=UDim.new(0,
-Theme.Sizes.ContentPaddingBottom)})self:_Connect(page:GetPropertyChangedSignal(
-'CanvasPosition'),function()self:_CloseDropdown()end)local fade=create(
-'CanvasGroup',{Name='PageTransition',Parent=page,BackgroundTransparency=1,
-BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y})
-create('UIPadding',{Name='StrokeClearance',Parent=fade,PaddingBottom=UDim.new(0,
-4)})local columns=self:CreateColumns({parent=fade})local tab={Name=tabName,
-Button=button,Label=textLabel,Page=page,Fade=fade,MainColumn=columns.MainColumn,
-OtherColumn=columns.OtherColumn,Columns=columns.Columns}table.insert(self._tabs,
-tab)self:_Connect(button.Activated,function()if not self._popup then self:
-SelectTab(tabName)end end)self:_Connect(button.MouseEnter,function()if self.
-ActiveTab~=tab then self:_Animate(button,Theme.Motion.Fast,{BackgroundColor3=
-'TabHover',BackgroundTransparency=0})end end)self:_Connect(button.MouseLeave,
-function()local active=self.ActiveTab==tab self:_Animate(button,Theme.Motion.
+Visible=active tab.Fade.Visible=active self:_Animate(tab.Button,Theme.Motion.
 Fast,{BackgroundColor3=active and'TabSelected'or'TabHover',
-BackgroundTransparency=active and 0 or 1})end)self:_ApplyLayout()if not self.
-ActiveTab then self:SelectTab(tabName)else page.Visible=false end return tab end
-function Library:SetLanguage(language:string)assert(language=='English'or
-language=='\u{7b80}\u{4f53}\u{4e2d}\u{6587}','Unsupported language')if self.
-_destroyed then return end self.Language=language self:_RefreshLocale()self.Gui:
+BackgroundTransparency=active and 0 or 1})self:_Animate(tab.Label,Theme.Motion.
+Fast,{TextColor3=active and'Text'or'TextSecondary'})tab.Button:SetAttribute(
+'Selected',active)end self.ActiveTab=selected self:_BindLocale(self.HeaderTitle,
+'Text',tabName)self:_BindLocale(self.HeaderSubtitle,'Text',function()return self
+:_Translate(self.Title)..' / '..self:_Translate(tabName)end)self.Gui:
+SetAttribute('ActiveTab',tabName)if changed then selected.Fade.GroupTransparency
+=1 self:_Animate(selected.Fade,Theme.Motion.Enter,{GroupTransparency=0})end end
+function Library:AddTab(config:{name:string}):any assert(type(config)=='table',
+'AddTab expects a configuration table')local tabName=config.name assert(type(
+tabName)=='string'and#tabName>0 and#tabName<=60,'Tab name must be 1 to 60 bytes'
+)for _,tab in self._tabs do assert(tab.Name~=tabName,'Duplicate tab: '..tabName)
+end self:CreateSidebar({})self:CreateContentArea({})local button=create(
+'TextButton',{Name=tabName..'Tab',Parent=self.Navigation,Size=UDim2.new(1,0,0,43
+),Text='',BackgroundColor3='TabHover',BackgroundTransparency=1,BorderSizePixel=0
+,AutoButtonColor=false,LayoutOrder=#self._tabs+1})corner(button,7)local
+textLabel=label(button,'Label',tabName,12,'TextSecondary',UDim2.new(1,-30,1,0),
+UDim2.fromOffset(17,0))local fade=create('CanvasGroup',{Name='PageTransition',
+Parent=self.Content,Size=self.ContentScroll.Size,Position=self.ContentScroll.
+Position,BackgroundTransparency=1,BorderSizePixel=0,AutomaticSize=Enum.
+AutomaticSize.None,Visible=false})local page=create('ScrollingFrame',{Name=
+tabName,Parent=fade,Size=UDim2.fromScale(1,1),Position=UDim2.new(),
+BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(),
+AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=5,
+ScrollBarImageColor3='Border',ScrollingDirection=Enum.ScrollingDirection.Y,
+ClipsDescendants=true,Visible=false})page:SetAttribute('ConfigScope',tabName)
+create('UIPadding',{Parent=page,PaddingBottom=UDim.new(0,Theme.Sizes.
+ContentPaddingBottom)})self:_Connect(page:GetPropertyChangedSignal(
+'CanvasPosition'),function()self:_CloseDropdown()end)local body=create('Frame',{
+Name='PageContent',Parent=page,BackgroundTransparency=1,BorderSizePixel=0,Size=
+UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y})create('UIPadding',{Name=
+'StrokeClearance',Parent=body,PaddingBottom=UDim.new(0,4)})local columns=self:
+CreateColumns({parent=body})local tab={Name=tabName,Button=button,Label=
+textLabel,Page=page,Fade=fade,MainColumn=columns.MainColumn,OtherColumn=columns.
+OtherColumn,Columns=columns.Columns}table.insert(self._tabs,tab)self:_Connect(
+button.Activated,function()if not self._popup then self:SelectTab(tabName)end
+end)self:_Connect(button.MouseEnter,function()if self.ActiveTab~=tab then self:
+_Animate(button,Theme.Motion.Fast,{BackgroundColor3='TabHover',
+BackgroundTransparency=0})end end)self:_Connect(button.MouseLeave,function()
+local active=self.ActiveTab==tab self:_Animate(button,Theme.Motion.Fast,{
+BackgroundColor3=active and'TabSelected'or'TabHover',BackgroundTransparency=
+active and 0 or 1})end)self:_ApplyLayout()if not self.ActiveTab then self:
+SelectTab(tabName)else page.Visible=false end return tab end function Library:
+SetLanguage(language:string)assert(language=='English'or language==
+'\u{7b80}\u{4f53}\u{4e2d}\u{6587}','Unsupported language')if self._destroyed
+then return end self.Language=language self:_RefreshLocale()self.Gui:
 SetAttribute('MoonLanguage',language)for _,binding in self._settingsText or{}do
 binding.Instance[binding.Property]=if language==
 '\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then binding.Chinese else binding.English end
