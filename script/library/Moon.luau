@@ -927,23 +927,23 @@ SliderHitHeight-Theme.Sizes.SliderTrackHeight)/2 row.Size=UDim2.new(1,0,0,y+size
 .SliderHitHeight)hit.Size=UDim2.new(1,0,0,size.SliderHitHeight)hit.Position=
 UDim2.fromOffset(0,y)output.Size=UDim2.fromOffset(size.SliderValueWidth,size.
 SliderValueHeight)local colorWidth=if component.Colorpicker and not component.
-Colorpicker._dead then 37 else 0 output.Position=UDim2.new(1,-colorWidth,0,0)
-sliderLabel.Size=UDim2.new(1,-size.SliderValueWidth-colorWidth-8,0,Theme.Sizes.
-LabelHeight)end local cancelEdit=false component:Connect(output.Focused,function
-()cancelEdit=false output.TextTruncate=Enum.TextTruncate.None output.Text=
-formatNumber(component.Value)output.CursorPosition=#output.Text+1 component:
-Tween(outputStroke,Theme.Motion.Fast,{Color='Accent'})end)component:Connect(
-output.InputBegan,function(input:InputObject)if input.KeyCode==Enum.KeyCode.
-Escape then cancelEdit=true output:ReleaseFocus()end end)component:Connect(
-output.FocusLost,function(_enterPressed:boolean,input:InputObject?)if component.
-_dead then return end output.TextTruncate=Enum.TextTruncate.AtEnd local
-cancelled=cancelEdit or(input and input.KeyCode==Enum.KeyCode.Escape)cancelEdit=
-false local parsed=tonumber(output.Text)if cancelled or#output.Text>32 or not
-finite(parsed)then output.Text=formatValue(component.Value)component:Tween(
-outputStroke,Theme.Motion.Fast,{Color=cancelled and'DropdownBorder'or'Danger'})
-return end local before=component.Value component:Set(parsed::number,false)
+Colorpicker._dead then 37 else 0 output.Position=UDim2.new(1,0,0,0)sliderLabel.
+Size=UDim2.new(1,-size.SliderValueWidth-colorWidth-8,0,Theme.Sizes.LabelHeight)
+end local cancelEdit=false component:Connect(output.Focused,function()cancelEdit
+=false output.TextTruncate=Enum.TextTruncate.None output.Text=formatNumber(
+component.Value)output.CursorPosition=#output.Text+1 component:Tween(
+outputStroke,Theme.Motion.Fast,{Color='Accent'})end)component:Connect(output.
+InputBegan,function(input:InputObject)if input.KeyCode==Enum.KeyCode.Escape then
+cancelEdit=true output:ReleaseFocus()end end)component:Connect(output.FocusLost,
+function(_enterPressed:boolean,input:InputObject?)if component._dead then return
+end output.TextTruncate=Enum.TextTruncate.AtEnd local cancelled=cancelEdit or(
+input and input.KeyCode==Enum.KeyCode.Escape)cancelEdit=false local parsed=
+tonumber(output.Text)if cancelled or#output.Text>32 or not finite(parsed)then
 output.Text=formatValue(component.Value)component:Tween(outputStroke,Theme.
-Motion.Fast,{Color='DropdownBorder'})if component.Value~=before then selfOwner:
+Motion.Fast,{Color=cancelled and'DropdownBorder'or'Danger'})return end local
+before=component.Value component:Set(parsed::number,false)output.Text=
+formatValue(component.Value)component:Tween(outputStroke,Theme.Motion.Fast,{
+Color='DropdownBorder'})if component.Value~=before then selfOwner:
 _ControlChanged(component)invoke(callback,component.Value)end end)component.
 Resize()component:Set(component.Value,false,true)self:_BindLocale(output,'Text',
 function()return if output:IsFocused()then formatNumber(component.Value)else
@@ -957,45 +957,46 @@ Destroy()end end component:Destroy()error(picker,0)end component.Colorpicker=
 picker picker.Row:FindFirstChild('Label').Visible=false picker.Row.AnchorPoint=
 Vector2.new(1,0)picker.Resize=function()local size=self.Compact and Theme.Mobile
 or Theme.Sizes picker.Row.Size=UDim2.fromOffset(29,22)picker.Row.Position=UDim2.
-new(1,0,0,(math.max(Theme.Sizes.LabelHeight,size.SliderValueHeight)-22)/2)end
-picker.Resize()component.Resize()end return component end function Library:
-_CloseDropdown(instant:boolean?)local popover=self._openDropdown self.
-_openDropdown=nil if popover then for _,connection in popover.Connections do
-connection:Disconnect()end if popover.Cleanup then popover.Cleanup()end popover.
-Owner.Trigger:SetAttribute('Expanded',false)popover.Layer=self.PopoverLayer self
-:_RetireView(popover,instant)end if instant then self:_FinishClosingViews(self.
-PopoverLayer)end if self.PopoverLayer and not popover and not next(self.
-_closingViews or{})then self.PopoverLayer.Visible=false end end function Library
-:_OpenDropdown(component:any)if self._popup or(self.ModalLayer and self.
-ModalLayer.Visible)then return end if self._openDropdown and self._openDropdown.
-Owner==component then self:_CloseDropdown()return end self:_CloseDropdown(true)
-if component._dead or not self._visible then return end local trigger=component.
-Trigger local rootPosition=self.Root.AbsolutePosition local rootSize=self.Root.
-AbsoluteSize local bounds=trigger.AbsolutePosition-rootPosition local scale=self
-.Scale.Scale local width=trigger.AbsoluteSize.X local available=math.max(1,
-rootSize.Y-2*Theme.Sizes.ViewportMargin)local optionHeight=self.Compact and
-Theme.Mobile.DropdownHeight or Theme.Sizes.DropdownHeight local optionCount=#
-component.Options local visibleOptions=math.min(optionCount,Theme.Sizes.
-DropdownVisibleOptions)local canvasHeight=optionCount*optionHeight+math.max(0,
-optionCount-1)*2+8 local logicalHeight=math.min(visibleOptions*optionHeight+math
-.max(0,visibleOptions-1)*2+8,available/scale)local scrollable=canvasHeight>
-logicalHeight+0.5 local dismiss=create('TextButton',{Name='DismissArea',Parent=
-self.PopoverLayer,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
-BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=1})local host=create(
-'CanvasGroup',{Name='PopoverHost',Parent=self.PopoverLayer,Size=UDim2.
-fromOffset(width/scale,logicalHeight),BackgroundTransparency=1,BorderSizePixel=0
-})host.ZIndex=2 create('UIScale',{Parent=host,Scale=scale})local height=
-logicalHeight*scale local y=bounds.Y+trigger.AbsoluteSize.Y+Theme.Sizes.
-PopoverGap if y+height>rootSize.Y-Theme.Sizes.ViewportMargin then y=bounds.Y-
-height-Theme.Sizes.PopoverGap end local margin=Theme.Sizes.ViewportMargin host.
-Position=UDim2.fromOffset(math.clamp(bounds.X,margin,math.max(margin,rootSize.X-
-width-margin)),math.clamp(y,margin,math.max(margin,rootSize.Y-height-margin)))
-local menu=create('ScrollingFrame',{Name='DropdownList',Parent=host,Size=UDim2.
-fromScale(1,1),BackgroundColor3='Dropdown',BackgroundTransparency=Theme.
-Transparency.Dropdown,BorderSizePixel=0,CanvasSize=UDim2.fromOffset(0,
-canvasHeight),AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingEnabled=
-scrollable,ScrollBarThickness=if scrollable then Theme.Sizes.DropdownScrollBar
-else 0,ScrollBarImageColor3='TextSecondary',ScrollBarImageTransparency=0.2,
+new(1,-size.SliderValueWidth-8,0,(math.max(Theme.Sizes.LabelHeight,size.
+SliderValueHeight)-22)/2)end picker.Resize()component.Resize()end return
+component end function Library:_CloseDropdown(instant:boolean?)local popover=
+self._openDropdown self._openDropdown=nil if popover then for _,connection in
+popover.Connections do connection:Disconnect()end if popover.Cleanup then
+popover.Cleanup()end popover.Owner.Trigger:SetAttribute('Expanded',false)popover
+.Layer=self.PopoverLayer self:_RetireView(popover,instant)end if instant then
+self:_FinishClosingViews(self.PopoverLayer)end if self.PopoverLayer and not
+popover and not next(self._closingViews or{})then self.PopoverLayer.Visible=
+false end end function Library:_OpenDropdown(component:any)if self._popup or(
+self.ModalLayer and self.ModalLayer.Visible)then return end if self.
+_openDropdown and self._openDropdown.Owner==component then self:_CloseDropdown()
+return end self:_CloseDropdown(true)if component._dead or not self._visible then
+return end local trigger=component.Trigger local rootPosition=self.Root.
+AbsolutePosition local rootSize=self.Root.AbsoluteSize local bounds=trigger.
+AbsolutePosition-rootPosition local scale=self.Scale.Scale local width=trigger.
+AbsoluteSize.X local available=math.max(1,rootSize.Y-2*Theme.Sizes.
+ViewportMargin)local optionHeight=self.Compact and Theme.Mobile.DropdownHeight
+or Theme.Sizes.DropdownHeight local optionCount=#component.Options local
+visibleOptions=math.min(optionCount,Theme.Sizes.DropdownVisibleOptions)local
+canvasHeight=optionCount*optionHeight+math.max(0,optionCount-1)*2+8 local
+logicalHeight=math.min(visibleOptions*optionHeight+math.max(0,visibleOptions-1)*
+2+8,available/scale)local scrollable=canvasHeight>logicalHeight+0.5 local
+dismiss=create('TextButton',{Name='DismissArea',Parent=self.PopoverLayer,Size=
+UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Text='',
+AutoButtonColor=false,ZIndex=1})local host=create('CanvasGroup',{Name=
+'PopoverHost',Parent=self.PopoverLayer,Size=UDim2.fromOffset(width/scale,
+logicalHeight),BackgroundTransparency=1,BorderSizePixel=0})host.ZIndex=2 create(
+'UIScale',{Parent=host,Scale=scale})local height=logicalHeight*scale local y=
+bounds.Y+trigger.AbsoluteSize.Y+Theme.Sizes.PopoverGap if y+height>rootSize.Y-
+Theme.Sizes.ViewportMargin then y=bounds.Y-height-Theme.Sizes.PopoverGap end
+local margin=Theme.Sizes.ViewportMargin host.Position=UDim2.fromOffset(math.
+clamp(bounds.X,margin,math.max(margin,rootSize.X-width-margin)),math.clamp(y,
+margin,math.max(margin,rootSize.Y-height-margin)))local menu=create(
+'ScrollingFrame',{Name='DropdownList',Parent=host,Size=UDim2.fromScale(1,1),
+BackgroundColor3='Dropdown',BackgroundTransparency=Theme.Transparency.Dropdown,
+BorderSizePixel=0,CanvasSize=UDim2.fromOffset(0,canvasHeight),
+AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingEnabled=scrollable,
+ScrollBarThickness=if scrollable then Theme.Sizes.DropdownScrollBar else 0,
+ScrollBarImageColor3='TextSecondary',ScrollBarImageTransparency=0.2,
 ScrollingDirection=Enum.ScrollingDirection.Y,ClipsDescendants=true})corner(menu,
 Theme.Radius.Dropdown)stroke(menu,'DropdownBorder')create('UIPadding',{Parent=
 menu,PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,if scrollable then 8 else
