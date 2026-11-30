@@ -28,7 +28,7 @@ SliderFieldGap=4,SliderValueWidth=64,SliderValueHeight=26,SliderValueGap=10,
 InlineFieldWidth=0.48,SliderDragPointSize=14,DropdownHeight=34,
 DropdownVisibleOptions=5,DropdownScrollBar=2,InputHeight=34,LauncherSize=42,
 PopoverGap=6,ViewportMargin=10}),Mobile=table.freeze({Breakpoint=768,
-SidebarWidth=62,HeaderHeight=60,ContentPaddingX=13,ContentPaddingTop=15,
+SidebarWidth=140,HeaderHeight=60,ContentPaddingX=13,ContentPaddingTop=15,
 ContentPaddingBottom=24,ColumnGap=16,GroupGap=16,GroupHeaderHeight=43,
 GroupPaddingX=16,GroupPaddingTop=12,GroupPaddingBottom=12,ControlGap=12,
 ButtonHeight=36,ToggleRowHeight=40,ColorRowHeight=40,SliderHitHeight=32,
@@ -547,7 +547,7 @@ self.Navigation.Position=UDim2.fromOffset(0,dimensions.HeaderHeight)self.
 Navigation.Size=UDim2.new(1,0,1,-dimensions.HeaderHeight-76)self.
 NavigationPadding.PaddingLeft=UDim.new(0,self.Compact and 8 or 12)self.
 NavigationPadding.PaddingRight=self.NavigationPadding.PaddingLeft self.Avatar.
-Position=UDim2.fromOffset(self.Compact and 15 or 20,20)self.AccountName.Visible=
+Position=if self.Compact then UDim2.new(0.5,-17.5,0,20)else UDim2.fromOffset(20,20)self.AccountName.Visible=
 not self.Compact self.AccountExpiry.Visible=not self.Compact end if self.Header
 then self.Header.Size=UDim2.new(1,0,0,dimensions.HeaderHeight)self.HeaderTitle.
 Position=UDim2.fromOffset(dimensions.ContentPaddingX,self.Compact and 0 or 8)
@@ -563,10 +563,7 @@ fromOffset(0,dimensions.HeaderHeight)self.ContentScroll.Size=UDim2.new(1,0,1,-
 dimensions.HeaderHeight)for _,tab in self._tabs do tab.Fade.Position=UDim2.
 fromOffset(0,dimensions.HeaderHeight)tab.Fade.Size=UDim2.new(1,0,1,-dimensions.
 HeaderHeight)tab.Button.Size=UDim2.new(1,0,0,dimensions.TabHeight)tab.Label.
-Visible=true self:_BindLocale(tab.Label,'Text',function()local text=self:
-_Translate(tab.Name)if not self.Compact then return text end local length=utf8.
-len(text)local boundary=if length and length>3 then utf8.offset(text,4)else nil
-return if boundary then string.sub(text,1,boundary-1)else text end)tab.Label.
+Visible=true self:_BindLocale(tab.Label,'Text',tab.Name)tab.Label.
 Position=self.Compact and UDim2.fromOffset(6,0)or UDim2.fromOffset(17,0)tab.
 Label.Size=UDim2.new(1,self.Compact and-12 or-30,1,0)tab.Label.TextSize=(self.
 Compact and 10 or 12)*Theme.Sizes.FontScale tab.Label.TextXAlignment=self.
@@ -574,9 +571,8 @@ Compact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left end end self:
 _ResizeAdvancedLayers()for _,record in self._columns do record.Columns.Position=
 UDim2.fromOffset(dimensions.ContentPaddingX,dimensions.ContentPaddingTop)record.
 Columns.Size=UDim2.new(1,-2*dimensions.ContentPaddingX,0,0)record.Layout.
-FillDirection=self.Compact and Enum.FillDirection.Vertical or Enum.FillDirection
-.Horizontal record.Layout.Padding=UDim.new(0,dimensions.ColumnGap)local
-columnSize=self.Compact and UDim2.new(1,0,0,0)or UDim2.new(0.5,-dimensions.
+FillDirection=Enum.FillDirection.Horizontal record.Layout.Padding=UDim.new(0,dimensions.ColumnGap)local
+columnSize=UDim2.new(0.5,-dimensions.
 ColumnGap/2,0,0)record.MainColumn.Size=columnSize record.OtherColumn.Size=
 columnSize record.MainLayout.Padding=UDim.new(0,dimensions.GroupGap)record.
 OtherLayout.Padding=UDim.new(0,dimensions.GroupGap)end for _,group in self.
