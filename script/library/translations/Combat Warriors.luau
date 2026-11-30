@@ -6,6 +6,8 @@ return {
 		["Auto Fast Spawn"] = "自动快速重生",
 		["Utilities"] = "道具",
 		["Instant Use Utilities"] = "瞬间使用道具",
+		["Melee"] = "近战",
+		["Ranged"] = "远程",
 		["Ranged Modifications"] = "远程武器修改",
 		["Environment"] = "环境与镜头",
 		["Servers"] = "服务器",
