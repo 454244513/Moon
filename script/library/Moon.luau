@@ -643,9 +643,25 @@ new(0,dimensions.GroupPaddingX),PaddingRight=UDim.new(0,dimensions.GroupPaddingX
 ),PaddingTop=UDim.new(0,dimensions.GroupPaddingTop),PaddingBottom=UDim.new(0,
 dimensions.GroupPaddingBottom)})local bodyLayout=list(body,dimensions.ControlGap
 )table.insert(self._groups,{Frame=group,Header=header,Padding=padding,Layout=
-bodyLayout})return body end function Library:CreateToggle(config:{flag:string?,
-persist:boolean?,parent:Instance,text:string,default:boolean,callback:any,
-options:any}):any assert(type(config)=='table',
+bodyLayout})return body end function Library:_Describe(component:any,config:any)
+local text=config.description if text==nil or text==''then return end assert(
+type(text)=='string'and#text<=2048,
+'Control description must be a string up to 2048 bytes')local row=component.Row
+local originalSize=row.Size local body=frame('ControlBody',row,originalSize)for
+_,child in row:GetChildren()do if child~=body and child:IsA('GuiObject')then
+child.Parent=body end end local description=label(row,'Description',text,10,
+'TextMuted',UDim2.new(1,0,0,0))description.AutomaticSize=Enum.AutomaticSize.Y
+description.TextWrapped=true description.TextTruncate=Enum.TextTruncate.None
+component.Description=description local resize=component.Resize component.Resize
+=function()if component._dead then return end row.Size=originalSize if resize
+then resize()end local size=row.Size body.Size=UDim2.new(1,0,size.Y.Scale,size.Y
+.Offset)description.Position=UDim2.new(0,0,size.Y.Scale,size.Y.Offset+3)local
+bounds=description.TextBounds row.Size=UDim2.new(size.X.Scale,size.X.Offset,size
+.Y.Scale,size.Y.Offset+7+math.max(bounds and bounds.Y or 0,14))end component:
+Connect(description:GetPropertyChangedSignal('TextBounds'),component.Resize)
+component.Resize()end function Library:CreateToggle(config:{description:string?,
+flag:string?,persist:boolean?,parent:Instance,text:string,default:boolean,
+callback:any,options:any}):any assert(type(config)=='table',
 'CreateToggle expects a configuration table')local selfOwner=self local parent,
 text,defaultState,callback=config.parent,config.text,config.default,config.
 callback assert(type(defaultState)=='boolean','Toggle default must be boolean')
@@ -680,32 +696,33 @@ component.OptionsButton.Position=UDim2.new(1,-dimensions.ToggleWidth-8,0.5,0)end
 component:Set(component.Value,false,true)end component:Connect(button.Activated,
 function()component:Set(not component.Value,true)end)component.Resize()self:
 _RegisterConfig(component,config,'toggle')if config.options then self:
-_CreateToggleOptions(component,config)component.Resize()end return component end
-function Library:_CloseToggleOptions(instant:boolean?)local component=self.
-_toggleOptions or(instant and self._closingToggleOptions)if not component then
-return end self._toggleOptions=nil self._closingToggleOptions=component self:
-_CloseDropdown(true)self:_CancelSlider()local panel=component.OptionsPanel local
-focused=UserInputService:GetFocusedTextBox()if focused and focused:
-IsDescendantOf(panel)then focused:ReleaseFocus()end component.OptionsButton:
-SetAttribute('Expanded',false)local function finish()if self.
-_closingToggleOptions==component then self._closingToggleOptions=nil end panel.
-Visible=false if not self._toggleOptions then self.OptionsLayer.Visible=false
-end end if instant then self:_CancelMotionTree(panel)panel.GroupTransparency=1
-finish()else self:_Animate(panel,Theme.Motion.Exit,{GroupTransparency=1,Position
-=panel.Position+UDim2.fromOffset(0,6)},finish)end end function Library:
-_PositionToggleOptions(component:any)local size,margin=self.Root.AbsoluteSize,
-Theme.Sizes.ViewportMargin local height=Theme.Sizes.ToggleOptionsHeight local
-scale=math.min(self.Scale.Scale,math.max(1,size.X-margin*2)/320,math.max(1,size.
-Y-margin*2)/height)component.OptionsScale.Scale=scale component.OptionsPanel.
-Size=UDim2.fromOffset(320,height)local position=component.OptionsButton.
-AbsolutePosition-self.Root.AbsolutePosition local width=320*scale height*=scale
-local y=position.Y+component.OptionsButton.AbsoluteSize.Y+6 if y+height>size.Y-
-margin then y=position.Y-height-6 end component.OptionsPanel.Position=UDim2.
-fromOffset(math.clamp(position.X+component.OptionsButton.AbsoluteSize.X-width,
-margin,math.max(margin,size.X-width-margin)),math.clamp(y,margin,math.max(margin
-,size.Y-height-margin)))end function Library:_OpenToggleOptions(component:any)if
-component._dead or self._destroyed or not self._visible or self._popup or self.
-ModalLayer.Visible then return end if self._toggleOptions==component then self:
+_CreateToggleOptions(component,config)component.Resize()end self:_Describe(
+component,config)return component end function Library:_CloseToggleOptions(
+instant:boolean?)local component=self._toggleOptions or(instant and self.
+_closingToggleOptions)if not component then return end self._toggleOptions=nil
+self._closingToggleOptions=component self:_CloseDropdown(true)self:
+_CancelSlider()local panel=component.OptionsPanel local focused=UserInputService
+:GetFocusedTextBox()if focused and focused:IsDescendantOf(panel)then focused:
+ReleaseFocus()end component.OptionsButton:SetAttribute('Expanded',false)local 
+function finish()if self._closingToggleOptions==component then self.
+_closingToggleOptions=nil end panel.Visible=false if not self._toggleOptions
+then self.OptionsLayer.Visible=false end end if instant then self:
+_CancelMotionTree(panel)panel.GroupTransparency=1 finish()else self:_Animate(
+panel,Theme.Motion.Exit,{GroupTransparency=1,Position=panel.Position+UDim2.
+fromOffset(0,6)},finish)end end function Library:_PositionToggleOptions(
+component:any)local size,margin=self.Root.AbsoluteSize,Theme.Sizes.
+ViewportMargin local height=Theme.Sizes.ToggleOptionsHeight local scale=math.
+min(self.Scale.Scale,math.max(1,size.X-margin*2)/320,math.max(1,size.Y-margin*2)
+/height)component.OptionsScale.Scale=scale component.OptionsPanel.Size=UDim2.
+fromOffset(320,height)local position=component.OptionsButton.AbsolutePosition-
+self.Root.AbsolutePosition local width=320*scale height*=scale local y=position.
+Y+component.OptionsButton.AbsoluteSize.Y+6 if y+height>size.Y-margin then y=
+position.Y-height-6 end component.OptionsPanel.Position=UDim2.fromOffset(math.
+clamp(position.X+component.OptionsButton.AbsoluteSize.X-width,margin,math.max(
+margin,size.X-width-margin)),math.clamp(y,margin,math.max(margin,size.Y-height-
+margin)))end function Library:_OpenToggleOptions(component:any)if component.
+_dead or self._destroyed or not self._visible or self._popup or self.ModalLayer.
+Visible then return end if self._toggleOptions==component then self:
 _CloseToggleOptions()return end self:_CloseToggleOptions(true)self:
 _CloseAccountSettings(true)self:_CloseDropdown(true)self:_CancelSlider()self:
 _PositionToggleOptions(component)self._toggleOptions=component self.OptionsLayer
@@ -751,16 +768,16 @@ end assert(type(value)=='string','Keybind value must be a key name')if value==
 'None'then return value end local ok,key=pcall(function()return Enum.KeyCode[
 value]end)assert(ok and typeof(key)=='EnumItem'and key.EnumType==Enum.KeyCode
 and key~=Enum.KeyCode.Unknown,'Unknown key name: '..value)return value end
-function Library:CreateKeybind(config:{parent:Instance,text:string,default:any,
-flag:string?,persist:boolean?,callback:any}):any assert(type(config)=='table',
-'CreateKeybind expects a configuration table')local initial=keyName(config.
-default)assert(config.callback==nil or type(config.callback)=='function',
-'Callback must be a function')local owner=self local row=self:_Row(config.parent
-,'KeybindRow',Theme.Sizes.ToggleRowHeight)label(row,'Label',config.text,12,
-'Text',UDim2.new(0.55,-8,1,0))local button=create('TextButton',{Name='KeyButton'
-,Parent=row,Size=UDim2.new(0.45,0,0,32),Position=UDim2.fromScale(1,0.5),
-AnchorPoint=Vector2.new(1,0.5),Text='',Font=Enum.Font.Gotham,TextSize=11*Theme.
-Sizes.FontScale,TextColor3='DropdownText',BackgroundColor3='Dropdown',
+function Library:CreateKeybind(config:{description:string?,parent:Instance,text:
+string,default:any,flag:string?,persist:boolean?,callback:any}):any assert(type(
+config)=='table','CreateKeybind expects a configuration table')local initial=
+keyName(config.default)assert(config.callback==nil or type(config.callback)==
+'function','Callback must be a function')local owner=self local row=self:_Row(
+config.parent,'KeybindRow',Theme.Sizes.ToggleRowHeight)label(row,'Label',config.
+text,12,'Text',UDim2.new(0.55,-8,1,0))local button=create('TextButton',{Name=
+'KeyButton',Parent=row,Size=UDim2.new(0.45,0,0,32),Position=UDim2.fromScale(1,
+0.5),AnchorPoint=Vector2.new(1,0.5),Text='',Font=Enum.Font.Gotham,TextSize=11*
+Theme.Sizes.FontScale,TextColor3='DropdownText',BackgroundColor3='Dropdown',
 BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.Control)
 stroke(button,'DropdownBorder')local component=self:_Component(row)component.
 Button=button component.Value=initial function component:Set(value:any,_notify:
@@ -783,14 +800,15 @@ return end if component.Value~='None'and input.KeyCode==Enum.KeyCode[component.
 Value]then invoke(config.callback,component.Value)end end)component.Resize=
 function()row.Size=UDim2.new(1,0,0,if owner.Compact then Theme.Mobile.
 ToggleRowHeight else Theme.Sizes.ToggleRowHeight)end component:Set(initial,false
-)self:_RegisterConfig(component,config,'keybind')return component end function
-Library:CreateStat(config:{parent:Instance,text:string,default:number,prefix:
-string?,suffix:string?,compact:boolean?,display:string?}):any assert(type(config
-)=='table','CreateStat expects a configuration table')assert(finite(config.
-default),'Stat default must be finite')assert(config.prefix==nil or type(config.
-prefix)=='string','Stat prefix must be a string')assert(config.suffix==nil or
-type(config.suffix)=='string','Stat suffix must be a string')assert(config.
-display==nil or config.display=='value'or config.display=='change',
+)self:_RegisterConfig(component,config,'keybind')self:_Describe(component,config
+)return component end function Library:CreateStat(config:{parent:Instance,text:
+string,default:number,prefix:string?,suffix:string?,compact:boolean?,display:
+string?}):any assert(type(config)=='table',
+'CreateStat expects a configuration table')assert(finite(config.default),
+'Stat default must be finite')assert(config.prefix==nil or type(config.prefix)==
+'string','Stat prefix must be a string')assert(config.suffix==nil or type(config
+.suffix)=='string','Stat suffix must be a string')assert(config.display==nil or
+config.display=='value'or config.display=='change',
 'Stat display must be value or change')local row=self:_Row(config.parent,
 'StatRow',if config.compact then 58 else 72)row.Size=UDim2.new(1,0,0,if config.
 compact then 58 else 72)label(row,'Label',config.text,11,'TextSecondary',UDim2.
@@ -821,15 +839,15 @@ callback==nil or type(config.callback)=='function','Callback must be a function'
 )local transparency=if config.transparency==nil then 0 else config.transparency
 assert(finite(transparency)and transparency>=0 and transparency<=1,
 'Transparency must be within 0\u{2013}1')end function Library:CreateSlider(
-config:{flag:string?,persist:boolean?,parent:Instance,text:string,min:number,max
-:number,default:number,step:number?,suffix:string?,valueLabels:{[number]:string}
-?,colorpicker:{flag:string?,persist:boolean?,default:Color3,transparency:number?
-,callback:any}?,callback:any}):any assert(type(config)=='table',
-'CreateSlider expects a configuration table')if config.colorpicker~=nil then
-validateColorpicker(config.colorpicker)end local selfOwner=self local parent,
-text,minimum,maximum,defaultValue,callback=config.parent,config.text,config.min,
-config.max,config.default,config.callback assert(finite(minimum)and finite(
-maximum)and minimum<maximum and finite(maximum-minimum),
+config:{description:string?,flag:string?,persist:boolean?,parent:Instance,text:
+string,min:number,max:number,default:number,step:number?,suffix:string?,
+valueLabels:{[number]:string}?,colorpicker:{flag:string?,persist:boolean?,
+default:Color3,transparency:number?,callback:any}?,callback:any}):any assert(
+type(config)=='table','CreateSlider expects a configuration table')if config.
+colorpicker~=nil then validateColorpicker(config.colorpicker)end local selfOwner
+=self local parent,text,minimum,maximum,defaultValue,callback=config.parent,
+config.text,config.min,config.max,config.default,config.callback assert(finite(
+minimum)and finite(maximum)and minimum<maximum and finite(maximum-minimum),
 'Slider requires finite min < max')assert(finite(defaultValue),
 'Slider default must be finite')assert(callback==nil or type(callback)==
 'function','Callback must be a function')local step=config.step local suffix=if
@@ -958,45 +976,45 @@ picker picker.Row:FindFirstChild('Label').Visible=false picker.Row.AnchorPoint=
 Vector2.new(1,0)picker.Resize=function()local size=self.Compact and Theme.Mobile
 or Theme.Sizes picker.Row.Size=UDim2.fromOffset(29,22)picker.Row.Position=UDim2.
 new(1,-size.SliderValueWidth-8,0,(math.max(Theme.Sizes.LabelHeight,size.
-SliderValueHeight)-22)/2)end picker.Resize()component.Resize()end return
-component end function Library:_CloseDropdown(instant:boolean?)local popover=
-self._openDropdown self._openDropdown=nil if popover then for _,connection in
-popover.Connections do connection:Disconnect()end if popover.Cleanup then
-popover.Cleanup()end popover.Owner.Trigger:SetAttribute('Expanded',false)popover
-.Layer=self.PopoverLayer self:_RetireView(popover,instant)end if instant then
-self:_FinishClosingViews(self.PopoverLayer)end if self.PopoverLayer and not
-popover and not next(self._closingViews or{})then self.PopoverLayer.Visible=
-false end end function Library:_OpenDropdown(component:any)if self._popup or(
-self.ModalLayer and self.ModalLayer.Visible)then return end if self.
-_openDropdown and self._openDropdown.Owner==component then self:_CloseDropdown()
-return end self:_CloseDropdown(true)if component._dead or not self._visible then
-return end local trigger=component.Trigger local rootPosition=self.Root.
-AbsolutePosition local rootSize=self.Root.AbsoluteSize local bounds=trigger.
-AbsolutePosition-rootPosition local scale=self.Scale.Scale local width=trigger.
-AbsoluteSize.X local available=math.max(1,rootSize.Y-2*Theme.Sizes.
-ViewportMargin)local optionHeight=self.Compact and Theme.Mobile.DropdownHeight
-or Theme.Sizes.DropdownHeight local optionCount=#component.Options local
-visibleOptions=math.min(optionCount,Theme.Sizes.DropdownVisibleOptions)local
-canvasHeight=optionCount*optionHeight+math.max(0,optionCount-1)*2+8 local
-logicalHeight=math.min(visibleOptions*optionHeight+math.max(0,visibleOptions-1)*
-2+8,available/scale)local scrollable=canvasHeight>logicalHeight+0.5 local
-dismiss=create('TextButton',{Name='DismissArea',Parent=self.PopoverLayer,Size=
-UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Text='',
-AutoButtonColor=false,ZIndex=1})local host=create('CanvasGroup',{Name=
-'PopoverHost',Parent=self.PopoverLayer,Size=UDim2.fromOffset(width/scale,
-logicalHeight),BackgroundTransparency=1,BorderSizePixel=0})host.ZIndex=2 create(
-'UIScale',{Parent=host,Scale=scale})local height=logicalHeight*scale local y=
-bounds.Y+trigger.AbsoluteSize.Y+Theme.Sizes.PopoverGap if y+height>rootSize.Y-
-Theme.Sizes.ViewportMargin then y=bounds.Y-height-Theme.Sizes.PopoverGap end
-local margin=Theme.Sizes.ViewportMargin host.Position=UDim2.fromOffset(math.
-clamp(bounds.X,margin,math.max(margin,rootSize.X-width-margin)),math.clamp(y,
-margin,math.max(margin,rootSize.Y-height-margin)))local menu=create(
-'ScrollingFrame',{Name='DropdownList',Parent=host,Size=UDim2.fromScale(1,1),
-BackgroundColor3='Dropdown',BackgroundTransparency=Theme.Transparency.Dropdown,
-BorderSizePixel=0,CanvasSize=UDim2.fromOffset(0,canvasHeight),
-AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingEnabled=scrollable,
-ScrollBarThickness=if scrollable then Theme.Sizes.DropdownScrollBar else 0,
-ScrollBarImageColor3='TextSecondary',ScrollBarImageTransparency=0.2,
+SliderValueHeight)-22)/2)end picker.Resize()component.Resize()end self:
+_Describe(component,config)return component end function Library:_CloseDropdown(
+instant:boolean?)local popover=self._openDropdown self._openDropdown=nil if
+popover then for _,connection in popover.Connections do connection:Disconnect()
+end if popover.Cleanup then popover.Cleanup()end popover.Owner.Trigger:
+SetAttribute('Expanded',false)popover.Layer=self.PopoverLayer self:_RetireView(
+popover,instant)end if instant then self:_FinishClosingViews(self.PopoverLayer)
+end if self.PopoverLayer and not popover and not next(self._closingViews or{})
+then self.PopoverLayer.Visible=false end end function Library:_OpenDropdown(
+component:any)if self._popup or(self.ModalLayer and self.ModalLayer.Visible)then
+return end if self._openDropdown and self._openDropdown.Owner==component then
+self:_CloseDropdown()return end self:_CloseDropdown(true)if component._dead or
+not self._visible then return end local trigger=component.Trigger local
+rootPosition=self.Root.AbsolutePosition local rootSize=self.Root.AbsoluteSize
+local bounds=trigger.AbsolutePosition-rootPosition local scale=self.Scale.Scale
+local width=trigger.AbsoluteSize.X local available=math.max(1,rootSize.Y-2*Theme
+.Sizes.ViewportMargin)local optionHeight=self.Compact and Theme.Mobile.
+DropdownHeight or Theme.Sizes.DropdownHeight local optionCount=#component.
+Options local visibleOptions=math.min(optionCount,Theme.Sizes.
+DropdownVisibleOptions)local canvasHeight=optionCount*optionHeight+math.max(0,
+optionCount-1)*2+8 local logicalHeight=math.min(visibleOptions*optionHeight+math
+.max(0,visibleOptions-1)*2+8,available/scale)local scrollable=canvasHeight>
+logicalHeight+0.5 local dismiss=create('TextButton',{Name='DismissArea',Parent=
+self.PopoverLayer,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
+BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=1})local host=create(
+'CanvasGroup',{Name='PopoverHost',Parent=self.PopoverLayer,Size=UDim2.
+fromOffset(width/scale,logicalHeight),BackgroundTransparency=1,BorderSizePixel=0
+})host.ZIndex=2 create('UIScale',{Parent=host,Scale=scale})local height=
+logicalHeight*scale local y=bounds.Y+trigger.AbsoluteSize.Y+Theme.Sizes.
+PopoverGap if y+height>rootSize.Y-Theme.Sizes.ViewportMargin then y=bounds.Y-
+height-Theme.Sizes.PopoverGap end local margin=Theme.Sizes.ViewportMargin host.
+Position=UDim2.fromOffset(math.clamp(bounds.X,margin,math.max(margin,rootSize.X-
+width-margin)),math.clamp(y,margin,math.max(margin,rootSize.Y-height-margin)))
+local menu=create('ScrollingFrame',{Name='DropdownList',Parent=host,Size=UDim2.
+fromScale(1,1),BackgroundColor3='Dropdown',BackgroundTransparency=Theme.
+Transparency.Dropdown,BorderSizePixel=0,CanvasSize=UDim2.fromOffset(0,
+canvasHeight),AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingEnabled=
+scrollable,ScrollBarThickness=if scrollable then Theme.Sizes.DropdownScrollBar
+else 0,ScrollBarImageColor3='TextSecondary',ScrollBarImageTransparency=0.2,
 ScrollingDirection=Enum.ScrollingDirection.Y,ClipsDescendants=true})corner(menu,
 Theme.Radius.Dropdown)stroke(menu,'DropdownBorder')create('UIPadding',{Parent=
 menu,PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,if scrollable then 8 else
@@ -1030,120 +1048,125 @@ _CloseDropdown()end)connect(trigger:GetPropertyChangedSignal('AbsoluteSize'),
 function()self:_CloseDropdown()end)connect(UserInputService.InputBegan,function(
 input:InputObject)if input.KeyCode==Enum.KeyCode.Escape then self:
 _CloseDropdown()end end)self:_EnterPopover(host)end function Library:
-CreateDropdown(config:{flag:string?,persist:boolean?,parent:Instance,text:string
-,options:{string},default:(string|{string})?,multiple:boolean?,callback:any}):
-any assert(type(config)=='table','CreateDropdown expects a configuration table')
-local selfOwner=self local parent,text,options,defaultValue,callback=config.
-parent,config.text,config.options,config.default,config.callback assert(type(
-options)=='table'and(#options>0 or config.multiple==true)and#options<=100,
-'Dropdown requires 1 to 100 options')local seen:{[string]:boolean}={}for _,
-option in options do assert(type(option)=='string'and not seen[option],
-'Dropdown options must be unique strings')seen[option]=true end local multiple=
-config.multiple==true local function normalize(value:any):any if not multiple
-then assert(seen[value],'Dropdown value must be an option')return value end
-assert(type(value)=='table','Multi dropdown requires an array')local chosen={}
-for key,option in value do assert(type(key)=='number'and key%1==0 and key>=1 and
-key<=#value and seen[option],'Invalid multi dropdown selection')chosen[option]=
-true end local ordered={}for _,option in options do if chosen[option]then table.
-insert(ordered,option)end end return ordered end local initial=normalize(if
-defaultValue==nil then(if multiple then{}else options[1])else defaultValue)
-assert(callback==nil or type(callback)=='function','Callback must be a function'
-)local fieldY=Theme.Sizes.LabelHeight+Theme.Sizes.LabelGap local row=self:_Row(
-parent,'DropdownRow',fieldY+Theme.Sizes.InputHeight)label(row,'Label',text,12,
-'Text',UDim2.new(1-Theme.Sizes.InlineFieldWidth,-10,1,0))local trigger=create(
-'TextButton',{Name='Trigger',Parent=row,Size=UDim2.new(1,0,0,Theme.Sizes.
-InputHeight),Position=UDim2.fromOffset(0,fieldY),BackgroundColor3='Dropdown',
-BackgroundTransparency=Theme.Transparency.Dropdown,Text='',BorderSizePixel=0,
-AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5)})corner(trigger,Theme.
-Radius.Control)stroke(trigger,'DropdownBorder')local selected=label(trigger,
-'SelectedText',if multiple then table.concat(initial,', ')else initial,11,
-'DropdownText',UDim2.new(1,-42,1,0),UDim2.fromOffset(Theme.Sizes.ControlPaddingX
-,0))for index,angle in{45,-45}do local arrow=frame('Arrow'..index,trigger,UDim2.
-fromOffset(6,1),UDim2.new(1,index==1 and-16 or-12,0.5,1))arrow.AnchorPoint=
-Vector2.new(0.5,0.5)arrow.Rotation=angle paint(arrow,'BackgroundColor3',
-'TextMuted')arrow.BackgroundTransparency=0 end local component=self:_Component(
-row)component.Trigger=trigger component.Options=table.clone(options)component.
-Multiple=multiple component.Value=initial function component:Set(value:any,
-notify:boolean?)value=normalize(value)if self._dead then return end self.Value=
-value selfOwner:_BindLocale(selected,'Text',function()local current=config.
-parent local localize=true while current do if current:GetAttribute(
-'LocaleExcluded')then localize=false break end current=current.Parent end local 
-function display(source)return if localize then selfOwner:_Translate(source)else
-source end if not multiple then return display(component.Value)end if#component.
-Value==0 then return display('None')end if#component.Value>1 then if localize
-and next(selfOwner.Translations or{})then return display('Various')end return
-table.concat(component.Value,', ')end return display(component.Value[1])end)row:
-SetAttribute('Value',if multiple then table.concat(value,',')else value)if
-notify then selfOwner:_ControlChanged(component)invoke(callback,if multiple then
-table.clone(value)else value)end end function component:Refresh(newOptions:{
-string},value:any?)assert(type(newOptions)=='table'and(#newOptions>0 or multiple
-)and#newOptions<=100,'Dropdown requires 1 to 100 options unless multiple')local
-nextSeen={}for _,option in newOptions do assert(type(option)=='string'and not
-nextSeen[option],'Dropdown options must be unique strings')nextSeen[option]=true
-end if selfOwner._openDropdown and selfOwner._openDropdown.Owner==self then
-selfOwner:_CloseDropdown(true)end self.Options=table.clone(newOptions)options,
-seen=self.Options,nextSeen self:Set(if value~=nil then value else(if multiple
-then{}else newOptions[1]),false)end component.Resize=function()local dimensions=
-self.Compact and Theme.Mobile or Theme.Sizes trigger.Size=UDim2.new(Theme.Sizes.
+CreateDropdown(config:{description:string?,flag:string?,persist:boolean?,parent:
+Instance,text:string,options:{string},default:(string|{string})?,multiple:
+boolean?,callback:any}):any assert(type(config)=='table',
+'CreateDropdown expects a configuration table')local selfOwner=self local parent
+,text,options,defaultValue,callback=config.parent,config.text,config.options,
+config.default,config.callback assert(type(options)=='table'and(#options>0 or
+config.multiple==true)and#options<=100,'Dropdown requires 1 to 100 options')
+local seen:{[string]:boolean}={}for _,option in options do assert(type(option)==
+'string'and not seen[option],'Dropdown options must be unique strings')seen[
+option]=true end local multiple=config.multiple==true local function normalize(
+value:any):any if not multiple then assert(seen[value],
+'Dropdown value must be an option')return value end assert(type(value)=='table',
+'Multi dropdown requires an array')local chosen={}for key,option in value do
+assert(type(key)=='number'and key%1==0 and key>=1 and key<=#value and seen[
+option],'Invalid multi dropdown selection')chosen[option]=true end local ordered
+={}for _,option in options do if chosen[option]then table.insert(ordered,option)
+end end return ordered end local initial=normalize(if defaultValue==nil then(if
+multiple then{}else options[1])else defaultValue)assert(callback==nil or type(
+callback)=='function','Callback must be a function')local fieldY=Theme.Sizes.
+LabelHeight+Theme.Sizes.LabelGap local row=self:_Row(parent,'DropdownRow',fieldY
++Theme.Sizes.InputHeight)label(row,'Label',text,12,'Text',UDim2.new(1-Theme.
+Sizes.InlineFieldWidth,-10,1,0))local trigger=create('TextButton',{Name=
+'Trigger',Parent=row,Size=UDim2.new(1,0,0,Theme.Sizes.InputHeight),Position=
+UDim2.fromOffset(0,fieldY),BackgroundColor3='Dropdown',BackgroundTransparency=
+Theme.Transparency.Dropdown,Text='',BorderSizePixel=0,AutoButtonColor=false,
+AnchorPoint=Vector2.new(1,0.5)})corner(trigger,Theme.Radius.Control)stroke(
+trigger,'DropdownBorder')local selected=label(trigger,'SelectedText',if multiple
+then table.concat(initial,', ')else initial,11,'DropdownText',UDim2.new(1,-42,1,
+0),UDim2.fromOffset(Theme.Sizes.ControlPaddingX,0))for index,angle in{45,-45}do
+local arrow=frame('Arrow'..index,trigger,UDim2.fromOffset(6,1),UDim2.new(1,index
+==1 and-16 or-12,0.5,1))arrow.AnchorPoint=Vector2.new(0.5,0.5)arrow.Rotation=
+angle paint(arrow,'BackgroundColor3','TextMuted')arrow.BackgroundTransparency=0
+end local component=self:_Component(row)component.Trigger=trigger component.
+Options=table.clone(options)component.Multiple=multiple component.Value=initial
+function component:Set(value:any,notify:boolean?)value=normalize(value)if self.
+_dead then return end self.Value=value selfOwner:_BindLocale(selected,'Text',
+function()local current=config.parent local localize=true while current do if
+current:GetAttribute('LocaleExcluded')then localize=false break end current=
+current.Parent end local function display(source)return if localize then
+selfOwner:_Translate(source)else source end if not multiple then return display(
+component.Value)end if#component.Value==0 then return display('None')end if#
+component.Value>1 then if localize and next(selfOwner.Translations or{})then
+return display('Various')end return table.concat(component.Value,', ')end return
+display(component.Value[1])end)row:SetAttribute('Value',if multiple then table.
+concat(value,',')else value)if notify then selfOwner:_ControlChanged(component)
+invoke(callback,if multiple then table.clone(value)else value)end end function
+component:Refresh(newOptions:{string},value:any?)assert(type(newOptions)==
+'table'and(#newOptions>0 or multiple)and#newOptions<=100,
+'Dropdown requires 1 to 100 options unless multiple')local nextSeen={}for _,
+option in newOptions do assert(type(option)=='string'and not nextSeen[option],
+'Dropdown options must be unique strings')nextSeen[option]=true end if selfOwner
+._openDropdown and selfOwner._openDropdown.Owner==self then selfOwner:
+_CloseDropdown(true)end self.Options=table.clone(newOptions)options,seen=self.
+Options,nextSeen self:Set(if value~=nil then value else(if multiple then{}else
+newOptions[1]),false)end component.Resize=function()local dimensions=self.
+Compact and Theme.Mobile or Theme.Sizes trigger.Size=UDim2.new(Theme.Sizes.
 InlineFieldWidth,0,0,dimensions.InputHeight)trigger.Position=UDim2.fromScale(1,
 0.5)row.Size=UDim2.new(1,0,0,math.max(dimensions.InputHeight,dimensions.
 ToggleRowHeight))end component:Connect(trigger.Activated,function()self:
 _OpenDropdown(component)end)component:Set(initial,false)component.Resize()self:
-_RegisterConfig(component,config,'dropdown')return component end function
-Library:_BindClickFeedback(component:any,button:TextButton)local flash=frame(
-'ClickFeedback',button,UDim2.fromScale(1,1))flash.BackgroundColor3=Color3.new(1,
-1,1)flash.BackgroundTransparency=1 flash.ZIndex=3 corner(flash,Theme.Radius.
-Control)component:Connect(button.Activated,function()if component._dead or self.
-_popup or not self._visible then return end flash.BackgroundTransparency=0.78
-component:Tween(flash,0.22,{BackgroundTransparency=1})end)end function Library:
-CreateButton(config:{parent:Instance,text:string,callback:any}):any assert(type(
-config)=='table','CreateButton expects a configuration table')local parent,text,
-callback=config.parent,config.text,config.callback assert(callback==nil or type(
-callback)=='function','Callback must be a function')local row=self:_Row(parent,
-'ButtonRow',Theme.Sizes.ButtonHeight)local button=create('TextButton',{Name=
-'Button',Parent=row,Size=UDim2.fromScale(1,1),Text=text,Font=Enum.Font.Gotham,
-TextSize=11*Theme.Sizes.FontScale,TextColor3='Text',BackgroundColor3='Control',
-BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.Control)
-stroke(button,'Border')local component=self:_Component(row)component.Button=
-button self:_BindClickFeedback(component,button)component.Resize=function()row.
-Size=UDim2.new(1,0,0,self.Compact and Theme.Mobile.ButtonHeight or Theme.Sizes.
-ButtonHeight)end component.Resize()component:Connect(button.MouseEnter,function(
-)component:Tween(button,Theme.Motion.Fast,{BackgroundColor3='Hover'})end)
-component:Connect(button.MouseLeave,function()component:Tween(button,Theme.
-Motion.Fast,{BackgroundColor3='Control'})end)component:Connect(button.Activated,
-function()if not self._popup then invoke(callback,nil)end end)return component
-end function Library:CreateInput(config:{flag:string?,persist:boolean?,parent:
-Instance,text:string,placeholder:string,default:string,callback:any}):any
-assert(type(config)=='table','CreateInput expects a configuration table')local
-selfOwner=self local parent,text,placeholder,defaultValue,callback=config.parent
-,config.text,config.placeholder,config.default,config.callback assert(type(
-defaultValue)=='string'and#defaultValue<=1024,
-'Input default must be a string up to 1024 bytes')assert(callback==nil or type(
-callback)=='function','Callback must be a function')local fieldY=Theme.Sizes.
-LabelHeight+Theme.Sizes.LabelGap local row=self:_Row(parent,'InputRow',fieldY+
-Theme.Sizes.InputHeight)label(row,'Label',text,12,'Text',UDim2.new(1-Theme.Sizes
-.InlineFieldWidth,-10,1,0))local clip=frame('InputClip',row,UDim2.new(Theme.
-Sizes.InlineFieldWidth,0,0,Theme.Sizes.InputHeight),UDim2.fromScale(1,0.5))clip.
-AnchorPoint=Vector2.new(1,0.5)clip.ClipsDescendants=true paint(clip,
-'BackgroundColor3','Dropdown')clip.BackgroundTransparency=Theme.Transparency.
-Dropdown corner(clip,Theme.Radius.Control)local box=create('TextBox',{Name=
-'TextBox',Parent=clip,Size=UDim2.fromScale(1,1),BackgroundColor3='Dropdown',
-BackgroundTransparency=1,BorderSizePixel=0,Text=defaultValue,PlaceholderText=
-placeholder,ClearTextOnFocus=false,MultiLine=false,TextWrapped=false,
-TextTruncate=Enum.TextTruncate.AtEnd,ClipsDescendants=true,TextColor3=
+_RegisterConfig(component,config,'dropdown')self:_Describe(component,config)
+return component end function Library:_BindClickFeedback(component:any,button:
+TextButton)local flash=frame('ClickFeedback',button,UDim2.fromScale(1,1))flash.
+BackgroundColor3=Color3.new(1,1,1)flash.BackgroundTransparency=1 flash.ZIndex=3
+corner(flash,Theme.Radius.Control)component:Connect(button.Activated,function()
+if component._dead or self._popup or not self._visible then return end flash.
+BackgroundTransparency=0.78 component:Tween(flash,0.22,{BackgroundTransparency=1
+})end)end function Library:CreateButton(config:{description:string?,parent:
+Instance,text:string,callback:any}):any assert(type(config)=='table',
+'CreateButton expects a configuration table')local parent,text,callback=config.
+parent,config.text,config.callback assert(callback==nil or type(callback)==
+'function','Callback must be a function')local row=self:_Row(parent,'ButtonRow',
+Theme.Sizes.ButtonHeight)local button=create('TextButton',{Name='Button',Parent=
+row,Size=UDim2.fromScale(1,1),Text=text,Font=Enum.Font.Gotham,TextSize=11*Theme.
+Sizes.FontScale,TextColor3='Text',BackgroundColor3='Control',BorderSizePixel=0,
+AutoButtonColor=false})corner(button,Theme.Radius.Control)stroke(button,'Border'
+)local component=self:_Component(row)component.Button=button self:
+_BindClickFeedback(component,button)component.Resize=function()row.Size=UDim2.
+new(1,0,0,self.Compact and Theme.Mobile.ButtonHeight or Theme.Sizes.ButtonHeight
+)end component.Resize()component:Connect(button.MouseEnter,function()component:
+Tween(button,Theme.Motion.Fast,{BackgroundColor3='Hover'})end)component:Connect(
+button.MouseLeave,function()component:Tween(button,Theme.Motion.Fast,{
+BackgroundColor3='Control'})end)component:Connect(button.Activated,function()if
+not self._popup then invoke(callback,nil)end end)self:_Describe(component,config
+)return component end function Library:CreateInput(config:{description:string?,
+flag:string?,persist:boolean?,parent:Instance,text:string,placeholder:string,
+default:string,maxLength:number?,callback:any}):any assert(type(config)=='table'
+,'CreateInput expects a configuration table')local selfOwner=self local parent,
+text,placeholder,defaultValue,callback=config.parent,config.text,config.
+placeholder,config.default,config.callback local maxLength=if config.maxLength==
+nil then 1024 else config.maxLength assert(finite(maxLength)and maxLength%1==0
+and maxLength>=1 and maxLength<=65536,
+'Input maxLength must be an integer from 1 to 65536')assert(type(defaultValue)==
+'string'and#defaultValue<=maxLength,'Input default exceeds maxLength')assert(
+callback==nil or type(callback)=='function','Callback must be a function')local
+fieldY=Theme.Sizes.LabelHeight+Theme.Sizes.LabelGap local row=self:_Row(parent,
+'InputRow',fieldY+Theme.Sizes.InputHeight)label(row,'Label',text,12,'Text',UDim2
+.new(1-Theme.Sizes.InlineFieldWidth,-10,1,0))local clip=frame('InputClip',row,
+UDim2.new(Theme.Sizes.InlineFieldWidth,0,0,Theme.Sizes.InputHeight),UDim2.
+fromScale(1,0.5))clip.AnchorPoint=Vector2.new(1,0.5)clip.ClipsDescendants=true
+paint(clip,'BackgroundColor3','Dropdown')clip.BackgroundTransparency=Theme.
+Transparency.Dropdown corner(clip,Theme.Radius.Control)local box=create(
+'TextBox',{Name='TextBox',Parent=clip,Size=UDim2.fromScale(1,1),BackgroundColor3
+='Dropdown',BackgroundTransparency=1,BorderSizePixel=0,Text=defaultValue,
+PlaceholderText=placeholder,ClearTextOnFocus=false,MultiLine=false,TextWrapped=
+false,TextTruncate=Enum.TextTruncate.AtEnd,ClipsDescendants=true,TextColor3=
 'DropdownText',PlaceholderColor3='TextMuted',TextSize=11*Theme.Sizes.FontScale,
 Font=Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left})corner(box,Theme.
 Radius.Control)local border=stroke(clip,'DropdownBorder')create('UIPadding',{
 Parent=box,PaddingLeft=UDim.new(0,Theme.Sizes.ControlPaddingX),PaddingRight=UDim
 .new(0,Theme.Sizes.ControlPaddingX)})local component=self:_Component(row)
 component.TextBox=box component.InputClip=clip component.Value=defaultValue
-local committed=defaultValue function component:Set(value:string,notify:boolean?
-)assert(type(value)=='string'and#value<=1024,
-'Input value must be a string up to 1024 bytes')if self._dead then return end
-self.Value=value box.Text=value committed=value row:SetAttribute('Value',value)
-if notify then selfOwner:_ControlChanged(component)invoke(callback,value)end end
+component.MaxLength=maxLength local committed=defaultValue function component:
+Set(value:string,notify:boolean?)assert(type(value)=='string'and#value<=
+maxLength,'Input value exceeds maxLength')if self._dead then return end self.
+Value=value box.Text=value committed=value row:SetAttribute('Value',value)if
+notify then selfOwner:_ControlChanged(component)invoke(callback,value)end end
 component:Connect(box:GetPropertyChangedSignal('Text'),function()if#box.Text>
-1024 then box.Text=component.Value return end component.Value=box.Text row:
+maxLength then box.Text=component.Value return end component.Value=box.Text row:
 SetAttribute('Value',box.Text)end)component:Connect(box.Focused,function()box.
 TextTruncate=Enum.TextTruncate.None component:Tween(border,Theme.Motion.Fast,{
 Color='Accent'})end)component:Connect(box.FocusLost,function()box.TextTruncate=
@@ -1154,13 +1177,13 @@ Resize=function()local dimensions=self.Compact and Theme.Mobile or Theme.Sizes
 clip.Size=UDim2.new(Theme.Sizes.InlineFieldWidth,0,0,dimensions.InputHeight)clip
 .Position=UDim2.fromScale(1,0.5)row.Size=UDim2.new(1,0,0,math.max(dimensions.
 InputHeight,dimensions.ToggleRowHeight))end component:Set(defaultValue,false)
-component.Resize()self:_RegisterConfig(component,config,'input')return component
-end function Library:CreateColorpicker(config:{flag:string?,persist:boolean?,
-parent:Instance,text:string,default:Color3,transparency:number?,callback:any}):
-any assert(type(config)=='table',
-'CreateColorpicker expects a configuration table')validateColorpicker(config)
-local selfOwner=self local parent,text,defaultColor,callback=config.parent,
-config.text,config.default,config.callback local transparency=if config.
+component.Resize()self:_RegisterConfig(component,config,'input')self:_Describe(
+component,config)return component end function Library:CreateColorpicker(config:
+{description:string?,flag:string?,persist:boolean?,parent:Instance,text:string,
+default:Color3,transparency:number?,callback:any}):any assert(type(config)==
+'table','CreateColorpicker expects a configuration table')validateColorpicker(
+config)local selfOwner=self local parent,text,defaultColor,callback=config.
+parent,config.text,config.default,config.callback local transparency=if config.
 transparency==nil then 0 else config.transparency local row=self:_Row(parent,
 'ColorpickerRow',Theme.Sizes.ColorRowHeight)local colorLabel=label(row,'Label',
 text,12,'Text',UDim2.new(1,-45,0,Theme.Sizes.LabelHeight))local trigger=create(
@@ -1196,125 +1219,126 @@ Mobile.ColorRowHeight or Theme.Sizes.ColorRowHeight)colorLabel.Position=UDim2.
 new()colorLabel.Size=UDim2.new(1,-45,0,Theme.Sizes.LabelHeight)end component:
 Connect(trigger.Activated,function()self:_OpenColorpicker(component)end)
 component:Set(defaultColor,false)component.Resize()self:_RegisterConfig(
-component,config,'color')return component end function Library:_OpenColorpicker(
-component:any)if self._popup or(self.ModalLayer and self.ModalLayer.Visible)then
-return end if self._openDropdown and self._openDropdown.Owner==component then
-self:_CloseDropdown()return end self:_CloseDropdown(true)if component._dead or
-not self._visible then return end local trigger=component.Trigger local margin=
-Theme.Sizes.ViewportMargin local rootSize=self.Root.AbsoluteSize local width,
-height=296,362 local scale=math.min(self.Scale.Scale,math.max(1,rootSize.X-2*
-margin)/width,math.max(1,rootSize.Y-2*margin)/height)local bounds=trigger.
-AbsolutePosition-self.Root.AbsolutePosition local dismiss=create('TextButton',{
-Name='DismissArea',Parent=self.PopoverLayer,Size=UDim2.fromScale(1,1),
-BackgroundTransparency=1,BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=
-1})local host=create('CanvasGroup',{Name='PopoverHost',Parent=self.PopoverLayer,
-Size=UDim2.fromOffset(width,height),BackgroundTransparency=1,BorderSizePixel=0})
-host.ZIndex=2 create('UIScale',{Parent=host,Scale=scale})local y=bounds.Y+
-trigger.AbsoluteSize.Y+6 if y+height*scale>rootSize.Y-margin then y=bounds.Y-
-height*scale-6 end host.Position=UDim2.fromOffset(math.clamp(bounds.X+trigger.
-AbsoluteSize.X-width*scale,margin,math.max(margin,rootSize.X-width*scale-margin)
-),math.clamp(y,margin,math.max(margin,rootSize.Y-height*scale-margin)))local
-panel=frame('ColorPicker',host,UDim2.fromScale(1,1))paint(panel,
-'BackgroundColor3','Popover')panel.BackgroundTransparency=0 corner(panel,Theme.
-Radius.Dropdown)stroke(panel,'DropdownBorder')label(panel,'Title','Color picker'
-,12,'Text',UDim2.fromOffset(272,24),UDim2.fromOffset(12,8))local white=Color3.
-new(1,1,1)local black=Color3.new(0,0,0)local function surface(name:string,
-position:UDim2,size:UDim2):TextButton return create('TextButton',{Name=name,
-Parent=panel,Position=position,Size=size,BackgroundColor3=white,BorderSizePixel=
-0,Text='',AutoButtonColor=false})end local saturationValue=surface(
-'SaturationValue',UDim2.fromOffset(12,36),UDim2.fromOffset(272,130))corner(
-saturationValue,4)local saturation=frame('Saturation',saturationValue,UDim2.
-fromScale(1,1))saturation.BackgroundColor3=white saturation.
-BackgroundTransparency=0 corner(saturation,4)create('UIGradient',{Parent=
-saturation,Color=ColorSequence.new(white,white),Transparency=NumberSequence.new(
-0,1)})local shade=frame('ValueShade',saturationValue,UDim2.fromScale(1,1))shade.
-BackgroundColor3=black shade.BackgroundTransparency=0 corner(shade,4)create(
-'UIGradient',{Parent=shade,Rotation=90,Transparency=NumberSequence.new(1,0)})
-local cursor=frame('Cursor',saturationValue,UDim2.fromOffset(10,10))cursor.
-AnchorPoint=Vector2.new(0.5,0.5)cursor.BackgroundColor3=white cursor.
-BackgroundTransparency=0 cursor.ZIndex=3 create('UICorner',{Parent=cursor,
-CornerRadius=UDim.new(0.5,0)})stroke(cursor,Color3.fromRGB(139,153,174))local
-hue=surface('Hue',UDim2.fromOffset(12,178),UDim2.fromOffset(272,18))corner(hue,4
-)local hueKeys={}for index=0,6 do table.insert(hueKeys,ColorSequenceKeypoint.
-new(index/6,Color3.fromHSV(index/6,1,1)))end create('UIGradient',{Parent=hue,
-Color=ColorSequence.new(hueKeys)})local hueCursor=frame('Cursor',hue,UDim2.new(0
-,3,1,4))hueCursor.AnchorPoint=Vector2.new(0.5,0.5)hueCursor.BackgroundColor3=
-white hueCursor.BackgroundTransparency=0 corner(hueCursor,2)stroke(hueCursor,
-Color3.fromRGB(139,153,174))local transparencyBar=surface('Transparency',UDim2.
-fromOffset(12,208),UDim2.fromOffset(272,18))checkerboard(transparencyBar,34,2)
-corner(transparencyBar,4)local transparencyColor=frame('Color',transparencyBar,
-UDim2.fromScale(1,1))transparencyColor.BackgroundTransparency=0 corner(
-transparencyColor,4)create('UIGradient',{Parent=transparencyColor,Transparency=
-NumberSequence.new(0,1)})local transparencyCursor=frame('Cursor',transparencyBar
-,UDim2.new(0,3,1,4))transparencyCursor.AnchorPoint=Vector2.new(0.5,0.5)
-transparencyCursor.BackgroundColor3=white transparencyCursor.
-BackgroundTransparency=0 corner(transparencyCursor,2)stroke(transparencyCursor,
-Color3.fromRGB(139,153,174))local indicators={[saturationValue]=cursor,[hue]=
-hueCursor,[transparencyBar]=transparencyCursor}local indicatorScales={}local
-surfaceBorders={}for target,indicator in indicators do indicator.ZIndex=3
-indicatorScales[target]=create('UIScale',{Parent=indicator,Scale=1})
-surfaceBorders[target]=stroke(target,Color3.fromRGB(139,153,174))surfaceBorders[
-target].Transparency=0.65 end local previewBase=frame('PreviewBase',panel,UDim2.
-fromOffset(44,30),UDim2.fromOffset(240,258))checkerboard(previewBase,4,3)corner(
-previewBase,4)local preview=frame('Preview',previewBase,UDim2.fromScale(1,1))
-corner(preview,4)stroke(previewBase,'Border')local function field(name:string,x:
-number,y:number,fieldWidth:number):TextBox local box=create('TextBox',{Name=name
-,Parent=panel,Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(fieldWidth,30
-),BackgroundColor3='Control',BorderSizePixel=0,Font=Enum.Font.Gotham,TextSize=11
-*Theme.Sizes.FontScale,TextColor3='Text',Text='',ClearTextOnFocus=false,
-TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=false,TextTruncate=Enum.
-TextTruncate.AtEnd,ClipsDescendants=true})corner(box,4)stroke(box,'Border')
-create('UIPadding',{Parent=box,PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0
-,6)})return box end label(panel,'HexLabel','HEX',10,'TextMuted',UDim2.
-fromOffset(96,20),UDim2.fromOffset(12,234))label(panel,'TransparencyLabel',
-'Transp. %',10,'TextMuted',UDim2.fromOffset(108,20),UDim2.fromOffset(120,234))
-local hex=field('Hex',12,258,96)local transparencyInput=field(
-'TransparencyInput',120,258,68)local red,green,blue=field('R',12,320,48),field(
-'G',72,320,48),field('B',132,320,48)for index,name in{'R','G','B'}do label(panel
-,name..'Label',name,10,'TextMuted',UDim2.fromOffset(48,20),UDim2.fromOffset(12+(
-index-1)*60,296))end local connections={}local function connect(signal:any,fn:
-any)table.insert(connections,signal:Connect(fn))end local drag:any=nil local
-hovered:any=nil local function feedback(target:any,active:boolean)self:_Animate(
-indicatorScales[target],0.12,{Scale=active and 1.25 or 1})self:_Animate(
-surfaceBorders[target],0.12,{Transparency=active and 0.1 or(hovered==target and
-0.35 or 0.65)})end local function refresh(instant:boolean?)local value=component
-.Value saturationValue.BackgroundColor3=Color3.fromHSV(component.Hue,1,1)local
-positions={[cursor]=UDim2.fromScale(component.Saturation,1-component.Brightness)
-,[hueCursor]=UDim2.fromScale(component.Hue,0.5),[transparencyCursor]=UDim2.
-fromScale(component.Transparency,0.5)}for indicator,position in positions do if
-instant then indicator.Position=position else self:_Animate(indicator,0.075,{
-Position=position})end end preview.BackgroundColor3=value preview.
-BackgroundTransparency=component.Transparency transparencyColor.BackgroundColor3
-=value transparencyInput.Text=string.format('%.1f',component.Transparency*100)
-hex.Text='#'..string.upper(value:ToHex())red.Text=tostring(math.round(value.R*
-255))green.Text=tostring(math.round(value.G*255))blue.Text=tostring(math.round(
-value.B*255))end self._openDropdown={Owner=component,Host=host,Dismiss=dismiss,
-Connections=connections,Refresh=refresh,Cleanup=function()drag=nil local focused
-=UserInputService:GetFocusedTextBox()if focused and focused:IsDescendantOf(host)
-then focused:ReleaseFocus()end end}self.PopoverLayer.Visible=true trigger:
-SetAttribute('Expanded',true)local function update(input:InputObject)if not drag
-then return end local target=drag.Surface local size=target.AbsoluteSize if size
-.X<=0 or size.Y<=0 then return end local position=target.AbsolutePosition local
-x=math.clamp((input.Position.X-position.X)/size.X,0,1)if target==transparencyBar
-then component:SetTransparency(x,x~=component.Transparency)return elseif target
-==hue then component.Hue=x else component.Saturation=x component.Brightness=1-
-math.clamp((input.Position.Y-position.Y)/size.Y,0,1)end local value=Color3.
-fromHSV(component.Hue,component.Saturation,component.Brightness)component:Set(
-value,value~=component.Value,true)end for _,target in{saturationValue,hue,
-transparencyBar}do connect(target.MouseEnter,function()hovered=target feedback(
-target,drag and drag.Surface==target or false)end)connect(target.MouseLeave,
-function()if hovered==target then hovered=nil end feedback(target,drag and drag.
-Surface==target or false)end)connect(target.InputBegan,function(input:
-InputObject)if drag or(input.UserInputType~=Enum.UserInputType.MouseButton1 and
-input.UserInputType~=Enum.UserInputType.Touch)then return end local focused=
-UserInputService:GetFocusedTextBox()if focused then focused:ReleaseFocus()end
-drag={Surface=target,Input=input}feedback(target,true)update(input)end)end
-connect(UserInputService.InputChanged,function(input:InputObject)if drag and(
-input==drag.Input or(drag.Input.UserInputType==Enum.UserInputType.MouseButton1
-and input.UserInputType==Enum.UserInputType.MouseMovement))then update(input)end
-end)connect(UserInputService.InputEnded,function(input:InputObject)if drag and(
-input==drag.Input or(drag.Input.UserInputType==Enum.UserInputType.MouseButton1
-and input.UserInputType==Enum.UserInputType.MouseButton1))then update(input)
+component,config,'color')self:_Describe(component,config)return component end
+function Library:_OpenColorpicker(component:any)if self._popup or(self.
+ModalLayer and self.ModalLayer.Visible)then return end if self._openDropdown and
+self._openDropdown.Owner==component then self:_CloseDropdown()return end self:
+_CloseDropdown(true)if component._dead or not self._visible then return end
+local trigger=component.Trigger local margin=Theme.Sizes.ViewportMargin local
+rootSize=self.Root.AbsoluteSize local width,height=296,362 local scale=math.min(
+self.Scale.Scale,math.max(1,rootSize.X-2*margin)/width,math.max(1,rootSize.Y-2*
+margin)/height)local bounds=trigger.AbsolutePosition-self.Root.AbsolutePosition
+local dismiss=create('TextButton',{Name='DismissArea',Parent=self.PopoverLayer,
+Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Text='',
+AutoButtonColor=false,ZIndex=1})local host=create('CanvasGroup',{Name=
+'PopoverHost',Parent=self.PopoverLayer,Size=UDim2.fromOffset(width,height),
+BackgroundTransparency=1,BorderSizePixel=0})host.ZIndex=2 create('UIScale',{
+Parent=host,Scale=scale})local y=bounds.Y+trigger.AbsoluteSize.Y+6 if y+height*
+scale>rootSize.Y-margin then y=bounds.Y-height*scale-6 end host.Position=UDim2.
+fromOffset(math.clamp(bounds.X+trigger.AbsoluteSize.X-width*scale,margin,math.
+max(margin,rootSize.X-width*scale-margin)),math.clamp(y,margin,math.max(margin,
+rootSize.Y-height*scale-margin)))local panel=frame('ColorPicker',host,UDim2.
+fromScale(1,1))paint(panel,'BackgroundColor3','Popover')panel.
+BackgroundTransparency=0 corner(panel,Theme.Radius.Dropdown)stroke(panel,
+'DropdownBorder')label(panel,'Title','Color picker',12,'Text',UDim2.fromOffset(
+272,24),UDim2.fromOffset(12,8))local white=Color3.new(1,1,1)local black=Color3.
+new(0,0,0)local function surface(name:string,position:UDim2,size:UDim2):
+TextButton return create('TextButton',{Name=name,Parent=panel,Position=position,
+Size=size,BackgroundColor3=white,BorderSizePixel=0,Text='',AutoButtonColor=false
+})end local saturationValue=surface('SaturationValue',UDim2.fromOffset(12,36),
+UDim2.fromOffset(272,130))corner(saturationValue,4)local saturation=frame(
+'Saturation',saturationValue,UDim2.fromScale(1,1))saturation.BackgroundColor3=
+white saturation.BackgroundTransparency=0 corner(saturation,4)create(
+'UIGradient',{Parent=saturation,Color=ColorSequence.new(white,white),
+Transparency=NumberSequence.new(0,1)})local shade=frame('ValueShade',
+saturationValue,UDim2.fromScale(1,1))shade.BackgroundColor3=black shade.
+BackgroundTransparency=0 corner(shade,4)create('UIGradient',{Parent=shade,
+Rotation=90,Transparency=NumberSequence.new(1,0)})local cursor=frame('Cursor',
+saturationValue,UDim2.fromOffset(10,10))cursor.AnchorPoint=Vector2.new(0.5,0.5)
+cursor.BackgroundColor3=white cursor.BackgroundTransparency=0 cursor.ZIndex=3
+create('UICorner',{Parent=cursor,CornerRadius=UDim.new(0.5,0)})stroke(cursor,
+Color3.fromRGB(139,153,174))local hue=surface('Hue',UDim2.fromOffset(12,178),
+UDim2.fromOffset(272,18))corner(hue,4)local hueKeys={}for index=0,6 do table.
+insert(hueKeys,ColorSequenceKeypoint.new(index/6,Color3.fromHSV(index/6,1,1)))
+end create('UIGradient',{Parent=hue,Color=ColorSequence.new(hueKeys)})local
+hueCursor=frame('Cursor',hue,UDim2.new(0,3,1,4))hueCursor.AnchorPoint=Vector2.
+new(0.5,0.5)hueCursor.BackgroundColor3=white hueCursor.BackgroundTransparency=0
+corner(hueCursor,2)stroke(hueCursor,Color3.fromRGB(139,153,174))local
+transparencyBar=surface('Transparency',UDim2.fromOffset(12,208),UDim2.
+fromOffset(272,18))checkerboard(transparencyBar,34,2)corner(transparencyBar,4)
+local transparencyColor=frame('Color',transparencyBar,UDim2.fromScale(1,1))
+transparencyColor.BackgroundTransparency=0 corner(transparencyColor,4)create(
+'UIGradient',{Parent=transparencyColor,Transparency=NumberSequence.new(0,1)})
+local transparencyCursor=frame('Cursor',transparencyBar,UDim2.new(0,3,1,4))
+transparencyCursor.AnchorPoint=Vector2.new(0.5,0.5)transparencyCursor.
+BackgroundColor3=white transparencyCursor.BackgroundTransparency=0 corner(
+transparencyCursor,2)stroke(transparencyCursor,Color3.fromRGB(139,153,174))local
+indicators={[saturationValue]=cursor,[hue]=hueCursor,[transparencyBar]=
+transparencyCursor}local indicatorScales={}local surfaceBorders={}for target,
+indicator in indicators do indicator.ZIndex=3 indicatorScales[target]=create(
+'UIScale',{Parent=indicator,Scale=1})surfaceBorders[target]=stroke(target,Color3
+.fromRGB(139,153,174))surfaceBorders[target].Transparency=0.65 end local
+previewBase=frame('PreviewBase',panel,UDim2.fromOffset(44,30),UDim2.fromOffset(
+240,258))checkerboard(previewBase,4,3)corner(previewBase,4)local preview=frame(
+'Preview',previewBase,UDim2.fromScale(1,1))corner(preview,4)stroke(previewBase,
+'Border')local function field(name:string,x:number,y:number,fieldWidth:number):
+TextBox local box=create('TextBox',{Name=name,Parent=panel,Position=UDim2.
+fromOffset(x,y),Size=UDim2.fromOffset(fieldWidth,30),BackgroundColor3='Control',
+BorderSizePixel=0,Font=Enum.Font.Gotham,TextSize=11*Theme.Sizes.FontScale,
+TextColor3='Text',Text='',ClearTextOnFocus=false,TextXAlignment=Enum.
+TextXAlignment.Left,TextWrapped=false,TextTruncate=Enum.TextTruncate.AtEnd,
+ClipsDescendants=true})corner(box,4)stroke(box,'Border')create('UIPadding',{
+Parent=box,PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6)})return box end
+label(panel,'HexLabel','HEX',10,'TextMuted',UDim2.fromOffset(96,20),UDim2.
+fromOffset(12,234))label(panel,'TransparencyLabel','Transp. %',10,'TextMuted',
+UDim2.fromOffset(108,20),UDim2.fromOffset(120,234))local hex=field('Hex',12,258,
+96)local transparencyInput=field('TransparencyInput',120,258,68)local red,green,
+blue=field('R',12,320,48),field('G',72,320,48),field('B',132,320,48)for index,
+name in{'R','G','B'}do label(panel,name..'Label',name,10,'TextMuted',UDim2.
+fromOffset(48,20),UDim2.fromOffset(12+(index-1)*60,296))end local connections={}
+local function connect(signal:any,fn:any)table.insert(connections,signal:
+Connect(fn))end local drag:any=nil local hovered:any=nil local function feedback
+(target:any,active:boolean)self:_Animate(indicatorScales[target],0.12,{Scale=
+active and 1.25 or 1})self:_Animate(surfaceBorders[target],0.12,{Transparency=
+active and 0.1 or(hovered==target and 0.35 or 0.65)})end local function refresh(
+instant:boolean?)local value=component.Value saturationValue.BackgroundColor3=
+Color3.fromHSV(component.Hue,1,1)local positions={[cursor]=UDim2.fromScale(
+component.Saturation,1-component.Brightness),[hueCursor]=UDim2.fromScale(
+component.Hue,0.5),[transparencyCursor]=UDim2.fromScale(component.Transparency,
+0.5)}for indicator,position in positions do if instant then indicator.Position=
+position else self:_Animate(indicator,0.075,{Position=position})end end preview.
+BackgroundColor3=value preview.BackgroundTransparency=component.Transparency
+transparencyColor.BackgroundColor3=value transparencyInput.Text=string.format(
+'%.1f',component.Transparency*100)hex.Text='#'..string.upper(value:ToHex())red.
+Text=tostring(math.round(value.R*255))green.Text=tostring(math.round(value.G*255
+))blue.Text=tostring(math.round(value.B*255))end self._openDropdown={Owner=
+component,Host=host,Dismiss=dismiss,Connections=connections,Refresh=refresh,
+Cleanup=function()drag=nil local focused=UserInputService:GetFocusedTextBox()if
+focused and focused:IsDescendantOf(host)then focused:ReleaseFocus()end end}self.
+PopoverLayer.Visible=true trigger:SetAttribute('Expanded',true)local function 
+update(input:InputObject)if not drag then return end local target=drag.Surface
+local size=target.AbsoluteSize if size.X<=0 or size.Y<=0 then return end local
+position=target.AbsolutePosition local x=math.clamp((input.Position.X-position.X
+)/size.X,0,1)if target==transparencyBar then component:SetTransparency(x,x~=
+component.Transparency)return elseif target==hue then component.Hue=x else
+component.Saturation=x component.Brightness=1-math.clamp((input.Position.Y-
+position.Y)/size.Y,0,1)end local value=Color3.fromHSV(component.Hue,component.
+Saturation,component.Brightness)component:Set(value,value~=component.Value,true)
+end for _,target in{saturationValue,hue,transparencyBar}do connect(target.
+MouseEnter,function()hovered=target feedback(target,drag and drag.Surface==
+target or false)end)connect(target.MouseLeave,function()if hovered==target then
+hovered=nil end feedback(target,drag and drag.Surface==target or false)end)
+connect(target.InputBegan,function(input:InputObject)if drag or(input.
+UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.
+UserInputType.Touch)then return end local focused=UserInputService:
+GetFocusedTextBox()if focused then focused:ReleaseFocus()end drag={Surface=
+target,Input=input}feedback(target,true)update(input)end)end connect(
+UserInputService.InputChanged,function(input:InputObject)if drag and(input==drag
+.Input or(drag.Input.UserInputType==Enum.UserInputType.MouseButton1 and input.
+UserInputType==Enum.UserInputType.MouseMovement))then update(input)end end)
+connect(UserInputService.InputEnded,function(input:InputObject)if drag and(input
+==drag.Input or(drag.Input.UserInputType==Enum.UserInputType.MouseButton1 and
+input.UserInputType==Enum.UserInputType.MouseButton1))then update(input)
 feedback(drag.Surface,false)drag=nil end end)connect(UserInputService.
 WindowFocusReleased,function()if drag then feedback(drag.Surface,false)end drag=
 nil end)connect(hex.FocusLost,function()local text=string.match(hex.Text,
@@ -1553,38 +1577,39 @@ kind=component.ConfigKind if kind=='keybind'then local ok=pcall(keyName,value)
 return ok end if kind=='toggle'then return type(value)=='boolean'end if kind==
 'slider'then return finite(value)and value>=component.Minimum and value<=
 component.Maximum end if kind=='input'then return type(value)=='string'and#value
-<=1024 end if kind=='color'then return type(value)=='table'and type(value.color)
-=='string'and#value.color==6 and value.color:match('^%x+$')~=nil and finite(
-value.transparency)and value.transparency>=0 and value.transparency<=1 end if
-kind=='dropdown'then if not component.Multiple then return table.find(component.
-Options,value)~=nil end if type(value)~='table'or#value>#component.Options then
-return false end for key,item in value do if type(key)~='number'or key%1~=0 or
-key<1 or key>#value or not table.find(component.Options,item)then return false
-end end return true end return false end function Library:_ApplyConfigValue(
-component:any,value:any)if component.ConfigKind=='color'then component:
-SetTransparency(value.transparency,false)component:Set(Color3.fromHex(value.
-color),true)else component:Set(value,true,true)end end function Library:
-_RegisterConfig(component:any,config:any,kind:string)assert(config.persist==nil
-or type(config.persist)=='boolean','Control persist must be boolean')local state
-=self.Configuration if not state then return end local current=config.parent
-while current and current~=self.Gui do if current:GetAttribute('ConfigExcluded')
-then return end current=current.Parent end local key=config.flag if key==nil
-then local path={config.text}current=config.parent while current and current~=
-self.Window do local scope=current:GetAttribute('ConfigScope')if scope then
-table.insert(path,1,scope)end current=current.Parent end key=table.concat(path,
-'/')end assert(type(key)=='string'and#key>0 and#key<=256,
-'Configuration flag must be 1\u{2013}256 bytes')assert(not state.Controls[key]or
-state.Controls[key]._dead,'Duplicate configuration flag: '..key)assert(not state
-.Excluded[key]or state.Excluded[key]._dead,'Duplicate configuration flag: '..key
-)if config.persist==false then state.Controls[key]=nil state.Excluded[key]=
-component return end state.Excluded[key]=nil component.ConfigKind,component.
-ConfigKey=kind,key state.Controls[key]=component local originalSet=component.Set
-component.Set=function(control:any,...:any)originalSet(control,...)if not
-control._dead then self:_ControlChanged(control)end end if kind=='color'then
-local originalTransparency=component.SetTransparency component.SetTransparency=
-function(control:any,...:any)originalTransparency(control,...)if not control.
-_dead then self:_ControlChanged(control)end end end if state.AutoLoad and state.
-Stored[key]~=nil then local saved=state.Stored[key]if saved.kind==kind and self:
+<=(component.MaxLength or 1024)end if kind=='color'then return type(value)==
+'table'and type(value.color)=='string'and#value.color==6 and value.color:match(
+'^%x+$')~=nil and finite(value.transparency)and value.transparency>=0 and value.
+transparency<=1 end if kind=='dropdown'then if not component.Multiple then
+return table.find(component.Options,value)~=nil end if type(value)~='table'or#
+value>#component.Options then return false end for key,item in value do if type(
+key)~='number'or key%1~=0 or key<1 or key>#value or not table.find(component.
+Options,item)then return false end end return true end return false end function
+Library:_ApplyConfigValue(component:any,value:any)if component.ConfigKind==
+'color'then component:SetTransparency(value.transparency,false)component:Set(
+Color3.fromHex(value.color),true)else component:Set(value,true,true)end end
+function Library:_RegisterConfig(component:any,config:any,kind:string)assert(
+config.persist==nil or type(config.persist)=='boolean',
+'Control persist must be boolean')local state=self.Configuration if not state
+then return end local current=config.parent while current and current~=self.Gui
+do if current:GetAttribute('ConfigExcluded')then return end current=current.
+Parent end local key=config.flag if key==nil then local path={config.text}
+current=config.parent while current and current~=self.Window do local scope=
+current:GetAttribute('ConfigScope')if scope then table.insert(path,1,scope)end
+current=current.Parent end key=table.concat(path,'/')end assert(type(key)==
+'string'and#key>0 and#key<=256,'Configuration flag must be 1\u{2013}256 bytes')
+assert(not state.Controls[key]or state.Controls[key]._dead,
+'Duplicate configuration flag: '..key)assert(not state.Excluded[key]or state.
+Excluded[key]._dead,'Duplicate configuration flag: '..key)if config.persist==
+false then state.Controls[key]=nil state.Excluded[key]=component return end
+state.Excluded[key]=nil component.ConfigKind,component.ConfigKey=kind,key state.
+Controls[key]=component local originalSet=component.Set component.Set=function(
+control:any,...:any)originalSet(control,...)if not control._dead then self:
+_ControlChanged(control)end end if kind=='color'then local originalTransparency=
+component.SetTransparency component.SetTransparency=function(control:any,...:any
+)originalTransparency(control,...)if not control._dead then self:
+_ControlChanged(control)end end end if state.AutoLoad and state.Stored[key]~=nil
+then local saved=state.Stored[key]if saved.kind==kind and self:
 _ValidateConfigValue(component,saved.value)then state.Busy=true self:
 _ApplyConfigValue(component,saved.value)state.Busy=false else state.Suspended=
 true state.Error='Invalid configuration value: '..key self:Notify({message=state
