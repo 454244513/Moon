@@ -39,9 +39,9 @@ Motion=table.freeze({Fast=0.12,Enter=0.16,Exit=0.14,Window=0.2,ToastEnter=0.28,
 ToastExit=0.22,ToastCollapse=0.16,SliderFollow=0.085,EasingStyle=Enum.
 EasingStyle.Quad,EasingDirection=Enum.EasingDirection.Out}),Layers=table.freeze(
 {Window=10,Settings=40,Options=40,Popover=50,Modal=70,Toast=90})}table.freeze(
-Theme)local ThemeNames={'Default','Ember','Amethyst','Frost','Rose'}local
+Theme)local ThemeNames={'Default','Ember','Frost','Rose'}local
 DefaultTheme='Default'local LegacyThemes={Graphite='Default',['Ocean blue']=
-'Frost',['Soft violet']='Amethyst',['Arctic cyan']='Frost'}local function 
+'Frost',['Soft violet']='Default',Amethyst='Default',['Arctic cyan']='Frost'}local function 
 themeName(name:any):any return if type(name)=='string'then LegacyThemes[name]or
 name else name end local Palettes:{[string]:{[string]:Color3}}={Default=Theme.
 Colors}for name,surfaces in{Ember={Background=Color3.fromRGB(28,23,21),Sidebar=
@@ -49,7 +49,7 @@ Color3.fromRGB(23,19,18),Group=Color3.fromRGB(36,29,25),Control=Color3.fromRGB(
 48,38,31),Hover=Color3.fromRGB(63,47,36),Popover=Color3.fromRGB(38,30,26),Accent
 =Color3.fromRGB(244,175,103),Text=Color3.fromRGB(248,237,224),TextSecondary=
 Color3.fromRGB(202,178,155),TextMuted=Color3.fromRGB(161,137,117),Success=Color3
-.fromRGB(167,208,143),Danger=Color3.fromRGB(247,139,126)},Amethyst={Background=
+.fromRGB(167,208,143),Danger=Color3.fromRGB(247,139,126)},Default={Background=
 Color3.fromRGB(25,22,34),Sidebar=Color3.fromRGB(20,18,28),Group=Color3.fromRGB(
 33,29,45),Control=Color3.fromRGB(43,37,59),Hover=Color3.fromRGB(56,47,76),
 Popover=Color3.fromRGB(35,30,49),Accent=Color3.fromRGB(191,164,247),Text=Color3.
@@ -96,7 +96,8 @@ key,if type(value)=='string'then value else nil)resolved[key]=if type(value)==
 'string'then colorsFor(instance)[value]else value end end return resolved end
 local bindCreatedText:any local function create(className:string,properties:{[
 string]:any}?,children:{Instance}?):any local instance:any=Instance.new(
-className)local ok,message=pcall(function()if properties then for key,value in
+className)local ok,message=pcall(function()if className=='TextLabel'or className=='TextButton'
+or className=='TextBox'then instance.Font=Enum.Font.GothamMedium end if properties then for key,value in
 properties do if key~='Parent'then if not ColorProperties[key]then instance[key]
 =value end end end end if children then for _,child in children do child.Parent=
 instance end end if properties and properties.Parent then instance.Parent=
@@ -193,7 +194,7 @@ Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,BorderStrokePosition=
 Enum.BorderStrokePosition.Inner})end local function label(parent:Instance,name:
 string,text:string,size:number,color:Color3|string,dimensions:UDim2,position:
 UDim2?):TextLabel return create('TextLabel',{Name=name,Parent=parent,Text=text,
-Font=Enum.Font.Gotham,TextSize=size*Theme.Sizes.FontScale,TextColor3=color,
+Font=Enum.Font.GothamMedium,TextSize=size*Theme.Sizes.FontScale,TextColor3=color,
 TextXAlignment=Enum.TextXAlignment.Left,BackgroundTransparency=1,BorderSizePixel
 =0,Size=dimensions,Position=position or UDim2.new(),TextTruncate=Enum.
 TextTruncate.AtEnd})end local function list(parent:Instance,gap:number,direction
@@ -401,7 +402,7 @@ layer.Visible=false self[name..'Layer']=layer end self.MobileLauncher=create(
 'TextButton',{Name='MobileLauncher',Parent=self.Root,Size=UDim2.fromOffset(Theme
 .Sizes.LauncherSize,Theme.Sizes.LauncherSize),Position=UDim2.new(1,-20-Theme.
 Sizes.LauncherSize,0,20),BackgroundColor3='HeaderAction',BackgroundTransparency=
-0,BorderSizePixel=0,Text='Moon',Font=Enum.Font.GothamBold,TextSize=8*Theme.Sizes
+0,BorderSizePixel=0,Text='Moon',Font=Enum.Font.GothamMedium,TextSize=8*Theme.Sizes
 .FontScale,TextColor3='Text',AutoButtonColor=false,ZIndex=60,Visible=false})
 corner(self.MobileLauncher,7)stroke(self.MobileLauncher,'HeaderActionBorder')
 self.Gui.Parent=playerGui self:_Connect(self.Gui.Destroying,function()self:
@@ -420,7 +421,7 @@ local target=parent or self.Sidebar assert(target==self.Sidebar,
 'CreateSidebar expects window.Sidebar')self.BrandHeader=frame('BrandHeader',
 target,UDim2.new(1,0,0,Theme.Sizes.HeaderHeight))self.BrandTitle=label(self.
 BrandHeader,'Title',self.Title,14,'Text',UDim2.new(1,-48,0,30),UDim2.fromOffset(
-24,10))self.BrandTitle.Font=Enum.Font.GothamBold self.BrandSubtitle=label(self.
+24,10))self.BrandTitle.Font=Enum.Font.GothamMedium self.BrandSubtitle=label(self.
 BrandHeader,'Subtitle',self.Subtitle,9,'TextMuted',UDim2.new(1,-48,0,20),UDim2.
 fromOffset(24,42))local brandDivider=frame('BrandDivider',self.BrandHeader,UDim2
 .new(1,0,0,1),UDim2.new(0,0,1,-1))paint(brandDivider,'BackgroundColor3','Border'
@@ -476,7 +477,7 @@ local button=create('TextButton',{Name=name,Parent=self.Header,Size=UDim2.
 fromOffset(Theme.Sizes.HeaderActionSize,Theme.Sizes.HeaderActionSize),
 AnchorPoint=Vector2.new(1,0.5),BackgroundColor3='HeaderAction',
 BackgroundTransparency=0,Text=text,TextColor3='TextSecondary',TextSize=10.5*
-Theme.Sizes.FontScale,Font=Enum.Font.Gotham,BorderSizePixel=0,AutoButtonColor=
+Theme.Sizes.FontScale,Font=Enum.Font.GothamMedium,BorderSizePixel=0,AutoButtonColor=
 false})corner(button,Theme.Radius.Control)stroke(button,'HeaderActionBorder').
 Transparency=0.8 self:_Connect(button.MouseEnter,function()self:_Animate(button,
 Theme.Motion.Fast,{BackgroundColor3=hover,TextColor3=hoverText})end)self:
@@ -652,14 +653,18 @@ fromOffset(0,22))tag.TextTruncate=Enum.TextTruncate.None tag.TextXAlignment=Enum
 .TextXAlignment.Center tag.BackgroundTransparency=0.9 paint(tag,
 'BackgroundColor3','Danger')corner(tag,4)component.Tag=tag local resize=
 component.Resize local function place()if component._dead then return end local
-size=caption.Size local width=math.ceil(tag.TextBounds.X)+14 tag.Size=UDim2.
-fromOffset(width,22)tag.AnchorPoint=Vector2.new(1,0.5)tag.Position=UDim2.new(
-caption.Position.X.Scale+size.X.Scale,caption.Position.X.Offset+size.X.Offset,
+size=caption.Size local width=math.ceil(tag.TextBounds.X)+20 tag.Size=UDim2.
+fromOffset(width,22)local scale=self.Scale and self.Scale.Scale or 1 local available=
+math.max(0,caption.Parent.AbsoluteSize.X/scale*size.X.Scale+size.X.Offset-width-8)
+tag.AnchorPoint=Vector2.new(0,0.5)tag.Position=UDim2.new(
+caption.Position.X.Scale,caption.Position.X.Offset+math.min(caption.TextBounds.X,available)+8,
 caption.Position.Y.Scale+size.Y.Scale/2,caption.Position.Y.Offset+size.Y.Offset/
 2)caption.Size=UDim2.new(size.X.Scale,size.X.Offset-width-8,size.Y.Scale,size.Y.
 Offset)end component.Resize=function()if component._dead then return end if
 resize then resize()end place()end component:Connect(tag:
-GetPropertyChangedSignal('TextBounds'),component.Resize)component.Resize()end
+GetPropertyChangedSignal('TextBounds'),component.Resize)component:Connect(caption:
+GetPropertyChangedSignal('TextBounds'),component.Resize)component:Connect(caption.Parent:
+GetPropertyChangedSignal('AbsoluteSize'),component.Resize)component.Resize()end
 function Library:_Describe(component:any,config:any)local text=config.
 description if text==nil or text==''then return end assert(type(text)=='string'
 and#text<=2048,'Control description must be a string up to 2048 bytes')local row
@@ -793,7 +798,7 @@ keyName(config.default)assert(config.callback==nil or type(config.callback)==
 config.parent,'KeybindRow',Theme.Sizes.ToggleRowHeight)label(row,'Label',config.
 text,12,'Text',UDim2.new(0.55,-8,1,0))local button=create('TextButton',{Name=
 'KeyButton',Parent=row,Size=UDim2.new(0.45,0,0,32),Position=UDim2.fromScale(1,
-0.5),AnchorPoint=Vector2.new(1,0.5),Text='',Font=Enum.Font.Gotham,TextSize=11*
+0.5),AnchorPoint=Vector2.new(1,0.5),Text='',Font=Enum.Font.GothamMedium,TextSize=11*
 Theme.Sizes.FontScale,TextColor3='DropdownText',BackgroundColor3='Dropdown',
 BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.Control)
 stroke(button,'DropdownBorder')local component=self:_Component(row)component.
@@ -893,7 +898,7 @@ fieldY=labelHeight+dimensions.SliderFieldGap local row=self:_Row(parent,
 .fromOffset(dimensions.SliderValueWidth,dimensions.SliderValueHeight),Position=
 UDim2.new(1,0,0,fieldY),AnchorPoint=Vector2.new(1,0),Text='',ClearTextOnFocus=
 false,MultiLine=false,TextColor3='DropdownText',TextSize=11*Theme.Sizes.
-FontScale,Font=Enum.Font.Gotham,BackgroundColor3='Dropdown',
+FontScale,Font=Enum.Font.GothamMedium,BackgroundColor3='Dropdown',
 BackgroundTransparency=Theme.Transparency.Dropdown,BorderSizePixel=0,
 TextXAlignment=Enum.TextXAlignment.Center,TextTruncate=Enum.TextTruncate.AtEnd,
 ClipsDescendants=true})corner(output,Theme.Radius.Control)local outputStroke=
@@ -1043,7 +1048,7 @@ _openDropdown={Owner=component,Host=host,Dismiss=dismiss,Connections=connections
 option in component.Options do local selected=if component.Multiple then table.
 find(component.Value,option)~=nil else component.Value==option local button=
 create('TextButton',{Name='Option'..index,Parent=menu,Size=UDim2.new(1,0,0,
-optionHeight),LayoutOrder=index,Text=option,Font=Enum.Font.Gotham,TextSize=11*
+optionHeight),LayoutOrder=index,Text=option,Font=Enum.Font.GothamMedium,TextSize=11*
 Theme.Sizes.FontScale,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=
 selected and'Accent'or'DropdownText',BackgroundColor3='Accent',
 BackgroundTransparency=selected and 0.88 or 1,BorderSizePixel=0,AutoButtonColor=
@@ -1138,7 +1143,7 @@ Instance,text:string,callback:any}):any assert(type(config)=='table',
 parent,config.text,config.callback assert(callback==nil or type(callback)==
 'function','Callback must be a function')local row=self:_Row(parent,'ButtonRow',
 Theme.Sizes.ButtonHeight)local button=create('TextButton',{Name='Button',Parent=
-row,Size=UDim2.fromScale(1,1),Text=text,Font=Enum.Font.Gotham,TextSize=11*Theme.
+row,Size=UDim2.fromScale(1,1),Text=text,Font=Enum.Font.GothamMedium,TextSize=11*Theme.
 Sizes.FontScale,TextColor3='Text',BackgroundColor3='Control',BorderSizePixel=0,
 AutoButtonColor=false})corner(button,Theme.Radius.Control)stroke(button,'Border'
 )local component=self:_Component(row)component.Button=button self:
@@ -1172,7 +1177,7 @@ Transparency.Dropdown corner(clip,Theme.Radius.Control)local box=create(
 PlaceholderText=placeholder,ClearTextOnFocus=false,MultiLine=false,TextWrapped=
 false,TextTruncate=Enum.TextTruncate.AtEnd,ClipsDescendants=true,TextColor3=
 'DropdownText',PlaceholderColor3='TextMuted',TextSize=11*Theme.Sizes.FontScale,
-Font=Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left})corner(box,Theme.
+Font=Enum.Font.GothamMedium,TextXAlignment=Enum.TextXAlignment.Left})corner(box,Theme.
 Radius.Control)local border=stroke(clip,'DropdownBorder')create('UIPadding',{
 Parent=box,PaddingLeft=UDim.new(0,Theme.Sizes.ControlPaddingX),PaddingRight=UDim
 .new(0,Theme.Sizes.ControlPaddingX)})local component=self:_Component(row)
@@ -1301,7 +1306,7 @@ previewBase=frame('PreviewBase',panel,UDim2.fromOffset(44,30),UDim2.fromOffset(
 'Border')local function field(name:string,x:number,y:number,fieldWidth:number):
 TextBox local box=create('TextBox',{Name=name,Parent=panel,Position=UDim2.
 fromOffset(x,y),Size=UDim2.fromOffset(fieldWidth,30),BackgroundColor3='Control',
-BorderSizePixel=0,Font=Enum.Font.Gotham,TextSize=11*Theme.Sizes.FontScale,
+BorderSizePixel=0,Font=Enum.Font.GothamMedium,TextSize=11*Theme.Sizes.FontScale,
 TextColor3='Text',Text='',ClearTextOnFocus=false,TextXAlignment=Enum.
 TextXAlignment.Left,TextWrapped=false,TextTruncate=Enum.TextTruncate.AtEnd,
 ClipsDescendants=true})corner(box,4)stroke(box,'Border')create('UIPadding',{
@@ -1931,11 +1936,10 @@ AutomaticSize.Y body.TextWrapped=true body.TextTruncate=Enum.TextTruncate.None
 body.LayoutOrder=2 local actions=frame('Actions',dialog,UDim2.new(1,0,0,33))
 actions.LayoutOrder=3 local cancel=create('TextButton',{Name='Cancel',Parent=
 actions,Size=UDim2.new(0.5,-5,1,0),Text='Cancel',BackgroundColor3='Control',
-TextColor3='TextSecondary',BorderSizePixel=0,Font=Enum.Font.Gotham,TextSize=12*
+TextColor3='TextSecondary',BorderSizePixel=0,Font=Enum.Font.GothamMedium,TextSize=12*
 Theme.Sizes.FontScale})local confirm=create('TextButton',{Name='Confirm',Parent=
 actions,Position=UDim2.new(0.5,5,0,0),Size=UDim2.new(0.5,-5,1,0),Text='Confirm',
-BackgroundColor3='Accent',TextColor3='Background',BorderSizePixel=0,Font=Enum.
-Font.Gotham,TextSize=12*Theme.Sizes.FontScale})corner(cancel,6)corner(confirm,6)
+BackgroundColor3='Accent',TextColor3='Background',BorderSizePixel=0,Font=Enum.Font.GothamMedium,TextSize=12*Theme.Sizes.FontScale})corner(cancel,6)corner(confirm,6)
 local connections={}local popup={Host=host,Dimmer=dimmer,Connections=connections
 ,Cancel=cancelCallback}self._popup=popup self.ModalLayer.Visible=true dimmer.
 BackgroundTransparency=1 self:_Animate(dimmer,Theme.Motion.Enter,{
