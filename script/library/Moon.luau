@@ -112,30 +112,26 @@ GetService('TweenService')local Library:any={}Library.__index=Library local
 windows=setmetatable({},{__mode='k'})function Library:_ReleaseMouse()if self.
 _mouseBinding then RunService:UnbindFromRenderStep(self._mouseBinding)self.
 _mouseBinding=nil end local saved=self._mouseState self._mouseState=nil if not
-saved then return end if UserInputService.MouseBehavior==Enum.MouseBehavior.
-Default then UserInputService.MouseBehavior=saved.Behavior end if
-UserInputService.MouseIconEnabled then UserInputService.MouseIconEnabled=saved.
-IconEnabled end end function Library:_UpdateMouse()if self._destroyed or self.
-_destroying or not self._visible or not self.Gui or not self.Gui.Parent or self.
-Gui.Enabled==false or not UserInputService.MouseEnabled then self:_ReleaseMouse(
-)return end if not self._mouseState then self._mouseState={Behavior=
-UserInputService.MouseBehavior,IconEnabled=UserInputService.MouseIconEnabled}
-self._mouseBinding='MoonUI_Mouse_'..tostring(self)RunService:BindToRenderStep(
-self._mouseBinding,Enum.RenderPriority.Last.Value+1,function()self:_UpdateMouse(
-)end)end local saved=self._mouseState if UserInputService.MouseBehavior~=Enum.
-MouseBehavior.Default then saved.Behavior=UserInputService.MouseBehavior end if
-not UserInputService.MouseIconEnabled then saved.IconEnabled=false end
-UserInputService.MouseBehavior=Enum.MouseBehavior.Default UserInputService.
-MouseIconEnabled=true end local function translationOwner(instance:Instance):any
-local current:Instance?=instance while current do if windows[current]then return
-windows[current]end current=current.Parent end return nil end function Library:
-_Translate(source:string):string if self.Language~=
-'\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then return source end local translations=self
-.Translations or{}for _,locale in{'zh-cn','zh'}do local catalog=translations[
-locale]local value=if type(catalog)=='table'then catalog[source]else nil if
-type(value)=='string'and value~=''then return value end end return source end
-function Library:_BindLocale(instance:any,property:string,source:any)self.
-_localeBindings=self._localeBindings or setmetatable({},{__mode='k'})local
+saved then return end if UserInputService.MouseIconEnabled then UserInputService
+.MouseIconEnabled=saved.IconEnabled end end function Library:_UpdateMouse()if
+self._destroyed or self._destroying or not self._visible or not self.Gui or not
+self.Gui.Parent or self.Gui.Enabled==false or not UserInputService.MouseEnabled
+then self:_ReleaseMouse()return end if not self._mouseState then self.
+_mouseState={IconEnabled=UserInputService.MouseIconEnabled}self._mouseBinding=
+'MoonUI_Mouse_'..tostring(self)RunService:BindToRenderStep(self._mouseBinding,
+Enum.RenderPriority.Last.Value+1,function()self:_UpdateMouse()end)end local
+saved=self._mouseState if not UserInputService.MouseIconEnabled then saved.
+IconEnabled=false end UserInputService.MouseBehavior=Enum.MouseBehavior.Default
+UserInputService.MouseIconEnabled=true end local function translationOwner(
+instance:Instance):any local current:Instance?=instance while current do if
+windows[current]then return windows[current]end current=current.Parent end
+return nil end function Library:_Translate(source:string):string if self.
+Language~='\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then return source end local
+translations=self.Translations or{}for _,locale in{'zh-cn','zh'}do local catalog
+=translations[locale]local value=if type(catalog)=='table'then catalog[source]
+else nil if type(value)=='string'and value~=''then return value end end return
+source end function Library:_BindLocale(instance:any,property:string,source:any)
+self._localeBindings=self._localeBindings or setmetatable({},{__mode='k'})local
 properties=self._localeBindings[instance]if not properties then properties={}
 self._localeBindings[instance]=properties end local binding=properties[property]
 if binding then binding.Source=source else binding={Source=source}properties[
