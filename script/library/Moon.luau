@@ -355,22 +355,24 @@ catalog=chunk()assert(type(catalog)=='table',
 translations=result else translationError=tostring(result)end end local title,
 subtitle=config.title,config.subtitle assert(RunService:IsClient(),
 'CreateWindow must run in a LocalScript on the client')local player=Players.
-LocalPlayer assert(player,'LocalPlayer unavailable')local playerGui=player:
-WaitForChild('PlayerGui',10)assert(playerGui,
-'PlayerGui unavailable after 10 seconds')assert(not playerGui:FindFirstChild(
-'MoonUI'),
-[[MoonUI already exists; destroy the old window before creating another]])local
-self:any=setmetatable({},Library)self._connections={}self._columns={}self.
+LocalPlayer assert(player,'LocalPlayer unavailable')assert(type(gethui)==
+'function','gethui unavailable')local guiParent=gethui()assert(typeof(guiParent)
+=='Instance','gethui must return an Instance')for _,child in guiParent:
+GetChildren()do assert(not(child:IsA('ScreenGui')and(child:GetAttribute('MoonUI'
+)==true or child.Name=='MoonUI')),
+[[MoonUI already exists; destroy the old window before creating another]])end
+local self:any=setmetatable({},Library)self._connections={}self._columns={}self.
 _groups={}self._components={}self._visualTweens={}self._motionConnections={}self
 ._tabs={}self._toasts={}self._toastSerial=0 self._destroyed=false self._moved=
 false self.Title=title or'Moon'self.Subtitle=subtitle or'UI LIBRARY / PREVIEW'
 self.Player=player self.Translations=translations self.TranslationError=
 translationError self.Language=defaultLanguage(player)self.TouchEnabled=
-UserInputService.TouchEnabled self.Gui=create('ScreenGui',{Name='MoonUI',
-ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=2147483647,ZIndexBehavior=
-Enum.ZIndexBehavior.Sibling})windows[self.Gui]=self self.ThemeName=theme self.
-Gui:SetAttribute('MoonTheme',self.ThemeName)self.Gui:SetAttribute('MoonLanguage'
-,self.Language)self.Root=frame('Root',self.Gui,UDim2.fromScale(1,1))self.
+UserInputService.TouchEnabled self.Gui=create('ScreenGui',{Name=game:GetService(
+'HttpService'):GenerateGUID(),ResetOnSpawn=false,IgnoreGuiInset=true,
+DisplayOrder=2147483647,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})windows[self
+.Gui]=self self.ThemeName=theme self.Gui:SetAttribute('MoonUI',true)self.Gui:
+SetAttribute('MoonTheme',self.ThemeName)self.Gui:SetAttribute('MoonLanguage',
+self.Language)self.Root=frame('Root',self.Gui,UDim2.fromScale(1,1))self.
 WindowHost=frame('WindowHost',self.Root,UDim2.fromOffset(Theme.Sizes.BaseWidth,
 Theme.Sizes.BaseHeight),UDim2.fromScale(0.5,0.5))self.WindowHost.AnchorPoint=
 Vector2.new(0.5,0.5)self.WindowHost.ZIndex=Theme.Layers.Window self.WindowHost.
@@ -406,7 +408,7 @@ Sizes.LauncherSize,0,20),BackgroundColor3='HeaderAction',BackgroundTransparency=
 0,BorderSizePixel=0,Text='Moon',Font=Enum.Font.GothamMedium,TextSize=8*Theme.
 Sizes.FontScale,TextColor3='Text',AutoButtonColor=false,ZIndex=60,Visible=false}
 )corner(self.MobileLauncher,7)stroke(self.MobileLauncher,'HeaderActionBorder')
-self.Gui.Parent=playerGui self:_Connect(self.Gui.Destroying,function()self:
+self.Gui.Parent=guiParent self:_Connect(self.Gui.Destroying,function()self:
 Destroy()end)self:_Connect(UserInputService:GetPropertyChangedSignal(
 'MouseEnabled'),function()self:_UpdateMouse()end)self:_Connect(self.Gui:
 GetPropertyChangedSignal('Enabled'),function()self:_UpdateMouse()end)self:
@@ -547,73 +549,73 @@ self.Navigation.Position=UDim2.fromOffset(0,dimensions.HeaderHeight)self.
 Navigation.Size=UDim2.new(1,0,1,-dimensions.HeaderHeight-76)self.
 NavigationPadding.PaddingLeft=UDim.new(0,self.Compact and 8 or 12)self.
 NavigationPadding.PaddingRight=self.NavigationPadding.PaddingLeft self.Avatar.
-Position=if self.Compact then UDim2.new(0.5,-17.5,0,20)else UDim2.fromOffset(20,20)self.AccountName.Visible=
-not self.Compact self.AccountExpiry.Visible=not self.Compact end if self.Header
-then self.Header.Size=UDim2.new(1,0,0,dimensions.HeaderHeight)self.HeaderTitle.
-Position=UDim2.fromOffset(dimensions.ContentPaddingX,self.Compact and 0 or 8)
-self.HeaderTitle.Size=UDim2.new(1,-(2*dimensions.ContentPaddingX+2*Theme.Sizes.
-HeaderActionSize+Theme.Sizes.HeaderActionGap),self.Compact and 1 or 0,self.
-Compact and 0 or 30)self.HeaderSubtitle.Visible=not self.Compact self.
-HeaderSubtitle.Position=UDim2.fromOffset(dimensions.ContentPaddingX,42)self.
-HeaderSubtitle.Size=UDim2.new(1,self.HeaderTitle.Size.X.Offset,0,20)self.
-CloseButton.Position=UDim2.new(1,-dimensions.ContentPaddingX-Theme.Sizes.
-HeaderActionSize-Theme.Sizes.HeaderActionGap,0.5,0)self.DestroyButton.Position=
-UDim2.new(1,-dimensions.ContentPaddingX,0.5,0)self.ContentScroll.Position=UDim2.
-fromOffset(0,dimensions.HeaderHeight)self.ContentScroll.Size=UDim2.new(1,0,1,-
-dimensions.HeaderHeight)for _,tab in self._tabs do tab.Fade.Position=UDim2.
-fromOffset(0,dimensions.HeaderHeight)tab.Fade.Size=UDim2.new(1,0,1,-dimensions.
-HeaderHeight)tab.Button.Size=UDim2.new(1,0,0,dimensions.TabHeight)tab.Label.
-Visible=true self:_BindLocale(tab.Label,'Text',tab.Name)tab.Label.
-Position=self.Compact and UDim2.fromOffset(6,0)or UDim2.fromOffset(17,0)tab.
-Label.Size=UDim2.new(1,self.Compact and-12 or-30,1,0)tab.Label.TextSize=(self.
-Compact and 10 or 12)*Theme.Sizes.FontScale tab.Label.TextXAlignment=self.
-Compact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left end end self:
-_ResizeAdvancedLayers()for _,record in self._columns do record.Columns.Position=
-UDim2.fromOffset(dimensions.ContentPaddingX,dimensions.ContentPaddingTop)record.
-Columns.Size=UDim2.new(1,-2*dimensions.ContentPaddingX,0,0)record.Layout.
-FillDirection=Enum.FillDirection.Horizontal record.Layout.Padding=UDim.new(0,dimensions.ColumnGap)local
-columnSize=UDim2.new(0.5,-dimensions.
-ColumnGap/2,0,0)record.MainColumn.Size=columnSize record.OtherColumn.Size=
-columnSize record.MainLayout.Padding=UDim.new(0,dimensions.GroupGap)record.
-OtherLayout.Padding=UDim.new(0,dimensions.GroupGap)end for _,group in self.
-_groups do if group.Frame.Parent then group.Header.Size=UDim2.new(1,0,0,
-dimensions.GroupHeaderHeight)group.Padding.PaddingLeft=UDim.new(0,dimensions.
-GroupPaddingX)group.Header.Title.Position=UDim2.fromOffset(dimensions.
-GroupPaddingX,0)group.Header.Title.Size=UDim2.new(1,-2*dimensions.GroupPaddingX,
-1,0)group.Padding.PaddingRight=UDim.new(0,dimensions.GroupPaddingX)group.Padding
-.PaddingTop=UDim.new(0,dimensions.GroupPaddingTop)group.Padding.PaddingBottom=
-UDim.new(0,dimensions.GroupPaddingBottom)group.Layout.Padding=UDim.new(0,
-dimensions.ControlGap)end end for _,component in self._components do if not
-component._dead and component.Resize then component.Resize()end end if self.
-_moved then local center=self:_ClampCenter(self.WindowHost.AbsolutePosition+self
-.WindowHost.AbsoluteSize/2-self.Root.AbsolutePosition)self.WindowHost.Position=
-UDim2.fromOffset(center.X,center.Y)end end local function invoke(callback:any,
-value:any,...:any)if callback then task.spawn(callback,value,...)end end local 
-function finite(value:any):boolean return type(value)=='number'and value==value
-and math.abs(value)<math.huge end function Library:_Component(row:Frame):any
-local owner=self local component:any={Row=row,_dead=false,_connections={},
-_tweens={},_tweenGoals={}}function component:Connect(signal:any,fn:any)local
-connection=signal:Connect(fn)table.insert(self._connections,connection)return
-connection end function component:Tween(instance:Instance,duration:number,goals:
-{[string]:any},instant:boolean?)self._tweenGoals[instance]=goals goals=
-resolveGoals(instance,goals)local previous=self._tweens[instance]if previous
-then previous:Cancel()previous:Destroy()end self._tweens[instance]=nil if
-instant then for key,value in goals do(instance::any)[key]=value end else local
-tween=TweenService:Create(instance,TweenInfo.new(duration,Theme.Motion.
-EasingStyle,Theme.Motion.EasingDirection),goals)self._tweens[instance]=tween
-tween:Play()end end function component:Destroy()if self._dead then return end
-self._dead=true if self.Colorpicker then self.Colorpicker:Destroy()end if owner.
-_keyCapture==self then owner._keyCapture=nil end if self.OptionsPanel then if
-owner._toggleOptions==self or owner._closingToggleOptions==self then owner:
-_CloseToggleOptions(true)end for _,child in owner._components do if not child.
-_dead and child.Row:IsDescendantOf(self.OptionsPanel)then child:Destroy()end end
-owner:_CancelMotionTree(self.OptionsPanel)self.OptionsPanel:Destroy()end if
-owner._openDropdown and owner._openDropdown.Owner==self then owner:
-_CloseDropdown()end if owner._sliderDrag and owner._sliderDrag.Owner==self then
-owner:_CancelSlider()end for _,connection in self._connections do connection:
-Disconnect()end for _,tween in self._tweens do tween:Cancel()tween:Destroy()end
-table.clear(self._connections)table.clear(self._tweens)table.clear(self.
-_tweenGoals)row:Destroy()end component:Connect(row.Destroying,function()
+Position=if self.Compact then UDim2.new(0.5,-17.5,0,20)else UDim2.fromOffset(20,
+20)self.AccountName.Visible=not self.Compact self.AccountExpiry.Visible=not self
+.Compact end if self.Header then self.Header.Size=UDim2.new(1,0,0,dimensions.
+HeaderHeight)self.HeaderTitle.Position=UDim2.fromOffset(dimensions.
+ContentPaddingX,self.Compact and 0 or 8)self.HeaderTitle.Size=UDim2.new(1,-(2*
+dimensions.ContentPaddingX+2*Theme.Sizes.HeaderActionSize+Theme.Sizes.
+HeaderActionGap),self.Compact and 1 or 0,self.Compact and 0 or 30)self.
+HeaderSubtitle.Visible=not self.Compact self.HeaderSubtitle.Position=UDim2.
+fromOffset(dimensions.ContentPaddingX,42)self.HeaderSubtitle.Size=UDim2.new(1,
+self.HeaderTitle.Size.X.Offset,0,20)self.CloseButton.Position=UDim2.new(1,-
+dimensions.ContentPaddingX-Theme.Sizes.HeaderActionSize-Theme.Sizes.
+HeaderActionGap,0.5,0)self.DestroyButton.Position=UDim2.new(1,-dimensions.
+ContentPaddingX,0.5,0)self.ContentScroll.Position=UDim2.fromOffset(0,dimensions.
+HeaderHeight)self.ContentScroll.Size=UDim2.new(1,0,1,-dimensions.HeaderHeight)
+for _,tab in self._tabs do tab.Fade.Position=UDim2.fromOffset(0,dimensions.
+HeaderHeight)tab.Fade.Size=UDim2.new(1,0,1,-dimensions.HeaderHeight)tab.Button.
+Size=UDim2.new(1,0,0,dimensions.TabHeight)tab.Label.Visible=true self:
+_BindLocale(tab.Label,'Text',tab.Name)tab.Label.Position=self.Compact and UDim2.
+fromOffset(6,0)or UDim2.fromOffset(17,0)tab.Label.Size=UDim2.new(1,self.Compact
+and-12 or-30,1,0)tab.Label.TextSize=(self.Compact and 10 or 12)*Theme.Sizes.
+FontScale tab.Label.TextXAlignment=self.Compact and Enum.TextXAlignment.Center
+or Enum.TextXAlignment.Left end end self:_ResizeAdvancedLayers()for _,record in
+self._columns do record.Columns.Position=UDim2.fromOffset(dimensions.
+ContentPaddingX,dimensions.ContentPaddingTop)record.Columns.Size=UDim2.new(1,-2*
+dimensions.ContentPaddingX,0,0)record.Layout.FillDirection=Enum.FillDirection.
+Horizontal record.Layout.Padding=UDim.new(0,dimensions.ColumnGap)local
+columnSize=UDim2.new(0.5,-dimensions.ColumnGap/2,0,0)record.MainColumn.Size=
+columnSize record.OtherColumn.Size=columnSize record.MainLayout.Padding=UDim.
+new(0,dimensions.GroupGap)record.OtherLayout.Padding=UDim.new(0,dimensions.
+GroupGap)end for _,group in self._groups do if group.Frame.Parent then group.
+Header.Size=UDim2.new(1,0,0,dimensions.GroupHeaderHeight)group.Padding.
+PaddingLeft=UDim.new(0,dimensions.GroupPaddingX)group.Header.Title.Position=
+UDim2.fromOffset(dimensions.GroupPaddingX,0)group.Header.Title.Size=UDim2.new(1,
+-2*dimensions.GroupPaddingX,1,0)group.Padding.PaddingRight=UDim.new(0,dimensions
+.GroupPaddingX)group.Padding.PaddingTop=UDim.new(0,dimensions.GroupPaddingTop)
+group.Padding.PaddingBottom=UDim.new(0,dimensions.GroupPaddingBottom)group.
+Layout.Padding=UDim.new(0,dimensions.ControlGap)end end for _,component in self.
+_components do if not component._dead and component.Resize then component.
+Resize()end end if self._moved then local center=self:_ClampCenter(self.
+WindowHost.AbsolutePosition+self.WindowHost.AbsoluteSize/2-self.Root.
+AbsolutePosition)self.WindowHost.Position=UDim2.fromOffset(center.X,center.Y)end
+end local function invoke(callback:any,value:any,...:any)if callback then task.
+spawn(callback,value,...)end end local function finite(value:any):boolean return
+type(value)=='number'and value==value and math.abs(value)<math.huge end function
+Library:_Component(row:Frame):any local owner=self local component:any={Row=row,
+_dead=false,_connections={},_tweens={},_tweenGoals={}}function component:Connect
+(signal:any,fn:any)local connection=signal:Connect(fn)table.insert(self.
+_connections,connection)return connection end function component:Tween(instance:
+Instance,duration:number,goals:{[string]:any},instant:boolean?)self._tweenGoals[
+instance]=goals goals=resolveGoals(instance,goals)local previous=self._tweens[
+instance]if previous then previous:Cancel()previous:Destroy()end self._tweens[
+instance]=nil if instant then for key,value in goals do(instance::any)[key]=
+value end else local tween=TweenService:Create(instance,TweenInfo.new(duration,
+Theme.Motion.EasingStyle,Theme.Motion.EasingDirection),goals)self._tweens[
+instance]=tween tween:Play()end end function component:Destroy()if self._dead
+then return end self._dead=true if self.Colorpicker then self.Colorpicker:
+Destroy()end if owner._keyCapture==self then owner._keyCapture=nil end if self.
+OptionsPanel then if owner._toggleOptions==self or owner._closingToggleOptions==
+self then owner:_CloseToggleOptions(true)end for _,child in owner._components do
+if not child._dead and child.Row:IsDescendantOf(self.OptionsPanel)then child:
+Destroy()end end owner:_CancelMotionTree(self.OptionsPanel)self.OptionsPanel:
+Destroy()end if owner._openDropdown and owner._openDropdown.Owner==self then
+owner:_CloseDropdown()end if owner._sliderDrag and owner._sliderDrag.Owner==self
+then owner:_CancelSlider()end for _,connection in self._connections do
+connection:Disconnect()end for _,tween in self._tweens do tween:Cancel()tween:
+Destroy()end table.clear(self._connections)table.clear(self._tweens)table.clear(
+self._tweenGoals)row:Destroy()end component:Connect(row.Destroying,function()
 component:Destroy()end)table.insert(self._components,component)return component
 end function Library:_Row(parent:Instance,name:string,height:number):Frame
 assert(not self._destroyed,'Window destroyed')assert(parent:IsA('GuiObject')and(
