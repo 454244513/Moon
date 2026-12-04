@@ -1081,89 +1081,91 @@ menu,PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,if scrollable then 8 else
 4),PaddingTop=UDim.new(0,4),PaddingBottom=UDim.new(0,4)})list(menu,2)local
 connections={}local function connect(signal:any,fn:any)table.insert(connections,
 signal:Connect(fn))end self._openDropdown={Owner=component,Host=host,Dismiss=
-dismiss,Connections=connections}self.PopoverLayer.Visible=true trigger:
-SetAttribute('Expanded',true)for index,option in component.Options do local
-selected=if component.Multiple then table.find(component.Value,option)~=nil else
-component.Value==option local button=create('TextButton',{Name='Option'..index,
-Parent=menu,Size=UDim2.new(1,0,0,optionHeight),LayoutOrder=index,Text=option,
-Font=Enum.Font.GothamMedium,TextSize=11*Theme.Sizes.FontScale,TextXAlignment=
-Enum.TextXAlignment.Left,TextColor3=selected and'Accent'or'DropdownText',
-BackgroundColor3='Accent',BackgroundTransparency=selected and 0.88 or 1,
-BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.Option)
-create('UIPadding',{Parent=button,PaddingLeft=UDim.new(0,11),PaddingRight=UDim.
-new(0,11)})connect(button.Activated,function()if component.Multiple then local
-values=table.clone(component.Value)local found=table.find(values,option)if found
-then table.remove(values,found)else table.insert(values,option)end component:
-Set(values,true)local active=table.find(component.Value,option)~=nil paint(
-button,'TextColor3',active and'Accent'or'DropdownText')button.
-BackgroundTransparency=active and 0.88 or 1 else component:Set(option,true)self:
-_CloseDropdown()end end)connect(button.MouseEnter,function()if not(if component.
-Multiple then table.find(component.Value,option)~=nil else component.Value==
-option)then button.BackgroundTransparency=0.95 end end)connect(button.MouseLeave
-,function()local active=if component.Multiple then table.find(component.Value,
-option)~=nil else component.Value==option button.BackgroundTransparency=active
-and 0.88 or 1 end)end connect(dismiss.Activated,function()self:_CloseDropdown()
-end)connect(trigger:GetPropertyChangedSignal('AbsolutePosition'),function()self:
-_CloseDropdown()end)connect(trigger:GetPropertyChangedSignal('AbsoluteSize'),
-function()self:_CloseDropdown()end)connect(UserInputService.InputBegan,function(
-input:InputObject)if input.KeyCode==Enum.KeyCode.Escape then self:
-_CloseDropdown()end end)self:_EnterPopover(host)end function Library:
-CreateDropdown(config:{description:string?,flag:string?,persist:boolean?,parent:
-Instance,text:string,options:{string},default:(string|{string})?,multiple:
-boolean?,callback:any}):any assert(type(config)=='table',
-'CreateDropdown expects a configuration table')local selfOwner=self local parent
-,text,options,defaultValue,callback=config.parent,config.text,config.options,
-config.default,config.callback assert(type(options)=='table'and(#options>0 or
-config.multiple==true)and#options<=100,'Dropdown requires 1 to 100 options')
-local seen:{[string]:boolean}={}for _,option in options do assert(type(option)==
-'string'and not seen[option],'Dropdown options must be unique strings')seen[
-option]=true end local multiple=config.multiple==true local function normalize(
-value:any):any if not multiple then assert(seen[value],
-'Dropdown value must be an option')return value end assert(type(value)=='table',
-'Multi dropdown requires an array')local chosen={}for key,option in value do
-assert(type(key)=='number'and key%1==0 and key>=1 and key<=#value and seen[
-option],'Invalid multi dropdown selection')chosen[option]=true end local ordered
-={}for _,option in options do if chosen[option]then table.insert(ordered,option)
-end end return ordered end local initial=normalize(if defaultValue==nil then(if
-multiple then{}else options[1])else defaultValue)assert(callback==nil or type(
-callback)=='function','Callback must be a function')local fieldY=Theme.Sizes.
-LabelHeight+Theme.Sizes.LabelGap local row=self:_Row(parent,'DropdownRow',fieldY
-+Theme.Sizes.InputHeight)label(row,'Label',text,12,'Text',UDim2.new(1-Theme.
-Sizes.InlineFieldWidth,-10,1,0))local trigger=create('TextButton',{Name=
-'Trigger',Parent=row,Size=UDim2.new(1,0,0,Theme.Sizes.InputHeight),Position=
-UDim2.fromOffset(0,fieldY),BackgroundColor3='Dropdown',BackgroundTransparency=
-Theme.Transparency.Dropdown,Text='',BorderSizePixel=0,AutoButtonColor=false,
-AnchorPoint=Vector2.new(1,0.5)})corner(trigger,Theme.Radius.Control)stroke(
-trigger,'DropdownBorder')local selected=label(trigger,'SelectedText',if multiple
-then table.concat(initial,', ')else initial,11,'DropdownText',UDim2.new(1,-42,1,
-0),UDim2.fromOffset(Theme.Sizes.ControlPaddingX,0))for index,angle in{45,-45}do
-local arrow=frame('Arrow'..index,trigger,UDim2.fromOffset(6,1),UDim2.new(1,index
-==1 and-16 or-12,0.5,1))arrow.AnchorPoint=Vector2.new(0.5,0.5)arrow.Rotation=
-angle paint(arrow,'BackgroundColor3','TextMuted')arrow.BackgroundTransparency=0
-end local component=self:_Component(row)component.Trigger=trigger component.
-Options=table.clone(options)component.Multiple=multiple component.Value=initial
-function component:Set(value:any,notify:boolean?)value=normalize(value)if self.
-_dead then return end self.Value=value selfOwner:_BindLocale(selected,'Text',
-function()local current=config.parent local localize=true while current do if
-current:GetAttribute('LocaleExcluded')then localize=false break end current=
-current.Parent end local function display(source)return if localize then
-selfOwner:_Translate(source)else source end if not multiple then return display(
-component.Value)end if#component.Value==0 then return display('None')end if#
-component.Value>1 then if localize and next(selfOwner.Translations or{})then
-return display('Various')end return table.concat(component.Value,', ')end return
-display(component.Value[1])end)row:SetAttribute('Value',if multiple then table.
-concat(value,',')else value)if notify then selfOwner:_ControlChanged(component)
-invoke(callback,if multiple then table.clone(value)else value)end end function
-component:Refresh(newOptions:{string},value:any?)assert(type(newOptions)==
-'table'and(#newOptions>0 or multiple)and#newOptions<=100,
-'Dropdown requires 1 to 100 options unless multiple')local nextSeen={}for _,
-option in newOptions do assert(type(option)=='string'and not nextSeen[option],
-'Dropdown options must be unique strings')nextSeen[option]=true end if selfOwner
-._openDropdown and selfOwner._openDropdown.Owner==self then selfOwner:
-_CloseDropdown(true)end self.Options=table.clone(newOptions)options,seen=self.
-Options,nextSeen self:Set(if value~=nil then value else(if multiple then{}else
-newOptions[1]),false)end component.Resize=function()local dimensions=self.
-Compact and Theme.Mobile or Theme.Sizes trigger.Size=UDim2.new(Theme.Sizes.
+dismiss,Connections=connections}self.PopoverLayer.Visible=true local buttons={}
+trigger:SetAttribute('Expanded',true)for index,option in component.Options do
+local selected=if component.Multiple then table.find(component.Value,option)~=
+nil else component.Value==option local button=create('TextButton',{Name='Option'
+..index,Parent=menu,Size=UDim2.new(1,0,0,optionHeight),LayoutOrder=index,Text=
+option,Font=Enum.Font.GothamMedium,TextSize=11*Theme.Sizes.FontScale,
+TextXAlignment=Enum.TextXAlignment.Left,TextColor3=selected and'Accent'or
+'DropdownText',BackgroundColor3='Accent',BackgroundTransparency=selected and
+0.88 or 1,BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.
+Option)buttons[index]=button create('UIPadding',{Parent=button,PaddingLeft=UDim.
+new(0,11),PaddingRight=UDim.new(0,11)})connect(button.Activated,function()if
+component.Multiple then local values=table.clone(component.Value)local found=
+table.find(values,option)if found then table.remove(values,found)else table.
+insert(values,option)end component:Set(values,true)local active=table.find(
+component.Value,option)~=nil paint(button,'TextColor3',active and'Accent'or
+'DropdownText')button.BackgroundTransparency=active and 0.88 or 1 else component
+:Set(option,true)for optionIndex,choice in buttons do local active=component.
+Value==component.Options[optionIndex]paint(choice,'TextColor3',active and
+'Accent'or'DropdownText')choice.BackgroundTransparency=active and 0.88 or 1 end
+end end)connect(button.MouseEnter,function()if not(if component.Multiple then
+table.find(component.Value,option)~=nil else component.Value==option)then button
+.BackgroundTransparency=0.95 end end)connect(button.MouseLeave,function()local
+active=if component.Multiple then table.find(component.Value,option)~=nil else
+component.Value==option button.BackgroundTransparency=active and 0.88 or 1 end)
+end connect(dismiss.Activated,function()self:_CloseDropdown()end)connect(trigger
+:GetPropertyChangedSignal('AbsolutePosition'),function()self:_CloseDropdown()end
+)connect(trigger:GetPropertyChangedSignal('AbsoluteSize'),function()self:
+_CloseDropdown()end)connect(UserInputService.InputBegan,function(input:
+InputObject)if input.KeyCode==Enum.KeyCode.Escape then self:_CloseDropdown()end
+end)self:_EnterPopover(host)end function Library:CreateDropdown(config:{
+description:string?,flag:string?,persist:boolean?,parent:Instance,text:string,
+options:{string},default:(string|{string})?,multiple:boolean?,callback:any}):any
+assert(type(config)=='table','CreateDropdown expects a configuration table')
+local selfOwner=self local parent,text,options,defaultValue,callback=config.
+parent,config.text,config.options,config.default,config.callback assert(type(
+options)=='table'and(#options>0 or config.multiple==true)and#options<=100,
+'Dropdown requires 1 to 100 options')local seen:{[string]:boolean}={}for _,
+option in options do assert(type(option)=='string'and not seen[option],
+'Dropdown options must be unique strings')seen[option]=true end local multiple=
+config.multiple==true local function normalize(value:any):any if not multiple
+then assert(seen[value],'Dropdown value must be an option')return value end
+assert(type(value)=='table','Multi dropdown requires an array')local chosen={}
+for key,option in value do assert(type(key)=='number'and key%1==0 and key>=1 and
+key<=#value and seen[option],'Invalid multi dropdown selection')chosen[option]=
+true end local ordered={}for _,option in options do if chosen[option]then table.
+insert(ordered,option)end end return ordered end local initial=normalize(if
+defaultValue==nil then(if multiple then{}else options[1])else defaultValue)
+assert(callback==nil or type(callback)=='function','Callback must be a function'
+)local fieldY=Theme.Sizes.LabelHeight+Theme.Sizes.LabelGap local row=self:_Row(
+parent,'DropdownRow',fieldY+Theme.Sizes.InputHeight)label(row,'Label',text,12,
+'Text',UDim2.new(1-Theme.Sizes.InlineFieldWidth,-10,1,0))local trigger=create(
+'TextButton',{Name='Trigger',Parent=row,Size=UDim2.new(1,0,0,Theme.Sizes.
+InputHeight),Position=UDim2.fromOffset(0,fieldY),BackgroundColor3='Dropdown',
+BackgroundTransparency=Theme.Transparency.Dropdown,Text='',BorderSizePixel=0,
+AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5)})corner(trigger,Theme.
+Radius.Control)stroke(trigger,'DropdownBorder')local selected=label(trigger,
+'SelectedText',if multiple then table.concat(initial,', ')else initial,11,
+'DropdownText',UDim2.new(1,-42,1,0),UDim2.fromOffset(Theme.Sizes.ControlPaddingX
+,0))for index,angle in{45,-45}do local arrow=frame('Arrow'..index,trigger,UDim2.
+fromOffset(6,1),UDim2.new(1,index==1 and-16 or-12,0.5,1))arrow.AnchorPoint=
+Vector2.new(0.5,0.5)arrow.Rotation=angle paint(arrow,'BackgroundColor3',
+'TextMuted')arrow.BackgroundTransparency=0 end local component=self:_Component(
+row)component.Trigger=trigger component.Options=table.clone(options)component.
+Multiple=multiple component.Value=initial function component:Set(value:any,
+notify:boolean?)value=normalize(value)if self._dead then return end self.Value=
+value selfOwner:_BindLocale(selected,'Text',function()local current=config.
+parent local localize=true while current do if current:GetAttribute(
+'LocaleExcluded')then localize=false break end current=current.Parent end local 
+function display(source)return if localize then selfOwner:_Translate(source)else
+source end if not multiple then return display(component.Value)end if#component.
+Value==0 then return display('None')end if#component.Value>1 then if localize
+and next(selfOwner.Translations or{})then return display('Various')end return
+table.concat(component.Value,', ')end return display(component.Value[1])end)row:
+SetAttribute('Value',if multiple then table.concat(value,',')else value)if
+notify then selfOwner:_ControlChanged(component)invoke(callback,if multiple then
+table.clone(value)else value)end end function component:Refresh(newOptions:{
+string},value:any?)assert(type(newOptions)=='table'and(#newOptions>0 or multiple
+)and#newOptions<=100,'Dropdown requires 1 to 100 options unless multiple')local
+nextSeen={}for _,option in newOptions do assert(type(option)=='string'and not
+nextSeen[option],'Dropdown options must be unique strings')nextSeen[option]=true
+end if selfOwner._openDropdown and selfOwner._openDropdown.Owner==self then
+selfOwner:_CloseDropdown(true)end self.Options=table.clone(newOptions)options,
+seen=self.Options,nextSeen self:Set(if value~=nil then value else(if multiple
+then{}else newOptions[1]),false)end component.Resize=function()local dimensions=
+self.Compact and Theme.Mobile or Theme.Sizes trigger.Size=UDim2.new(Theme.Sizes.
 InlineFieldWidth,0,0,dimensions.InputHeight)trigger.Position=UDim2.fromScale(1,
 0.5)row.Size=UDim2.new(1,0,0,math.max(dimensions.InputHeight,dimensions.
 ToggleRowHeight))end component:Connect(trigger.Activated,function()self:
