@@ -11,56 +11,56 @@ ChamsOutlineTransparency={0,1},ChamsGlowSize={1,5},ArrowSize={5,20},ArrowRadius=
 {1,100},ArrowTransparency={0,1},SkeletonTransparency={0,1},StateRate={1,60},
 HealthSmoothing={0,40},MinHealth={1,100},FillTransparency={0,1},BoxTransparency=
 {0,1},NameTransparency={0,1},DistanceTransparency={0,1},HealthTransparency={0,1}
-,TracerTransparency={0,1}}local STYLES={Cormers=true,Full=true,['3D']=true,
-Rounded=true,Glow=true}local STARTS={Mouse=true,Center=true,Top=true,Bottom=true
-,TopLeft=true,Left=true,BottomLeft=true,TopRight=true,Right=true,BottomRight=
-true}local LABELS={'Name','Weapon','Distance','Health'}local SIDES={Top=true,
-Bottom=true,Left=true,Right=true}local DEFAULT_LAYOUT={Name={Side='Top',Order=1}
-,Weapon={Side='Bottom',Order=1},Distance={Side='Bottom',Order=2},Health={Side=
-'Left',Order=1}}local function copyLayout(layout)if type(layout)~='table'then
-return nil end local result={}for _,name in ipairs(LABELS)do local value=layout[
-name]if type(value)~='table'or not SIDES[value.Side]or type(value.Order)~=
-'number'or value.Order~=math.floor(value.Order)or value.Order<1 or value.Order>4
-then return nil end result[name]={Side=value.Side,Order=value.Order}end return
-result end local function layoutOrder(layout)local result=table.clone(LABELS)
-table.sort(result,function(a,b)local x,y=layout[a],layout[b]return x.Order<y.
-Order or(x.Order==y.Order and a<b)end)return result end function ESP.
-LayoutLabels(box,sizes,layout,result,order)local top,bottom,left,right=box.Top-3
-,box.Bottom+3,box.Left-3,box.Right+3 for _,name in ipairs(order or layoutOrder(
-layout))do local size,placement=sizes[name],layout[name]local rect=result[name]
-if not rect then rect={}result[name]=rect end rect.Visible=size~=nil and size.X>
-0 and size.Y>0 if not rect.Visible then continue end local width,height=size.X,
-size.Y local x,y if placement.Side=='Top'then x,y=(box.Left+box.Right-width)/2,
-top-height top=y-3 elseif placement.Side=='Bottom'then x,y=(box.Left+box.Right-
-width)/2,bottom bottom+=height+3 elseif placement.Side=='Left'then x,y=left-
-width,(box.Top+box.Bottom-height)/2 left=x-3 else x,y=right,(box.Top+box.Bottom-
-height)/2 right+=width+3 end rect.X,rect.Y,rect.Width,rect.Height=x,y,width,
-height end return result end function ESP.DefaultLayout()return copyLayout(
-DEFAULT_LAYOUT)end local function finite(value)return type(value)=='number'and
-value==value and math.abs(value)<math.huge end local function vectorFinite(value
-)return value~=nil and finite(value.X)and finite(value.Y)and finite(value.Z)end
-local function colorValid(value)return typeof(value)=='Color3'and finite(value.R
-)and finite(value.G)and finite(value.B)and value.R>=0 and value.R<=1 and value.G
->=0 and value.G<=1 and value.B>=0 and value.B<=1 end local function names(value,
-allowed)if type(value)~='table'or#value>64 then return nil end local array,set={
-},{}local count=0 for key,name in pairs(value)do count+=1 if type(key)~='number'
-or key%1~=0 or key<1 or key>#value or type(name)~='string'or name==''or#name>64
-or(allowed and not allowed[name])then return nil end end if count~=#value then
-return nil end for _,name in ipairs(value)do if not set[name]then set[name]=true
-table.insert(array,name)end end return array,set end local function copyOptions(
-previous,patch)if type(patch)~='table'then return nil,'Options must be a table'
-end local result=table.clone(previous)result.Colors=table.clone(previous.Colors)
-for key,value in pairs(patch)do if type(key)~='string'then return nil,
-'Option names must be strings'end if NUMBERS[key]then local limits=NUMBERS[key]
-if not finite(value)or value<limits[1]or value>limits[2]or(key=='Font'and value%
-1~=0)then return nil,'Invalid numeric option: '..key end result[key]=value
-elseif key=='Targets'or key=='Items'or key=='TracerTargets'then local array,set=
-names(value,if key=='Items'then ITEMS else nil)if not array then return nil,
-'Invalid selection: '..key end result[key],result[key..'Set']=array,set elseif
-key=='Colors'then if type(value)~='table'then return nil,
-'Colors must be a table'end for category,color in pairs(value)do if type(
-category)~='string'or#category>64 or not colorValid(color)then return nil,
-'Invalid category color'end result.Colors[category]=color end elseif key==
+,TracerTransparency={0,1},WeaponTransparency={0,1}}local STYLES={Cormers=true,
+Full=true,['3D']=true,Rounded=true,Glow=true}local STARTS={Mouse=true,Center=
+true,Top=true,Bottom=true,TopLeft=true,Left=true,BottomLeft=true,TopRight=true,
+Right=true,BottomRight=true}local LABELS={'Name','Weapon','Distance','Health'}
+local SIDES={Top=true,Bottom=true,Left=true,Right=true}local DEFAULT_LAYOUT={
+Name={Side='Top',Order=1},Weapon={Side='Bottom',Order=1},Distance={Side='Bottom'
+,Order=2},Health={Side='Left',Order=1}}local function copyLayout(layout)if type(
+layout)~='table'then return nil end local result={}for _,name in ipairs(LABELS)
+do local value=layout[name]if type(value)~='table'or not SIDES[value.Side]or
+type(value.Order)~='number'or value.Order~=math.floor(value.Order)or value.Order
+<1 or value.Order>4 then return nil end result[name]={Side=value.Side,Order=
+value.Order}end return result end local function layoutOrder(layout)local result
+=table.clone(LABELS)table.sort(result,function(a,b)local x,y=layout[a],layout[b]
+return x.Order<y.Order or(x.Order==y.Order and a<b)end)return result end
+function ESP.LayoutLabels(box,sizes,layout,result,order)local top,bottom,left,
+right=box.Top-3,box.Bottom+3,box.Left-3,box.Right+3 for _,name in ipairs(order
+or layoutOrder(layout))do local size,placement=sizes[name],layout[name]local
+rect=result[name]if not rect then rect={}result[name]=rect end rect.Visible=size
+~=nil and size.X>0 and size.Y>0 if not rect.Visible then continue end local
+width,height=size.X,size.Y local x,y if placement.Side=='Top'then x,y=(box.Left+
+box.Right-width)/2,top-height top=y-3 elseif placement.Side=='Bottom'then x,y=(
+box.Left+box.Right-width)/2,bottom bottom+=height+3 elseif placement.Side==
+'Left'then x,y=left-width,(box.Top+box.Bottom-height)/2 left=x-3 else x,y=right,
+(box.Top+box.Bottom-height)/2 right+=width+3 end rect.X,rect.Y,rect.Width,rect.
+Height=x,y,width,height end return result end function ESP.DefaultLayout()return
+copyLayout(DEFAULT_LAYOUT)end local function finite(value)return type(value)==
+'number'and value==value and math.abs(value)<math.huge end local function 
+vectorFinite(value)return value~=nil and finite(value.X)and finite(value.Y)and
+finite(value.Z)end local function colorValid(value)return typeof(value)==
+'Color3'and finite(value.R)and finite(value.G)and finite(value.B)and value.R>=0
+and value.R<=1 and value.G>=0 and value.G<=1 and value.B>=0 and value.B<=1 end
+local function names(value,allowed)if type(value)~='table'or#value>64 then
+return nil end local array,set={},{}local count=0 for key,name in pairs(value)do
+count+=1 if type(key)~='number'or key%1~=0 or key<1 or key>#value or type(name)
+~='string'or name==''or#name>64 or(allowed and not allowed[name])then return nil
+end end if count~=#value then return nil end for _,name in ipairs(value)do if
+not set[name]then set[name]=true table.insert(array,name)end end return array,
+set end local function copyOptions(previous,patch)if type(patch)~='table'then
+return nil,'Options must be a table'end local result=table.clone(previous)result
+.Colors=table.clone(previous.Colors)for key,value in pairs(patch)do if type(key)
+~='string'then return nil,'Option names must be strings'end if NUMBERS[key]then
+local limits=NUMBERS[key]if not finite(value)or value<limits[1]or value>limits[2
+]or(key=='Font'and value%1~=0)then return nil,'Invalid numeric option: '..key
+end result[key]=value elseif key=='Targets'or key=='Items'or key==
+'TracerTargets'then local array,set=names(value,if key=='Items'then ITEMS else
+nil)if not array then return nil,'Invalid selection: '..key end result[key],
+result[key..'Set']=array,set elseif key=='Colors'then if type(value)~='table'
+then return nil,'Colors must be a table'end for category,color in pairs(value)do
+if type(category)~='string'or#category>64 or not colorValid(color)then return
+nil,'Invalid category color'end result.Colors[category]=color end elseif key==
 'TracerFrom'then if not STARTS[value]then return nil,'Invalid TracerFrom'end
 result[key]=value elseif key=='BoxStyle'then if not STYLES[value]then return nil
 ,'Invalid BoxStyle'end result[key]=value elseif key=='HealthMode'then if value~=
@@ -85,20 +85,21 @@ HealthMode='Bar',LimitDistance=true,TeamCheck=false,HealthCheck=false,MinHealth=
 1,FillColor=Color3.new(1,1,1),FillTransparency=0.8,BoxColor=Color3.new(1,1,1),
 BoxTransparency=0,NameColor=Color3.new(1,1,1),NameTransparency=0,DistanceColor=
 Color3.new(1,1,1),DistanceTransparency=0,HealthColor=Color3.fromRGB(100,225,125)
-,HealthTransparency=0,TracerColor=Color3.new(1,1,1),TracerTransparency=0,Layout=
-copyLayout(DEFAULT_LAYOUT),LayoutOrder=layoutOrder(DEFAULT_LAYOUT),Colors={Enemy
-=Color3.fromRGB(239,110,130),Team=Color3.fromRGB(100,185,245),Neutral=Color3.
-fromRGB(240,210,120),Default=Color3.fromRGB(137,211,235)}}result.Targets,result.
-TargetsSet=names({'Enemy','Neutral'})result.Items,result.ItemsSet=names(
-DEFAULT_ITEMS,ITEMS)result.TracerTargets,result.TracerTargetsSet=names({})return
-result end local function readable(value)if value==nil then return''end local
-text=tostring(value):gsub('[%c]',' ')if#text>16384 or utf8.len(text)==nil then
-return''end local boundary=utf8.offset(text,65)return if boundary then text:sub(
-1,boundary-1)else text end local function validModel(model)return typeof(model)
-=='Instance'and(model:IsA('Model')or model:IsA('BasePart'))end local function 
-validPlayer(player)return typeof(player)=='Instance'and player:IsA('Player')end
-function ESP.GetPosition(player)if not validPlayer(player)then return nil end
-local model=player.Character if not model then return nil end local root=model:
+,HealthTransparency=0,TracerColor=Color3.new(1,1,1),TracerTransparency=0,
+WeaponColor=Color3.new(1,1,1),WeaponTransparency=0,Layout=copyLayout(
+DEFAULT_LAYOUT),LayoutOrder=layoutOrder(DEFAULT_LAYOUT),Colors={Enemy=Color3.
+fromRGB(239,110,130),Team=Color3.fromRGB(100,185,245),Neutral=Color3.fromRGB(240
+,210,120),Default=Color3.fromRGB(137,211,235)}}result.Targets,result.TargetsSet=
+names({'Enemy','Neutral'})result.Items,result.ItemsSet=names(DEFAULT_ITEMS,ITEMS
+)result.TracerTargets,result.TracerTargetsSet=names({})return result end local 
+function readable(value)if value==nil then return''end local text=tostring(value
+):gsub('[%c]',' ')if#text>16384 or utf8.len(text)==nil then return''end local
+boundary=utf8.offset(text,65)return if boundary then text:sub(1,boundary-1)else
+text end local function validModel(model)return typeof(model)=='Instance'and(
+model:IsA('Model')or model:IsA('BasePart'))end local function validPlayer(player
+)return typeof(player)=='Instance'and player:IsA('Player')end function ESP.
+GetPosition(player)if not validPlayer(player)then return nil end local model=
+player.Character if not model then return nil end local root=model:
 FindFirstChild('HumanoidRootPart')or model.PrimaryPart return if root and root:
 IsA('BasePart')then root.CFrame else nil,model end function ESP.TeamCheck(player
 )if not validPlayer(player)then return nil end local localPlayer=game:
@@ -165,78 +166,82 @@ callback)table.insert(self._connections,connection)self._owner._stats.
 Connections+=1 end local function bodyPart(part,model)local ancestor=part.Parent
 while ancestor and ancestor~=model do if ancestor:IsA('Accessory')or ancestor:
 IsA('Tool')then return false end ancestor=ancestor.Parent end return true end
-function Entry:_structure()local model=self.Model table.clear(self._parts)table.
-clear(self._partSet)table.clear(self._bones)table.clear(self._partSizes)self.
-_humanoid,self._tool=nil,nil if model:IsA('BasePart')then self._root=model self.
-_parts[1],self._partSet[model]=model,true else local descendants=model:
-GetDescendants()for _,descendant in ipairs(descendants)do if descendant:IsA(
-'BasePart')and bodyPart(descendant,model)then table.insert(self._parts,
-descendant)self._partSet[descendant]=true elseif descendant:IsA('Humanoid')and
-not self._humanoid then self._humanoid=descendant elseif descendant:IsA('Tool')
-and descendant.Parent==model then self._tool=descendant end end self._root=model
-:FindFirstChild('HumanoidRootPart')or model.PrimaryPart or self._parts[1]if self
-._root and not self._partSet[self._root]then self._root=self._parts[1]end for _,
-descendant in ipairs(descendants)do if descendant:IsA('Motor6D')and self.
-_partSet[descendant.Part0]and self._partSet[descendant.Part1]then table.insert(
-self._bones,{A=descendant.Part0,B=descendant.Part1,Key='Skeleton:'..(#self.
-_bones+1)})end end end for part,layers in pairs(self._chamParts or{})do if not
-self._partSet[part]then for _,record in ipairs(layers)do record.Object:Destroy()
-self._active[record]=nil self._owner._stats.ChamsObjects-=1 end self._chamParts[
-part]=nil end end self._limitsDirty=true self._boundsAt=-math.huge self._dirty=
-false self._poseAt=-math.huge end function Entry:_bodyPartValid(part)if not part
-.Parent then return false end if not self._humanoid then return true end local
-position,origin,size=part.Position,self._root.Position,part.Size local dx,dy,dz=
-position.X-origin.X,position.Y-origin.Y,position.Z-origin.Z return vectorFinite(
-position)and size.X*size.X+size.Y*size.Y+size.Z*size.Z<=self._bodySizeLimit*self
-._bodySizeLimit and dx*dx+dy*dy+dz*dz<=self._bodyReach*self._bodyReach end
-function Entry:_bounds()local root=self._root if not root or not root.Parent
-then return false end local rootFrame=root.CFrame local sizesChanged=self.
-_limitsDirty for _,part in ipairs(self._parts)do local size=part.Size if self.
-_partSizes[part]~=size then self._partSizes[part]=size sizesChanged=true end end
-if self._humanoid and sizesChanged then local dimensions=self._dimensions or{}
-self._dimensions=dimensions table.clear(dimensions)for _,part in ipairs(self.
-_parts)do if part.Parent and vectorFinite(part.Size)then table.insert(dimensions
-,part.Size.Magnitude)end end table.sort(dimensions)local median=dimensions[math.
-max(1,math.ceil(#dimensions/2))]or root.Size.Magnitude self._bodyReach=math.max(
-root.Size.Magnitude*3,median*4)self._bodySizeLimit=math.max(root.Size.Magnitude*
-2,median*4)end self._limitsDirty=false local minX,minY,minZ=math.huge,math.huge,
-math.huge local maxX,maxY,maxZ=-math.huge,-math.huge,-math.huge for _,part in
-ipairs(self._parts)do if self:_bodyPartValid(part)then local x,y,z,r00,r01,r02,
-r10,r11,r12,r20,r21,r22=rootFrame:ToObjectSpace(part.CFrame):GetComponents()
-local half=self._partSizes[part]*0.5 local hx=math.abs(r00)*half.X+math.abs(r01)
-*half.Y+math.abs(r02)*half.Z local hy=math.abs(r10)*half.X+math.abs(r11)*half.Y+
-math.abs(r12)*half.Z local hz=math.abs(r20)*half.X+math.abs(r21)*half.Y+math.
-abs(r22)*half.Z if not finite(x+y+z+hx+hy+hz)then return false end minX,minY,
-minZ=math.min(minX,x-hx),math.min(minY,y-hy),math.min(minZ,z-hz)maxX,maxY,maxZ=
-math.max(maxX,x+hx),math.max(maxY,y+hy),math.max(maxZ,z+hz)end end if minX==math
-.huge then return false end self._center=Vector3.new((minX+maxX)/2,(minY+maxY)/2
-,(minZ+maxZ)/2)self._radius=Vector3.new(maxX-minX,maxY-minY,maxZ-minZ).Magnitude
-/2 for index,sign in ipairs(CORNERS)do self._corners[index]=Vector3.new(if sign[
-1]<0 then minX else maxX,if sign[2]<0 then minY else maxY,if sign[3]<0 then minZ
-else maxZ)end return finite(self._radius)end function Entry:_refresh(now)if self
-._dirty then self:_structure()end if self._toolDirty then self._tool=if self.
-Model:IsA('Model')then self.Model:FindFirstChildOfClass('Tool')else nil self.
-_toolDirty=false end local data if self.GetData then data=self.GetData(self.
-Model,self)if self.Deleted then return end if data~=nil and type(data)~='table'
-then error('GetData must return a table or nil',0)end end local humanoid=self.
-_humanoid local health,maximum,weapon if self.Player then health,maximum=ESP.
-GetHealth(self.Player)weapon=ESP.GetWeapon(self.Player)self._teammate=ESP.
-TeamCheck(self.Player)==true else health,maximum=if humanoid then humanoid.
-Health else nil,if humanoid then humanoid.MaxHealth else nil weapon=if self.
-_tool then self._tool.Name else nil self._teammate=self.Category=='Team'end if
-self.Deleted then return end if data and data.Health~=nil then health=data.
-Health end if data and data.MaxHealth~=nil then maximum=data.MaxHealth end self.
-_healthValid=finite(health)and finite(maximum)and maximum>0 self._health=if self
-._healthValid then math.clamp(health,0,maximum)else 0 self._healthRatio=if self.
-_healthValid then self._health/maximum else 0 self._alive=if data and data.Alive
-~=nil then data.Alive==true else not(finite(health)and health<=0)self._name=
-readable(if data and data.Name~=nil then data.Name else(self.Name or self.Model.
-Name))self._weapon=readable(if data and data.Weapon~=nil then data.Weapon else
-weapon)self._modelName=readable(self.Model.Name)self._displayName=readable(if
-data and data.DisplayName~=nil then data.DisplayName else(if self.Player then
-self.Player.DisplayName else self._name))self._refreshAt=now+1/self._owner.
-_options.StateRate end function Entry:SetModel(model)if self.Deleted then return
-false,'Entry is destroyed'end if not validModel(model)then return false,
+local function skeletonJoint(joint)return joint:IsA('Motor6D')or joint:IsA(
+'AnimationConstraint')end local function skeletonParts(joint)if joint:IsA(
+'AnimationConstraint')then local a,b=joint.Attachment0,joint.Attachment1 return
+a and a.Parent,b and b.Parent end return joint.Part0,joint.Part1 end function
+Entry:_structure()local model=self.Model table.clear(self._parts)table.clear(
+self._partSet)table.clear(self._bones)table.clear(self._partSizes)self._humanoid
+,self._tool=nil,nil if model:IsA('BasePart')then self._root=model self._parts[1]
+,self._partSet[model]=model,true else local descendants=model:GetDescendants()
+for _,descendant in ipairs(descendants)do if descendant:IsA('BasePart')and
+bodyPart(descendant,model)then table.insert(self._parts,descendant)self._partSet
+[descendant]=true elseif descendant:IsA('Humanoid')and not self._humanoid then
+self._humanoid=descendant elseif descendant:IsA('Tool')and descendant.Parent==
+model then self._tool=descendant end end self._root=model:FindFirstChild(
+'HumanoidRootPart')or model.PrimaryPart or self._parts[1]if self._root and not
+self._partSet[self._root]then self._root=self._parts[1]end for _,descendant in
+ipairs(descendants)do if skeletonJoint(descendant)then local a,b=skeletonParts(
+descendant)if self._partSet[a]and self._partSet[b]then table.insert(self._bones,
+{A=a,B=b,Key='Skeleton:'..(#self._bones+1)})end end end end for part,layers in
+pairs(self._chamParts or{})do if not self._partSet[part]then for _,record in
+ipairs(layers)do record.Object:Destroy()self._active[record]=nil self._owner.
+_stats.ChamsObjects-=1 end self._chamParts[part]=nil end end self._limitsDirty=
+true self._boundsAt=-math.huge self._dirty=false self._poseAt=-math.huge end
+function Entry:_bodyPartValid(part)if not part.Parent then return false end if
+not self._humanoid then return true end local position,origin,size=part.Position
+,self._root.Position,part.Size local dx,dy,dz=position.X-origin.X,position.Y-
+origin.Y,position.Z-origin.Z return vectorFinite(position)and size.X*size.X+size
+.Y*size.Y+size.Z*size.Z<=self._bodySizeLimit*self._bodySizeLimit and dx*dx+dy*dy
++dz*dz<=self._bodyReach*self._bodyReach end function Entry:_bounds()local root=
+self._root if not root or not root.Parent then return false end local rootFrame=
+root.CFrame local sizesChanged=self._limitsDirty for _,part in ipairs(self.
+_parts)do local size=part.Size if self._partSizes[part]~=size then self.
+_partSizes[part]=size sizesChanged=true end end if self._humanoid and
+sizesChanged then local dimensions=self._dimensions or{}self._dimensions=
+dimensions table.clear(dimensions)for _,part in ipairs(self._parts)do if part.
+Parent and vectorFinite(part.Size)then table.insert(dimensions,part.Size.
+Magnitude)end end table.sort(dimensions)local median=dimensions[math.max(1,math.
+ceil(#dimensions/2))]or root.Size.Magnitude self._bodyReach=math.max(root.Size.
+Magnitude*3,median*4)self._bodySizeLimit=math.max(root.Size.Magnitude*2,median*4
+)end self._limitsDirty=false local minX,minY,minZ=math.huge,math.huge,math.huge
+local maxX,maxY,maxZ=-math.huge,-math.huge,-math.huge for _,part in ipairs(self.
+_parts)do if self:_bodyPartValid(part)then local x,y,z,r00,r01,r02,r10,r11,r12,
+r20,r21,r22=rootFrame:ToObjectSpace(part.CFrame):GetComponents()local half=self.
+_partSizes[part]*0.5 local hx=math.abs(r00)*half.X+math.abs(r01)*half.Y+math.
+abs(r02)*half.Z local hy=math.abs(r10)*half.X+math.abs(r11)*half.Y+math.abs(r12)
+*half.Z local hz=math.abs(r20)*half.X+math.abs(r21)*half.Y+math.abs(r22)*half.Z
+if not finite(x+y+z+hx+hy+hz)then return false end minX,minY,minZ=math.min(minX,
+x-hx),math.min(minY,y-hy),math.min(minZ,z-hz)maxX,maxY,maxZ=math.max(maxX,x+hx),
+math.max(maxY,y+hy),math.max(maxZ,z+hz)end end if minX==math.huge then return
+false end self._center=Vector3.new((minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2)
+self._radius=Vector3.new(maxX-minX,maxY-minY,maxZ-minZ).Magnitude/2 for index,
+sign in ipairs(CORNERS)do self._corners[index]=Vector3.new(if sign[1]<0 then
+minX else maxX,if sign[2]<0 then minY else maxY,if sign[3]<0 then minZ else maxZ
+)end return finite(self._radius)end function Entry:_refresh(now)if self._dirty
+then self:_structure()end if self._toolDirty then self._tool=if self.Model:IsA(
+'Model')then self.Model:FindFirstChildOfClass('Tool')else nil self._toolDirty=
+false end local data if self.GetData then data=self.GetData(self.Model,self)if
+self.Deleted then return end if data~=nil and type(data)~='table'then error(
+'GetData must return a table or nil',0)end end local humanoid=self._humanoid
+local health,maximum,weapon if self.Player then health,maximum=ESP.GetHealth(
+self.Player)weapon=ESP.GetWeapon(self.Player)self._teammate=ESP.TeamCheck(self.
+Player)==true else health,maximum=if humanoid then humanoid.Health else nil,if
+humanoid then humanoid.MaxHealth else nil weapon=if self._tool then self._tool.
+Name else nil self._teammate=self.Category=='Team'end if self.Deleted then
+return end if data and data.Health~=nil then health=data.Health end if data and
+data.MaxHealth~=nil then maximum=data.MaxHealth end self._healthValid=finite(
+health)and finite(maximum)and maximum>0 self._health=if self._healthValid then
+math.clamp(health,0,maximum)else 0 self._healthRatio=if self._healthValid then
+self._health/maximum else 0 self._alive=if data and data.Alive~=nil then data.
+Alive==true else not(finite(health)and health<=0)self._name=readable(if data and
+data.Name~=nil then data.Name else(self.Name or self.Model.Name))self._weapon=
+readable(if data and data.Weapon~=nil then data.Weapon else weapon)self.
+_modelName=readable(self.Model.Name)self._displayName=readable(if data and data.
+DisplayName~=nil then data.DisplayName else(if self.Player then self.Player.
+DisplayName else self._name))self._refreshAt=now+1/self._owner._options.
+StateRate end function Entry:SetModel(model)if self.Deleted then return false,
+'Entry is destroyed'end if not validModel(model)then return false,
 'Model must be a Model or BasePart'end local other=self._owner._models[model]if
 other and other~=self then return false,'Model is already registered'end self:
 _hide()self:_disconnect()self:_releaseChams()if self.Model then self._owner.
@@ -244,7 +249,7 @@ _models[self.Model]=nil end self.Model=model self._owner._models[model]=self
 self._dirty,self._boundsValid,self._refreshAt,self._displayHealth=true,false,-
 math.huge,nil self._boundsAt=-math.huge local function changed(descendant)if
 descendant:IsA('Tool')then self._toolDirty=true self._refreshAt=-math.huge
-elseif(descendant:IsA('BasePart')or descendant:IsA('Motor6D')or descendant:IsA(
+elseif(descendant:IsA('BasePart')or skeletonJoint(descendant)or descendant:IsA(
 'Humanoid'))and bodyPart(descendant,model)then self._dirty=true self._boundsAt=-
 math.huge end end self:_connect(model.DescendantAdded,changed)self:_connect(
 model.DescendantRemoving,changed)self:_connect(model.AncestryChanged,function()
