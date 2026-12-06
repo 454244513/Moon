@@ -473,8 +473,11 @@ UDim2.new(1,0,0,Theme.Sizes.HeaderHeight))self.Header.Active=true self.
 HeaderTitle=label(self.Header,'Title','Overview',14,'Text',UDim2.new(1,-220,1,0)
 ,UDim2.fromOffset(26,0))self.HeaderTitle.Font=Enum.Font.GothamMedium self.
 HeaderSubtitle=label(self.Header,'Subtitle',self.Title..' / Overview',9,
-'TextMuted',UDim2.new(1,-150,0,18),UDim2.fromOffset(18,39))local rule=frame(
-'Divider',self.Header,UDim2.new(1,0,0,1),UDim2.new(0,0,1,-1))paint(rule,
+'TextMuted',UDim2.new(1,-150,0,18),UDim2.fromOffset(18,39))local website=label(
+self.Header,'Website','moonscr.cc',10,'TextSecondary',UDim2.new(0,0,1,0),UDim2.
+fromScale(0.5,0))website.AnchorPoint=Vector2.new(0.5,0)website.TextXAlignment=
+Enum.TextXAlignment.Center self.HeaderWebsite=website local rule=frame('Divider'
+,self.Header,UDim2.new(1,0,0,1),UDim2.new(0,0,1,-1))paint(rule,
 'BackgroundColor3','Border')rule.BackgroundTransparency=0 local function 
 headerButton(name:string,text:string,hover:string,hoverText:string):TextButton
 local button=create('TextButton',{Name=name,Parent=self.Header,Size=UDim2.
@@ -553,70 +556,74 @@ NavigationPadding.PaddingRight=self.NavigationPadding.PaddingLeft self.Avatar.
 Position=if self.Compact then UDim2.new(0.5,-17.5,0,20)else UDim2.fromOffset(20,
 20)self.AccountName.Visible=not self.Compact self.AccountExpiry.Visible=not self
 .Compact end if self.Header then self.Header.Size=UDim2.new(1,0,0,dimensions.
-HeaderHeight)self.HeaderTitle.Position=UDim2.fromOffset(dimensions.
-ContentPaddingX,self.Compact and 0 or 8)self.HeaderTitle.Size=UDim2.new(1,-(2*
-dimensions.ContentPaddingX+2*Theme.Sizes.HeaderActionSize+Theme.Sizes.
-HeaderActionGap),self.Compact and 1 or 0,self.Compact and 0 or 30)self.
+HeaderHeight)local headerWidth=math.max(0,width-dimensions.SidebarWidth)local
+gap=8 local actionInset=dimensions.ContentPaddingX+2*Theme.Sizes.
+HeaderActionSize+Theme.Sizes.HeaderActionGap local websiteWidth=math.clamp(
+headerWidth-2*(actionInset+gap),0,112)local titleInset=math.min(headerWidth,(
+headerWidth+websiteWidth)/2+dimensions.ContentPaddingX+gap)self.HeaderWebsite.
+Size=UDim2.new(0,websiteWidth,1,0)self.HeaderTitle.Position=UDim2.fromOffset(
+dimensions.ContentPaddingX,self.Compact and 0 or 8)self.HeaderTitle.Size=UDim2.
+new(1,-titleInset,self.Compact and 1 or 0,self.Compact and 0 or 30)self.
 HeaderSubtitle.Visible=not self.Compact self.HeaderSubtitle.Position=UDim2.
-fromOffset(dimensions.ContentPaddingX,42)self.HeaderSubtitle.Size=UDim2.new(1,
-self.HeaderTitle.Size.X.Offset,0,20)self.CloseButton.Position=UDim2.new(1,-
-dimensions.ContentPaddingX-Theme.Sizes.HeaderActionSize-Theme.Sizes.
-HeaderActionGap,0.5,0)self.DestroyButton.Position=UDim2.new(1,-dimensions.
-ContentPaddingX,0.5,0)self.ContentScroll.Position=UDim2.fromOffset(0,dimensions.
-HeaderHeight)self.ContentScroll.Size=UDim2.new(1,0,1,-dimensions.HeaderHeight)
-for _,tab in self._tabs do tab.Fade.Position=UDim2.fromOffset(0,dimensions.
-HeaderHeight)tab.Fade.Size=UDim2.new(1,0,1,-dimensions.HeaderHeight)tab.Button.
-Size=UDim2.new(1,0,0,dimensions.TabHeight)tab.Label.Visible=true self:
-_BindLocale(tab.Label,'Text',tab.Name)tab.Label.Position=self.Compact and UDim2.
-fromOffset(6,0)or UDim2.fromOffset(17,0)tab.Label.Size=UDim2.new(1,self.Compact
-and-12 or-30,1,0)tab.Label.TextSize=(self.Compact and 10 or 12)*Theme.Sizes.
-FontScale tab.Label.TextXAlignment=self.Compact and Enum.TextXAlignment.Center
-or Enum.TextXAlignment.Left end end self:_ResizeAdvancedLayers()for _,record in
-self._columns do record.Columns.Position=UDim2.fromOffset(dimensions.
-ContentPaddingX,dimensions.ContentPaddingTop)record.Columns.Size=UDim2.new(1,-2*
-dimensions.ContentPaddingX,0,0)record.Layout.FillDirection=Enum.FillDirection.
-Horizontal record.Layout.Padding=UDim.new(0,dimensions.ColumnGap)local
-columnSize=UDim2.new(0.5,-dimensions.ColumnGap/2,0,0)record.MainColumn.Size=
-columnSize record.OtherColumn.Size=columnSize record.MainLayout.Padding=UDim.
-new(0,dimensions.GroupGap)record.OtherLayout.Padding=UDim.new(0,dimensions.
-GroupGap)end for _,group in self._groups do if group.Frame.Parent then group.
-Header.Size=UDim2.new(1,0,0,dimensions.GroupHeaderHeight)group.Padding.
-PaddingLeft=UDim.new(0,dimensions.GroupPaddingX)group.Header.Title.Position=
-UDim2.fromOffset(dimensions.GroupPaddingX,0)group.Header.Title.Size=UDim2.new(1,
--2*dimensions.GroupPaddingX,1,0)group.Padding.PaddingRight=UDim.new(0,dimensions
-.GroupPaddingX)group.Padding.PaddingTop=UDim.new(0,dimensions.GroupPaddingTop)
-group.Padding.PaddingBottom=UDim.new(0,dimensions.GroupPaddingBottom)group.
-Layout.Padding=UDim.new(0,dimensions.ControlGap)end end for _,component in self.
-_components do if not component._dead and component.Resize then component.
-Resize()end end if self._moved then local center=self:_ClampCenter(self.
-WindowHost.AbsolutePosition+self.WindowHost.AbsoluteSize/2-self.Root.
-AbsolutePosition)self.WindowHost.Position=UDim2.fromOffset(center.X,center.Y)end
-end local function invoke(callback:any,value:any,...:any)if callback then task.
-spawn(callback,value,...)end end local function finite(value:any):boolean return
-type(value)=='number'and value==value and math.abs(value)<math.huge end function
-Library:_Component(row:Frame):any local owner=self local component:any={Row=row,
-_dead=false,_connections={},_tweens={},_tweenGoals={}}function component:Connect
-(signal:any,fn:any)local connection=signal:Connect(fn)table.insert(self.
-_connections,connection)return connection end function component:Tween(instance:
-Instance,duration:number,goals:{[string]:any},instant:boolean?)self._tweenGoals[
-instance]=goals goals=resolveGoals(instance,goals)local previous=self._tweens[
-instance]if previous then previous:Cancel()previous:Destroy()end self._tweens[
-instance]=nil if instant then for key,value in goals do(instance::any)[key]=
-value end else local tween=TweenService:Create(instance,TweenInfo.new(duration,
-Theme.Motion.EasingStyle,Theme.Motion.EasingDirection),goals)self._tweens[
-instance]=tween tween:Play()end end function component:Destroy()if self._dead
-then return end self._dead=true if self.Colorpicker then self.Colorpicker:
-Destroy()end if owner._keyCapture==self then owner._keyCapture=nil end if self.
-OptionsPanel then if owner._toggleOptions==self or owner._closingToggleOptions==
-self then owner:_CloseToggleOptions(true)end for _,child in owner._components do
-if not child._dead and child.Row:IsDescendantOf(self.OptionsPanel)then child:
-Destroy()end end owner:_CancelMotionTree(self.OptionsPanel)self.OptionsPanel:
-Destroy()end if owner._openDropdown and owner._openDropdown.Owner==self then
-owner:_CloseDropdown()end if owner._sliderDrag and owner._sliderDrag.Owner==self
-then owner:_CancelSlider()end for _,connection in self._connections do
-connection:Disconnect()end for _,tween in self._tweens do tween:Cancel()tween:
-Destroy()end table.clear(self._connections)table.clear(self._tweens)table.clear(
-self._tweenGoals)row:Destroy()end component:Connect(row.Destroying,function()
+fromOffset(dimensions.ContentPaddingX,42)self.HeaderSubtitle.Size=UDim2.new(1,-
+titleInset,0,20)self.CloseButton.Position=UDim2.new(1,-dimensions.
+ContentPaddingX-Theme.Sizes.HeaderActionSize-Theme.Sizes.HeaderActionGap,0.5,0)
+self.DestroyButton.Position=UDim2.new(1,-dimensions.ContentPaddingX,0.5,0)self.
+ContentScroll.Position=UDim2.fromOffset(0,dimensions.HeaderHeight)self.
+ContentScroll.Size=UDim2.new(1,0,1,-dimensions.HeaderHeight)for _,tab in self.
+_tabs do tab.Fade.Position=UDim2.fromOffset(0,dimensions.HeaderHeight)tab.Fade.
+Size=UDim2.new(1,0,1,-dimensions.HeaderHeight)tab.Button.Size=UDim2.new(1,0,0,
+dimensions.TabHeight)tab.Label.Visible=true self:_BindLocale(tab.Label,'Text',
+tab.Name)tab.Label.Position=self.Compact and UDim2.fromOffset(6,0)or UDim2.
+fromOffset(17,0)tab.Label.Size=UDim2.new(1,self.Compact and-12 or-30,1,0)tab.
+Label.TextSize=(self.Compact and 10 or 12)*Theme.Sizes.FontScale tab.Label.
+TextXAlignment=self.Compact and Enum.TextXAlignment.Center or Enum.
+TextXAlignment.Left end end self:_ResizeAdvancedLayers()for _,record in self.
+_columns do record.Columns.Position=UDim2.fromOffset(dimensions.ContentPaddingX,
+dimensions.ContentPaddingTop)record.Columns.Size=UDim2.new(1,-2*dimensions.
+ContentPaddingX,0,0)record.Layout.FillDirection=Enum.FillDirection.Horizontal
+record.Layout.Padding=UDim.new(0,dimensions.ColumnGap)local columnSize=UDim2.
+new(0.5,-dimensions.ColumnGap/2,0,0)record.MainColumn.Size=columnSize record.
+OtherColumn.Size=columnSize record.MainLayout.Padding=UDim.new(0,dimensions.
+GroupGap)record.OtherLayout.Padding=UDim.new(0,dimensions.GroupGap)end for _,
+group in self._groups do if group.Frame.Parent then group.Header.Size=UDim2.new(
+1,0,0,dimensions.GroupHeaderHeight)group.Padding.PaddingLeft=UDim.new(0,
+dimensions.GroupPaddingX)group.Header.Title.Position=UDim2.fromOffset(dimensions
+.GroupPaddingX,0)group.Header.Title.Size=UDim2.new(1,-2*dimensions.GroupPaddingX
+,1,0)group.Padding.PaddingRight=UDim.new(0,dimensions.GroupPaddingX)group.
+Padding.PaddingTop=UDim.new(0,dimensions.GroupPaddingTop)group.Padding.
+PaddingBottom=UDim.new(0,dimensions.GroupPaddingBottom)group.Layout.Padding=UDim
+.new(0,dimensions.ControlGap)end end for _,component in self._components do if
+not component._dead and component.Resize then component.Resize()end end if self.
+_moved then local center=self:_ClampCenter(self.WindowHost.AbsolutePosition+self
+.WindowHost.AbsoluteSize/2-self.Root.AbsolutePosition)self.WindowHost.Position=
+UDim2.fromOffset(center.X,center.Y)end end local function invoke(callback:any,
+value:any,...:any)if callback then task.spawn(callback,value,...)end end local 
+function finite(value:any):boolean return type(value)=='number'and value==value
+and math.abs(value)<math.huge end function Library:_Component(row:Frame):any
+local owner=self local component:any={Row=row,_dead=false,_connections={},
+_tweens={},_tweenGoals={}}function component:Connect(signal:any,fn:any)local
+connection=signal:Connect(fn)table.insert(self._connections,connection)return
+connection end function component:Tween(instance:Instance,duration:number,goals:
+{[string]:any},instant:boolean?)self._tweenGoals[instance]=goals goals=
+resolveGoals(instance,goals)local previous=self._tweens[instance]if previous
+then previous:Cancel()previous:Destroy()end self._tweens[instance]=nil if
+instant then for key,value in goals do(instance::any)[key]=value end else local
+tween=TweenService:Create(instance,TweenInfo.new(duration,Theme.Motion.
+EasingStyle,Theme.Motion.EasingDirection),goals)self._tweens[instance]=tween
+tween:Play()end end function component:Destroy()if self._dead then return end
+self._dead=true if self.Colorpicker then self.Colorpicker:Destroy()end if owner.
+_keyCapture==self then owner._keyCapture=nil end if self.OptionsPanel then if
+owner._toggleOptions==self or owner._closingToggleOptions==self then owner:
+_CloseToggleOptions(true)end for _,child in owner._components do if not child.
+_dead and child.Row:IsDescendantOf(self.OptionsPanel)then child:Destroy()end end
+owner:_CancelMotionTree(self.OptionsPanel)self.OptionsPanel:Destroy()end if
+owner._openDropdown and owner._openDropdown.Owner==self then owner:
+_CloseDropdown()end if owner._sliderDrag and owner._sliderDrag.Owner==self then
+owner:_CancelSlider()end for _,connection in self._connections do connection:
+Disconnect()end for _,tween in self._tweens do tween:Cancel()tween:Destroy()end
+table.clear(self._connections)table.clear(self._tweens)table.clear(self.
+_tweenGoals)row:Destroy()end component:Connect(row.Destroying,function()
 component:Destroy()end)table.insert(self._components,component)return component
 end function Library:_Row(parent:Instance,name:string,height:number):Frame
 assert(not self._destroyed,'Window destroyed')assert(parent:IsA('GuiObject')and(

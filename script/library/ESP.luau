@@ -75,7 +75,7 @@ LayoutOrder=layout,layoutOrder(layout)elseif key:match('Color$')then if previous
 [key]==nil or not colorValid(value)then return nil,'Invalid component color: '..
 key end result[key]=value else return nil,'Unknown option: '..tostring(key)end
 end return result end local function defaultOptions()local result={MaxDistance=
-2000,NameSize=14,TextSize=14,Font=0,Thickness=1,Transparency=0,ChamsColor=Color3
+2000,NameSize=13,TextSize=13,Font=0,Thickness=1,Transparency=0,ChamsColor=Color3
 .fromRGB(0,0,0),ChamsTransparency=0.7,ChamsOutlineColor=Color3.new(1,1,1),
 ChamsOutlineTransparency=0,ChamsGlow=false,ChamsGlowSize=1,SkeletonColor=Color3.
 new(1,1,1),SkeletonTransparency=0,ArrowColor=Color3.new(1,1,1),ArrowTransparency
