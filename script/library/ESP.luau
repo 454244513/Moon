@@ -1,12 +1,12 @@
-local ESP={}local Renderer={}Renderer.__index=Renderer local Entry={}Entry.
-__index=Entry local ITEMS={Box=true,Name=true,Distance=true,Health=true,Weapon=
-true,Skeleton=true,Chams=true,Arrow=true,Tracer=true}local DEFAULT_ITEMS={'Box',
-'Name','Distance','Health','Weapon','Skeleton','Arrow'}local EDGES={{1,2},{3,4},
-{5,6},{7,8},{1,3},{2,4},{5,7},{6,8},{1,5},{2,6},{3,7},{4,8}}local CORNERS={{-1,-
-1,-1},{1,-1,-1},{-1,1,-1},{1,1,-1},{-1,-1,1},{1,-1,1},{-1,1,1},{1,1,1}}local
-IDENTITY_FRAME=CFrame.new()local HEAD_FRAME=CFrame.Angles(math.pi/2,0,0)local
-NUMBERS={MaxDistance={1,100000},NameSize={8,24},TextSize={8,24},Font={0,3},
-Thickness={1,5},Transparency={0,1},ChamsTransparency={0,1},
+local ESP={LiveArrowAnchor=true}local Renderer={}Renderer.__index=Renderer local
+Entry={}Entry.__index=Entry local ITEMS={Box=true,Name=true,Distance=true,Health
+=true,Weapon=true,Skeleton=true,Chams=true,Arrow=true,Tracer=true}local
+DEFAULT_ITEMS={'Box','Name','Distance','Health','Weapon','Skeleton','Arrow'}
+local EDGES={{1,2},{3,4},{5,6},{7,8},{1,3},{2,4},{5,7},{6,8},{1,5},{2,6},{3,7},{
+4,8}}local CORNERS={{-1,-1,-1},{1,-1,-1},{-1,1,-1},{1,1,-1},{-1,-1,1},{1,-1,1},{
+-1,1,1},{1,1,1}}local IDENTITY_FRAME=CFrame.new()local HEAD_FRAME=CFrame.Angles(
+math.pi/2,0,0)local NUMBERS={MaxDistance={1,100000},NameSize={8,24},TextSize={8,
+24},Font={0,3},Thickness={1,5},Transparency={0,1},ChamsTransparency={0,1},
 ChamsOutlineTransparency={0,1},ChamsGlowSize={1,5},ArrowSize={5,20},ArrowRadius=
 {1,100},ArrowTransparency={0,1},SkeletonTransparency={0,1},StateRate={1,60},
 HealthSmoothing={0,40},MinHealth={1,100},FillTransparency={0,1},BoxTransparency=
@@ -76,13 +76,13 @@ LayoutOrder=layout,layoutOrder(layout)elseif key:match('Color$')then if previous
 key end result[key]=value else return nil,'Unknown option: '..tostring(key)end
 end return result end local function defaultOptions()local result={MaxDistance=
 2000,NameSize=14,TextSize=14,Font=0,Thickness=1,Transparency=0,ChamsColor=Color3
-.new(1,1,1),ChamsTransparency=0.61,ChamsOutlineColor=Color3.new(),
-ChamsOutlineTransparency=0.21,ChamsGlow=false,ChamsGlowSize=1,SkeletonColor=
-Color3.new(1,1,1),SkeletonTransparency=0,ArrowColor=Color3.new(1,1,1),
-ArrowTransparency=0,ArrowSize=10,ArrowRadius=55,StateRate=10,HealthSmoothing=12,
-TracerFrom='Bottom',BoxStyle='Full',BoxFilled=false,NameSource='Display Name',
-HealthMode='Bar',LimitDistance=true,TeamCheck=false,HealthCheck=false,MinHealth=
-1,FillColor=Color3.new(1,1,1),FillTransparency=0.8,BoxColor=Color3.new(1,1,1),
+.fromRGB(0,0,0),ChamsTransparency=0.7,ChamsOutlineColor=Color3.new(1,1,1),
+ChamsOutlineTransparency=0,ChamsGlow=false,ChamsGlowSize=1,SkeletonColor=Color3.
+new(1,1,1),SkeletonTransparency=0,ArrowColor=Color3.new(1,1,1),ArrowTransparency
+=0,ArrowSize=10,ArrowRadius=55,StateRate=10,HealthSmoothing=12,TracerFrom=
+'Bottom',BoxStyle='Full',BoxFilled=false,NameSource='Display Name',HealthMode=
+'Bar',LimitDistance=true,TeamCheck=false,HealthCheck=false,MinHealth=1,FillColor
+=Color3.new(1,1,1),FillTransparency=0.8,BoxColor=Color3.new(1,1,1),
 BoxTransparency=0,NameColor=Color3.new(1,1,1),NameTransparency=0,DistanceColor=
 Color3.new(1,1,1),DistanceTransparency=0,HealthColor=Color3.fromRGB(100,225,125)
 ,HealthTransparency=0,TracerColor=Color3.new(1,1,1),TracerTransparency=0,
@@ -179,50 +179,52 @@ bodyPart(descendant,model)then table.insert(self._parts,descendant)self._partSet
 [descendant]=true elseif descendant:IsA('Humanoid')and not self._humanoid then
 self._humanoid=descendant elseif descendant:IsA('Tool')and descendant.Parent==
 model then self._tool=descendant end end self._root=model:FindFirstChild(
-'HumanoidRootPart')or model.PrimaryPart or self._parts[1]if self._root and not
-self._partSet[self._root]then self._root=self._parts[1]end for _,descendant in
-ipairs(descendants)do if skeletonJoint(descendant)then local a,b=skeletonParts(
-descendant)if self._partSet[a]and self._partSet[b]then table.insert(self._bones,
-{A=a,B=b,Key='Skeleton:'..(#self._bones+1)})end end end end for part,layers in
-pairs(self._chamParts or{})do if not self._partSet[part]then for _,record in
-ipairs(layers)do record.Object:Destroy()self._active[record]=nil self._owner.
-_stats.ChamsObjects-=1 end self._chamParts[part]=nil end end self._limitsDirty=
-true self._boundsAt=-math.huge self._dirty=false self._poseAt=-math.huge end
-function Entry:_bodyPartValid(part)if not part.Parent then return false end if
-not self._humanoid then return true end local position,origin,size=part.Position
-,self._root.Position,part.Size local dx,dy,dz=position.X-origin.X,position.Y-
-origin.Y,position.Z-origin.Z return vectorFinite(position)and size.X*size.X+size
-.Y*size.Y+size.Z*size.Z<=self._bodySizeLimit*self._bodySizeLimit and dx*dx+dy*dy
-+dz*dz<=self._bodyReach*self._bodyReach end function Entry:_bounds()local root=
-self._root if not root or not root.Parent then return false end local rootFrame=
-root.CFrame local sizesChanged=self._limitsDirty for _,part in ipairs(self.
-_parts)do local size=part.Size if self._partSizes[part]~=size then self.
-_partSizes[part]=size sizesChanged=true end end if self._humanoid and
-sizesChanged then local dimensions=self._dimensions or{}self._dimensions=
-dimensions table.clear(dimensions)for _,part in ipairs(self._parts)do if part.
-Parent and vectorFinite(part.Size)then table.insert(dimensions,part.Size.
-Magnitude)end end table.sort(dimensions)local median=dimensions[math.max(1,math.
-ceil(#dimensions/2))]or root.Size.Magnitude self._bodyReach=math.max(root.Size.
-Magnitude*3,median*4)self._bodySizeLimit=math.max(root.Size.Magnitude*2,median*4
-)end self._limitsDirty=false local minX,minY,minZ=math.huge,math.huge,math.huge
-local maxX,maxY,maxZ=-math.huge,-math.huge,-math.huge for _,part in ipairs(self.
-_parts)do if self:_bodyPartValid(part)then local x,y,z,r00,r01,r02,r10,r11,r12,
-r20,r21,r22=rootFrame:ToObjectSpace(part.CFrame):GetComponents()local half=self.
-_partSizes[part]*0.5 local hx=math.abs(r00)*half.X+math.abs(r01)*half.Y+math.
-abs(r02)*half.Z local hy=math.abs(r10)*half.X+math.abs(r11)*half.Y+math.abs(r12)
-*half.Z local hz=math.abs(r20)*half.X+math.abs(r21)*half.Y+math.abs(r22)*half.Z
-if not finite(x+y+z+hx+hy+hz)then return false end minX,minY,minZ=math.min(minX,
-x-hx),math.min(minY,y-hy),math.min(minZ,z-hz)maxX,maxY,maxZ=math.max(maxX,x+hx),
-math.max(maxY,y+hy),math.max(maxZ,z+hz)end end if minX==math.huge then return
-false end self._center=Vector3.new((minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2)
-self._radius=Vector3.new(maxX-minX,maxY-minY,maxZ-minZ).Magnitude/2 for index,
-sign in ipairs(CORNERS)do self._corners[index]=Vector3.new(if sign[1]<0 then
-minX else maxX,if sign[2]<0 then minY else maxY,if sign[3]<0 then minZ else maxZ
-)end return finite(self._radius)end function Entry:_refresh(now)if self._dirty
-then self:_structure()end if self._toolDirty then self._tool=if self.Model:IsA(
-'Model')then self.Model:FindFirstChildOfClass('Tool')else nil self._toolDirty=
-false end local data if self.GetData then data=self.GetData(self.Model,self)if
-self.Deleted then return end if data~=nil and type(data)~='table'then error(
+'HumanoidRootPart')or model.PrimaryPart or model:FindFirstChild('Hips')or model:
+FindFirstChild('UpperTorso')or model:FindFirstChild('Torso')or model:
+FindFirstChild('Chest')or self._parts[1]if self._root and not self._partSet[self
+._root]then self._root=self._parts[1]end for _,descendant in ipairs(descendants)
+do if skeletonJoint(descendant)then local a,b=skeletonParts(descendant)if self.
+_partSet[a]and self._partSet[b]then table.insert(self._bones,{A=a,B=b,Key=
+'Skeleton:'..(#self._bones+1)})end end end end for part,layers in pairs(self.
+_chamParts or{})do if not self._partSet[part]then for _,record in ipairs(layers)
+do record.Object:Destroy()self._active[record]=nil self._owner._stats.
+ChamsObjects-=1 end self._chamParts[part]=nil end end self._limitsDirty=true
+self._boundsAt=-math.huge self._dirty=false self._poseAt=-math.huge end function
+Entry:_bodyPartValid(part)if not part.Parent then return false end if not self.
+_humanoid then return true end local position,origin,size=part.Position,self.
+_root.Position,part.Size local dx,dy,dz=position.X-origin.X,position.Y-origin.Y,
+position.Z-origin.Z return vectorFinite(position)and size.X*size.X+size.Y*size.Y
++size.Z*size.Z<=self._bodySizeLimit*self._bodySizeLimit and dx*dx+dy*dy+dz*dz<=
+self._bodyReach*self._bodyReach end function Entry:_bounds()local root=self.
+_root if not root or not root.Parent then return false end local rootFrame=root.
+CFrame local sizesChanged=self._limitsDirty for _,part in ipairs(self._parts)do
+local size=part.Size if self._partSizes[part]~=size then self._partSizes[part]=
+size sizesChanged=true end end if self._humanoid and sizesChanged then local
+dimensions=self._dimensions or{}self._dimensions=dimensions table.clear(
+dimensions)for _,part in ipairs(self._parts)do if part.Parent and vectorFinite(
+part.Size)then table.insert(dimensions,part.Size.Magnitude)end end table.sort(
+dimensions)local median=dimensions[math.max(1,math.ceil(#dimensions/2))]or root.
+Size.Magnitude self._bodyReach=math.max(root.Size.Magnitude*3,median*4)self.
+_bodySizeLimit=math.max(root.Size.Magnitude*2,median*4)end self._limitsDirty=
+false local minX,minY,minZ=math.huge,math.huge,math.huge local maxX,maxY,maxZ=-
+math.huge,-math.huge,-math.huge for _,part in ipairs(self._parts)do if self:
+_bodyPartValid(part)then local x,y,z,r00,r01,r02,r10,r11,r12,r20,r21,r22=
+rootFrame:ToObjectSpace(part.CFrame):GetComponents()local half=self._partSizes[
+part]*0.5 local hx=math.abs(r00)*half.X+math.abs(r01)*half.Y+math.abs(r02)*half.
+Z local hy=math.abs(r10)*half.X+math.abs(r11)*half.Y+math.abs(r12)*half.Z local
+hz=math.abs(r20)*half.X+math.abs(r21)*half.Y+math.abs(r22)*half.Z if not finite(
+x+y+z+hx+hy+hz)then return false end minX,minY,minZ=math.min(minX,x-hx),math.
+min(minY,y-hy),math.min(minZ,z-hz)maxX,maxY,maxZ=math.max(maxX,x+hx),math.max(
+maxY,y+hy),math.max(maxZ,z+hz)end end if minX==math.huge then return false end
+self._center=Vector3.new((minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2)self._radius=
+Vector3.new(maxX-minX,maxY-minY,maxZ-minZ).Magnitude/2 for index,sign in ipairs(
+CORNERS)do self._corners[index]=Vector3.new(if sign[1]<0 then minX else maxX,if
+sign[2]<0 then minY else maxY,if sign[3]<0 then minZ else maxZ)end return
+finite(self._radius)end function Entry:_refresh(now)if self._dirty then self:
+_structure()end if self._toolDirty then self._tool=if self.Model:IsA('Model')
+then self.Model:FindFirstChildOfClass('Tool')else nil self._toolDirty=false end
+local data if self.GetData then data=self.GetData(self.Model,self)if self.
+Deleted then return end if data~=nil and type(data)~='table'then error(
 'GetData must return a table or nil',0)end end local humanoid=self._humanoid
 local health,maximum,weapon if self.Player then health,maximum=ESP.GetHealth(
 self.Player)weapon=ESP.GetWeapon(self.Player)self._teammate=ESP.TeamCheck(self.
@@ -408,119 +410,120 @@ record,'AlwaysOnTop',not outline or options.ChamsGlow)owner:_set(record,'Color3'
 if outline then options.ChamsOutlineTransparency/(if options.ChamsGlow then
 options.ChamsGlowSize else 1)else options.ChamsTransparency owner:_set(record,
 'Transparency',1-(1-alpha)*(1-options.Transparency))end if geometryChanged then
-if head then local inset=if outline then 0.3 else 0.4 owner:_set(record,'Height'
-,math.max(0.01,size.Y+0.4-inset))owner:_set(record,'Radius',math.max(0.01,size.X
-/2-inset))else local inset=if outline then 0.1 else-0.1 owner:_set(record,'Size'
-,Vector3.new(math.max(0.01,size.X+inset),math.max(0.01,size.Y+inset),math.max(
-0.01,size.Z+inset)))end end if transformChanged then owner:_set(record,'CFrame',
-offset)end owner:_set(record,'Visible',true)record.Frame=owner._frame self.
-_active[record]=true end layers.Size,layers.StyleVersion,layers.Native=size,
-owner._styleVersion,native end end function Entry:_worldLine(key,a,b,color,
-opacity)local owner=self._owner local ax,ay,da,bx,by,db=a.X,a.Y,-a.Z,b.X,b.Y,-b.
-Z if da<owner._near and db<owner._near then return end if da<owner._near then
-local t=(owner._near-da)/(db-da)ax,ay,da=ax+(bx-ax)*t,ay+(by-ay)*t,owner._near
-elseif db<owner._near then local t=(owner._near-db)/(da-db)bx,by,db=bx+(ax-bx)*t
-,by+(ay-by)*t,owner._near end local x0,y0=owner:_project(ax,ay,da)local x1,y1=
-owner:_project(bx,by,db)self:_line(key,x0,y0,x1,y1,color,nil,opacity)end
-function Entry:_boxDraw(left,top,right,bottom)local options=self._owner._options
-local width,height,color=right-left,bottom-top,options.BoxColor local opacity,
-style=1-options.BoxTransparency,options.BoxStyle if options.BoxFilled then self:
-_square('Box:fill',left,top,width,height,options.FillColor,true,1-options.
-FillTransparency)self._owner:_set(self._objects['Box:fill'],'ZIndex',1)end if
-style=='3D'then for index,edge in ipairs(EDGES)do self:_worldLine('Box:edge'..
-index,self._cameraCorners[edge[1] ],self._cameraCorners[edge[2] ],color,opacity)
-end elseif style=='Cormers'then local span=math.min(width,height)*0.25 for index
-=0,3 do local x,y=if index%2==0 then left else right,if index<2 then top else
-bottom local dx,dy=if index%2==0 then span else-span,if index<2 then span else-
-span self:_line('Box:cornerX'..index,x,y,x+dx,y,color,nil,opacity)self:_line(
-'Box:cornerY'..index,x,y,x,y+dy,color,nil,opacity)end elseif style=='Rounded'
-then local radius=math.min(8,width/4,height/4)self:_line('Box:top',left+radius,
-top,right-radius,top,color,nil,opacity)self:_line('Box:bottom',left+radius,
-bottom,right-radius,bottom,color,nil,opacity)self:_line('Box:left',left,top+
-radius,left,bottom-radius,color,nil,opacity)self:_line('Box:right',right,top+
-radius,right,bottom-radius,color,nil,opacity)for corner=0,3 do local cx=if
-corner==0 or corner==3 then right-radius else left+radius local cy=if corner<2
-then bottom-radius else top+radius for segment=0,5 do local a=(corner*6+segment)
-*math.pi/12 local b=a+math.pi/12 self:_line('Box:arc'..(corner*6+segment),cx+
-math.cos(a)*radius,cy+math.sin(a)*radius,cx+math.cos(b)*radius,cy+math.sin(b)*
-radius,color,nil,opacity)end end else if style=='Glow'then for layer=4,1,-1 do
-self:_square('Box:glow'..layer,left,top,width,height,color,false,opacity*0.07,
-options.Thickness+layer*2)end else self:_square('Box:outline',left,top,width,
-height,Color3.new(0,0,0),false,opacity,options.Thickness+2)end self:_square(
-'Box:main',left,top,width,height,color,false,opacity)self._owner:_set(self.
-_objects['Box:main'],'ZIndex',3)end end function Entry:_measure(name,text,size)
-if text==''then self._labelSizes[name]=nil return end local owner=self._owner
-local record=self:_object(name..':label','Text')local changed=record.Values.Text
-~=text or record.Values.Size~=size or record.Values.Font~=owner._options.Font if
-changed or record.MeasurePending then owner:_set(record,'Text',text)owner:_set(
-record,'Size',size)owner:_set(record,'Font',owner._options.Font)local bounds=
-record.Object.TextBounds local valid=bounds and finite(bounds.X)and bounds.X>0
-local width=if valid then bounds.X else math.max(1,#text*size*0.6)record.
-TextWidth=width record.LabelSize=Vector2.new(width,size+2)record.MeasurePending=
-changed or not valid end self._labelSizes[name]=record.LabelSize end function
-Entry:_labelsDraw(left,top,right,bottom,distance,dt)local owner,options=self.
-_owner,self._owner._options local items=options.ItemsSet local displayName=if
-options.NameSource=='Model Name'then self._modelName else self._displayName self
-:_measure('Name',if items.Name then displayName else'',options.NameSize)self:
-_measure('Weapon',if items.Weapon then self._weapon else'',options.TextSize)
-local rounded=math.floor(distance+0.5)if rounded~=self._distanceRounded then
-self._distanceRounded,self._distanceText=rounded,tostring(rounded)..' studs'end
-self:_measure('Distance',if items.Distance then self._distanceText else'',
-options.TextSize)local health=items.Health and self._healthValid if health then
-local roundedHealth=math.floor(self._health+0.5)if roundedHealth~=self.
-_healthRounded then self._healthRounded,self._healthText=roundedHealth,tostring(
-roundedHealth)end end if health and options.HealthMode=='Bar'then local side=
-options.Layout.Health.Side self._labelSizes.Health=if side=='Left'or side==
-'Right'then Vector2.new(3,bottom-top)else Vector2.new(right-left,3)else self:
-_measure('Health',if health then self._healthText else'',options.TextSize)end
-local box=self._box box.Left,box.Top,box.Right,box.Bottom=left,top,right,bottom
-ESP.LayoutLabels(box,self._labelSizes,options.Layout,self._labelRects,options.
-LayoutOrder)for _,name in ipairs(LABELS)do local rect=self._labelRects[name]if
-not rect.Visible then continue end if name=='Health'and options.HealthMode==
-'Bar'then local gain=if options.HealthSmoothing==0 then 1 else 1-math.exp(-
-options.HealthSmoothing*dt)self._displayHealth=if self._displayHealth==nil then
-self._healthRatio else self._displayHealth+(self._healthRatio-self.
-_displayHealth)*gain local ratio=math.clamp(self._displayHealth,0,1)local x,y=
-math.clamp(rect.X,0,owner._width-rect.Width),math.clamp(rect.Y,0,owner._height-
-rect.Height)local alpha=1-options.HealthTransparency self:_square('Health:back',
-x,y,rect.Width,rect.Height,Color3.new(0,0,0),true,alpha)if rect.Width==3 then
-self:_square('Health:bar',x+1,y+rect.Height*(1-ratio),1,rect.Height*ratio,
-options.HealthColor,true,alpha)else self:_square('Health:bar',x,y+1,rect.Width*
-ratio,1,options.HealthColor,true,alpha)end else local text=if name=='Name'then
-displayName else(if name=='Weapon'then self._weapon else(if name=='Health'then
-self._healthText else self._distanceText))local color=options[name..'Color']or
-options.Colors[self.Category]or options.Colors.Default local alpha=1-(options[
-name..'Transparency']or 0)self:_text(name..':label',text,rect.X+rect.Width/2,
-rect.Y,color,if name=='Name'then options.NameSize else options.TextSize,alpha)
-end end end function Entry:_draw(now,dt)local owner,options=self._owner,self.
-_owner._options local position if self.Player then local model position,model=
-ESP.GetPosition(self.Player)if self.Deleted then return end model=model or self.
-Player.Character if not validModel(model)then self:_hide()return end if model~=
-self.Model then local changed,issue=self:SetModel(model)if not changed then
-error(issue,0)end end if typeof(position)~='CFrame'and typeof(position)~=
-'Vector3'then self:_hide()return end if not vectorFinite(if typeof(position)==
-'CFrame'then position.Position else position)then self:_hide()return end end if
-not self.Model.Parent or not self.Model:IsDescendantOf(owner._workspace)then
-self:_hide()return end if self._dirty or now>=self._refreshAt then self:
-_refresh(now)end if self.Deleted then return end if not self._alive or not self.
-_root or not self._root.Parent then self:_hide()return end if(options.TeamCheck
-and self._teammate)or(options.HealthCheck and(not self._healthValid or self.
-_healthRatio*100<options.MinHealth))then self:_hide()return end if now>=self.
-_boundsAt then self._boundsValid=self:_bounds()self._boundsAt=now+1/options.
-StateRate end if not self._boundsValid then self:_hide()return end local
-rootFrame=self._root.CFrame if typeof(position)=='CFrame'then rootFrame=position
-elseif position then rootFrame=rootFrame+(position-rootFrame.Position)end local
-relative=owner._cameraFrame:ToObjectSpace(rootFrame)local center=relative:
-PointToWorldSpace(self._center)if not vectorFinite(center)then self:_hide()
-return end local distanceSquared=center.X*center.X+center.Y*center.Y+center.Z*
-center.Z if options.LimitDistance and distanceSquared>options.MaxDistance*
-options.MaxDistance then self:_hide()return end local color=options.Colors[self.
-Category]or options.Colors.Default local depth,radius=-center.Z,self._radius
-local outside=depth+radius<owner._near or math.abs(center.X)*owner._fx-depth*
-owner._cx>radius*owner._planeX or math.abs(center.Y)*owner._fy-depth*owner._cy>
-radius*owner._planeY local left,top,right,bottom if not outside then left,top,
-right,bottom=self:_projectBounds(rootFrame,relative)end if not left or right<=
-left or bottom<=top then self:_arrow(center,color)self:_finish()return end owner
+if head then local width=math.min(size.X,size.Z)local padding=if outline then
+width*0.05 else 0 owner:_set(record,'Height',math.max(0.01,size.Y+padding*2))
+owner:_set(record,'Radius',math.max(0.01,width*0.5+padding))else local inset=if
+outline then 0.1 else-0.1 owner:_set(record,'Size',Vector3.new(math.max(0.01,
+size.X+inset),math.max(0.01,size.Y+inset),math.max(0.01,size.Z+inset)))end end
+if transformChanged then owner:_set(record,'CFrame',offset)end owner:_set(record
+,'Visible',true)record.Frame=owner._frame self._active[record]=true end layers.
+Size,layers.StyleVersion,layers.Native=size,owner._styleVersion,native end end
+function Entry:_worldLine(key,a,b,color,opacity)local owner=self._owner local ax
+,ay,da,bx,by,db=a.X,a.Y,-a.Z,b.X,b.Y,-b.Z if da<owner._near and db<owner._near
+then return end if da<owner._near then local t=(owner._near-da)/(db-da)ax,ay,da=
+ax+(bx-ax)*t,ay+(by-ay)*t,owner._near elseif db<owner._near then local t=(owner.
+_near-db)/(da-db)bx,by,db=bx+(ax-bx)*t,by+(ay-by)*t,owner._near end local x0,y0=
+owner:_project(ax,ay,da)local x1,y1=owner:_project(bx,by,db)self:_line(key,x0,y0
+,x1,y1,color,nil,opacity)end function Entry:_boxDraw(left,top,right,bottom)local
+options=self._owner._options local width,height,color=right-left,bottom-top,
+options.BoxColor local opacity,style=1-options.BoxTransparency,options.BoxStyle
+if options.BoxFilled then self:_square('Box:fill',left,top,width,height,options.
+FillColor,true,1-options.FillTransparency)self._owner:_set(self._objects[
+'Box:fill'],'ZIndex',1)end if style=='3D'then for index,edge in ipairs(EDGES)do
+self:_worldLine('Box:edge'..index,self._cameraCorners[edge[1] ],self.
+_cameraCorners[edge[2] ],color,opacity)end elseif style=='Cormers'then local
+span=math.min(width,height)*0.25 for index=0,3 do local x,y=if index%2==0 then
+left else right,if index<2 then top else bottom local dx,dy=if index%2==0 then
+span else-span,if index<2 then span else-span self:_line('Box:cornerX'..index,x,
+y,x+dx,y,color,nil,opacity)self:_line('Box:cornerY'..index,x,y,x,y+dy,color,nil,
+opacity)end elseif style=='Rounded'then local radius=math.min(8,width/4,height/4
+)self:_line('Box:top',left+radius,top,right-radius,top,color,nil,opacity)self:
+_line('Box:bottom',left+radius,bottom,right-radius,bottom,color,nil,opacity)self
+:_line('Box:left',left,top+radius,left,bottom-radius,color,nil,opacity)self:
+_line('Box:right',right,top+radius,right,bottom-radius,color,nil,opacity)for
+corner=0,3 do local cx=if corner==0 or corner==3 then right-radius else left+
+radius local cy=if corner<2 then bottom-radius else top+radius for segment=0,5
+do local a=(corner*6+segment)*math.pi/12 local b=a+math.pi/12 self:_line(
+'Box:arc'..(corner*6+segment),cx+math.cos(a)*radius,cy+math.sin(a)*radius,cx+
+math.cos(b)*radius,cy+math.sin(b)*radius,color,nil,opacity)end end else if style
+=='Glow'then for layer=4,1,-1 do self:_square('Box:glow'..layer,left,top,width,
+height,color,false,opacity*0.07,options.Thickness+layer*2)end else self:_square(
+'Box:outline',left,top,width,height,Color3.new(0,0,0),false,opacity,options.
+Thickness+2)end self:_square('Box:main',left,top,width,height,color,false,
+opacity)self._owner:_set(self._objects['Box:main'],'ZIndex',3)end end function
+Entry:_measure(name,text,size)if text==''then self._labelSizes[name]=nil return
+end local owner=self._owner local record=self:_object(name..':label','Text')
+local changed=record.Values.Text~=text or record.Values.Size~=size or record.
+Values.Font~=owner._options.Font if changed or record.MeasurePending then owner:
+_set(record,'Text',text)owner:_set(record,'Size',size)owner:_set(record,'Font',
+owner._options.Font)local bounds=record.Object.TextBounds local valid=bounds and
+finite(bounds.X)and bounds.X>0 local width=if valid then bounds.X else math.max(
+1,#text*size*0.6)record.TextWidth=width record.LabelSize=Vector2.new(width,size+
+2)record.MeasurePending=changed or not valid end self._labelSizes[name]=record.
+LabelSize end function Entry:_labelsDraw(left,top,right,bottom,distance,dt)local
+owner,options=self._owner,self._owner._options local items=options.ItemsSet
+local displayName=if options.NameSource=='Model Name'then self._modelName else
+self._displayName self:_measure('Name',if items.Name then displayName else'',
+options.NameSize)self:_measure('Weapon',if items.Weapon then self._weapon else''
+,options.TextSize)local rounded=math.floor(distance+0.5)if rounded~=self.
+_distanceRounded then self._distanceRounded,self._distanceText=rounded,tostring(
+rounded)..' studs'end self:_measure('Distance',if items.Distance then self.
+_distanceText else'',options.TextSize)local health=items.Health and self.
+_healthValid if health then local roundedHealth=math.floor(self._health+0.5)if
+roundedHealth~=self._healthRounded then self._healthRounded,self._healthText=
+roundedHealth,tostring(roundedHealth)end end if health and options.HealthMode==
+'Bar'then local side=options.Layout.Health.Side self._labelSizes.Health=if side
+=='Left'or side=='Right'then Vector2.new(3,bottom-top)else Vector2.new(right-
+left,3)else self:_measure('Health',if health then self._healthText else'',
+options.TextSize)end local box=self._box box.Left,box.Top,box.Right,box.Bottom=
+left,top,right,bottom ESP.LayoutLabels(box,self._labelSizes,options.Layout,self.
+_labelRects,options.LayoutOrder)for _,name in ipairs(LABELS)do local rect=self.
+_labelRects[name]if not rect.Visible then continue end if name=='Health'and
+options.HealthMode=='Bar'then local gain=if options.HealthSmoothing==0 then 1
+else 1-math.exp(-options.HealthSmoothing*dt)self._displayHealth=if self.
+_displayHealth==nil then self._healthRatio else self._displayHealth+(self.
+_healthRatio-self._displayHealth)*gain local ratio=math.clamp(self.
+_displayHealth,0,1)local x,y=math.clamp(rect.X,0,owner._width-rect.Width),math.
+clamp(rect.Y,0,owner._height-rect.Height)local alpha=1-options.
+HealthTransparency self:_square('Health:back',x,y,rect.Width,rect.Height,Color3.
+new(0,0,0),true,alpha)if rect.Width==3 then self:_square('Health:bar',x+1,y+rect
+.Height*(1-ratio),1,rect.Height*ratio,options.HealthColor,true,alpha)else self:
+_square('Health:bar',x,y+1,rect.Width*ratio,1,options.HealthColor,true,alpha)end
+else local text=if name=='Name'then displayName else(if name=='Weapon'then self.
+_weapon else(if name=='Health'then self._healthText else self._distanceText))
+local color=options[name..'Color']or options.Colors[self.Category]or options.
+Colors.Default local alpha=1-(options[name..'Transparency']or 0)self:_text(name
+..':label',text,rect.X+rect.Width/2,rect.Y,color,if name=='Name'then options.
+NameSize else options.TextSize,alpha)end end end function Entry:_draw(now,dt)
+local owner,options=self._owner,self._owner._options local position if self.
+Player then local model position,model=ESP.GetPosition(self.Player)if self.
+Deleted then return end model=model or self.Player.Character if not validModel(
+model)then self:_hide()return end if model~=self.Model then local changed,issue=
+self:SetModel(model)if not changed then error(issue,0)end end if typeof(position
+)~='CFrame'and typeof(position)~='Vector3'then self:_hide()return end if not
+vectorFinite(if typeof(position)=='CFrame'then position.Position else position)
+then self:_hide()return end end if not self.Model.Parent or not self.Model:
+IsDescendantOf(owner._workspace)then self:_hide()return end if self._dirty or
+now>=self._refreshAt then self:_refresh(now)end if self.Deleted then return end
+if not self._alive or not self._root or not self._root.Parent then self:_hide()
+return end if(options.TeamCheck and self._teammate)or(options.HealthCheck and(
+not self._healthValid or self._healthRatio*100<options.MinHealth))then self:
+_hide()return end if now>=self._boundsAt then self._boundsValid=self:_bounds()
+self._boundsAt=now+1/options.StateRate end if not self._boundsValid then self:
+_hide()return end local rootFrame=self._root.CFrame if typeof(position)==
+'CFrame'then rootFrame=position elseif position then rootFrame=rootFrame+(
+position-rootFrame.Position)end local relative=owner._cameraFrame:ToObjectSpace(
+rootFrame)local center=relative:PointToWorldSpace(self._center)if not
+vectorFinite(center)then self:_hide()return end local distanceSquared=center.X*
+center.X+center.Y*center.Y+center.Z*center.Z if options.LimitDistance and
+distanceSquared>options.MaxDistance*options.MaxDistance then self:_hide()return
+end local color=options.Colors[self.Category]or options.Colors.Default local
+depth,radius=-center.Z,self._radius local outside=depth+radius<owner._near or
+math.abs(center.X)*owner._fx-depth*owner._cx>radius*owner._planeX or math.abs(
+center.Y)*owner._fy-depth*owner._cy>radius*owner._planeY local left,top,right,
+bottom if not outside then left,top,right,bottom=self:_projectBounds(rootFrame,
+relative)end if not left or right<=left or bottom<=top then self:_arrow(if
+position then relative.Position else center,color)self:_finish()return end owner
 ._stats.VisibleEntries+=1 local items,middle=options.ItemsSet,(left+right)*0.5
 if items.Box then self:_boxDraw(left,top,right,bottom)end local distance=math.
 sqrt(distanceSquared)self:_labelsDraw(left,top,right,bottom,distance,dt)if items
