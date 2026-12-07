@@ -981,35 +981,34 @@ callback,value)end end function component:SetDragging(active:boolean)row:
 SetAttribute('Dragging',active)self:Tween(point,Theme.Motion.Fast,{
 GroupTransparency=active and 0 or 1,Position=UDim2.fromScale((self.Value-minimum
 )/(maximum-minimum),0.5)})end local owner=self local function update(x:number)
-local width=track.AbsoluteSize.X if width<=0 then return end component:Set(
-minimum+math.clamp((x-track.AbsolutePosition.X)/width,0,1)*(maximum-minimum),
-false)end component:Connect(hit.InputBegan,function(input:InputObject)if owner.
-_sliderDrag or not owner._visible then return end if input.UserInputType~=Enum.
-UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch
-then return end if output:IsFocused()then output:ReleaseFocus()end owner:
-_CloseDropdown()owner._sliderDrag={Owner=component,Input=input}component:
-SetDragging(true)update(input.Position.X)end)component:Connect(UserInputService.
-InputChanged,function(input:InputObject)local drag=owner._sliderDrag if drag and
-drag.Owner==component and(input==drag.Input or(drag.Input.UserInputType==Enum.
-UserInputType.MouseButton1 and input.UserInputType==Enum.UserInputType.
-MouseMovement))then update(input.Position.X)end end)component:Connect(
-UserInputService.InputEnded,function(input:InputObject)local drag=owner.
-_sliderDrag if drag and drag.Owner==component and(input==drag.Input or(input.
-UserInputType==Enum.UserInputType.MouseButton1 and drag.Input.UserInputType==
-Enum.UserInputType.MouseButton1))then if input.UserInputType==Enum.UserInputType
-.Touch then update(input.Position.X)end owner._sliderDrag=nil component:
-SetDragging(false)selfOwner:_ControlChanged(component)invoke(callback,component.
-Value)end end)component:Connect(UserInputService.WindowFocusReleased,function()
-if owner._sliderDrag and owner._sliderDrag.Owner==component then owner:
-_CancelSlider()end end)component:Connect(hit.InputBegan,function(input:
-InputObject)if input.KeyCode==Enum.KeyCode.Left or input.KeyCode==Enum.KeyCode.
-Right then component:Set(component.Value+(input.KeyCode==Enum.KeyCode.Right and
-1 or-1)*(step or(maximum-minimum)/100),true)end end)component.Resize=function()
-local size=self.Compact and Theme.Mobile or Theme.Sizes local y=math.max(Theme.
-Sizes.LabelHeight,size.SliderValueHeight)+size.SliderFieldGap-(size.
-SliderHitHeight-Theme.Sizes.SliderTrackHeight)/2 row.Size=UDim2.new(1,0,0,y+size
-.SliderHitHeight)hit.Size=UDim2.new(1,0,0,size.SliderHitHeight)hit.Position=
-UDim2.fromOffset(0,y)output.Size=UDim2.fromOffset(size.SliderValueWidth,size.
+local width=track.AbsoluteSize.X if width<=0 then return end local value=snap(
+minimum+math.clamp((x-track.AbsolutePosition.X)/width,0,1)*(maximum-minimum))if
+value~=component.Value then component:Set(value,true)end end component:Connect(
+hit.InputBegan,function(input:InputObject)if owner._sliderDrag or not owner.
+_visible then return end if input.UserInputType~=Enum.UserInputType.MouseButton1
+and input.UserInputType~=Enum.UserInputType.Touch then return end if output:
+IsFocused()then output:ReleaseFocus()end owner:_CloseDropdown()owner._sliderDrag
+={Owner=component,Input=input}component:SetDragging(true)update(input.Position.X
+)end)component:Connect(UserInputService.InputChanged,function(input:InputObject)
+local drag=owner._sliderDrag if drag and drag.Owner==component and(input==drag.
+Input or(drag.Input.UserInputType==Enum.UserInputType.MouseButton1 and input.
+UserInputType==Enum.UserInputType.MouseMovement))then update(input.Position.X)
+end end)component:Connect(UserInputService.InputEnded,function(input:InputObject
+)local drag=owner._sliderDrag if drag and drag.Owner==component and(input==drag.
+Input or(input.UserInputType==Enum.UserInputType.MouseButton1 and drag.Input.
+UserInputType==Enum.UserInputType.MouseButton1))then if input.UserInputType==
+Enum.UserInputType.Touch then update(input.Position.X)end owner._sliderDrag=nil
+component:SetDragging(false)end end)component:Connect(UserInputService.
+WindowFocusReleased,function()if owner._sliderDrag and owner._sliderDrag.Owner==
+component then owner:_CancelSlider()end end)component:Connect(hit.InputBegan,
+function(input:InputObject)if input.KeyCode==Enum.KeyCode.Left or input.KeyCode
+==Enum.KeyCode.Right then component:Set(component.Value+(input.KeyCode==Enum.
+KeyCode.Right and 1 or-1)*(step or(maximum-minimum)/100),true)end end)component.
+Resize=function()local size=self.Compact and Theme.Mobile or Theme.Sizes local y
+=math.max(Theme.Sizes.LabelHeight,size.SliderValueHeight)+size.SliderFieldGap-(
+size.SliderHitHeight-Theme.Sizes.SliderTrackHeight)/2 row.Size=UDim2.new(1,0,0,y
++size.SliderHitHeight)hit.Size=UDim2.new(1,0,0,size.SliderHitHeight)hit.Position
+=UDim2.fromOffset(0,y)output.Size=UDim2.fromOffset(size.SliderValueWidth,size.
 SliderValueHeight)local colorWidth=if component.Colorpicker and not component.
 Colorpicker._dead then 37 else 0 output.Position=UDim2.new(1,0,0,0)sliderLabel.
 Size=UDim2.new(1,-size.SliderValueWidth-colorWidth-8-(component.Tag and
