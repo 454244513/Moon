@@ -1,66 +1,69 @@
-local ESP={LiveArrowAnchor=true}local Renderer={}Renderer.__index=Renderer local
-Entry={}Entry.__index=Entry local ITEMS={Box=true,Name=true,Distance=true,Health
-=true,Weapon=true,Skeleton=true,Chams=true,Arrow=true,Tracer=true}local
-DEFAULT_ITEMS={'Box','Name','Distance','Health','Weapon','Skeleton','Arrow'}
-local EDGES={{1,2},{3,4},{5,6},{7,8},{1,3},{2,4},{5,7},{6,8},{1,5},{2,6},{3,7},{
-4,8}}local CORNERS={{-1,-1,-1},{1,-1,-1},{-1,1,-1},{1,1,-1},{-1,-1,1},{1,-1,1},{
--1,1,1},{1,1,1}}local IDENTITY_FRAME=CFrame.new()local HEAD_FRAME=CFrame.Angles(
-math.pi/2,0,0)local NUMBERS={MaxDistance={1,100000},NameSize={8,24},TextSize={8,
-24},Font={0,3},Thickness={1,5},Transparency={0,1},ChamsTransparency={0,1},
-ChamsOutlineTransparency={0,1},ChamsGlowSize={1,5},ArrowSize={5,20},ArrowRadius=
-{1,100},ArrowTransparency={0,1},SkeletonTransparency={0,1},StateRate={1,60},
-HealthSmoothing={0,40},MinHealth={1,100},FillTransparency={0,1},BoxTransparency=
-{0,1},NameTransparency={0,1},DistanceTransparency={0,1},HealthTransparency={0,1}
-,TracerTransparency={0,1},WeaponTransparency={0,1}}local STYLES={Cormers=true,
-Full=true,['3D']=true,Rounded=true,Glow=true}local STARTS={Mouse=true,Center=
-true,Top=true,Bottom=true,TopLeft=true,Left=true,BottomLeft=true,TopRight=true,
-Right=true,BottomRight=true}local LABELS={'Name','Weapon','Distance','Health'}
-local SIDES={Top=true,Bottom=true,Left=true,Right=true}local DEFAULT_LAYOUT={
-Name={Side='Top',Order=1},Weapon={Side='Bottom',Order=1},Distance={Side='Bottom'
-,Order=2},Health={Side='Left',Order=1}}local function copyLayout(layout)if type(
-layout)~='table'then return nil end local result={}for _,name in ipairs(LABELS)
-do local value=layout[name]if type(value)~='table'or not SIDES[value.Side]or
-type(value.Order)~='number'or value.Order~=math.floor(value.Order)or value.Order
-<1 or value.Order>4 then return nil end result[name]={Side=value.Side,Order=
-value.Order}end return result end local function layoutOrder(layout)local result
-=table.clone(LABELS)table.sort(result,function(a,b)local x,y=layout[a],layout[b]
-return x.Order<y.Order or(x.Order==y.Order and a<b)end)return result end
-function ESP.LayoutLabels(box,sizes,layout,result,order)local top,bottom,left,
-right=box.Top-3,box.Bottom+3,box.Left-3,box.Right+3 for _,name in ipairs(order
-or layoutOrder(layout))do local size,placement=sizes[name],layout[name]local
-rect=result[name]if not rect then rect={}result[name]=rect end rect.Visible=size
-~=nil and size.X>0 and size.Y>0 if not rect.Visible then continue end local
-width,height=size.X,size.Y local x,y if placement.Side=='Top'then x,y=(box.Left+
-box.Right-width)/2,top-height top=y-3 elseif placement.Side=='Bottom'then x,y=(
-box.Left+box.Right-width)/2,bottom bottom+=height+3 elseif placement.Side==
-'Left'then x,y=left-width,(box.Top+box.Bottom-height)/2 left=x-3 else x,y=right,
-(box.Top+box.Bottom-height)/2 right+=width+3 end rect.X,rect.Y,rect.Width,rect.
-Height=x,y,width,height end return result end function ESP.DefaultLayout()return
-copyLayout(DEFAULT_LAYOUT)end local function finite(value)return type(value)==
-'number'and value==value and math.abs(value)<math.huge end local function 
-vectorFinite(value)return value~=nil and finite(value.X)and finite(value.Y)and
-finite(value.Z)end local function colorValid(value)return typeof(value)==
-'Color3'and finite(value.R)and finite(value.G)and finite(value.B)and value.R>=0
-and value.R<=1 and value.G>=0 and value.G<=1 and value.B>=0 and value.B<=1 end
-local function names(value,allowed)if type(value)~='table'or#value>64 then
-return nil end local array,set={},{}local count=0 for key,name in pairs(value)do
-count+=1 if type(key)~='number'or key%1~=0 or key<1 or key>#value or type(name)
-~='string'or name==''or#name>64 or(allowed and not allowed[name])then return nil
-end end if count~=#value then return nil end for _,name in ipairs(value)do if
-not set[name]then set[name]=true table.insert(array,name)end end return array,
-set end local function copyOptions(previous,patch)if type(patch)~='table'then
-return nil,'Options must be a table'end local result=table.clone(previous)result
-.Colors=table.clone(previous.Colors)for key,value in pairs(patch)do if type(key)
-~='string'then return nil,'Option names must be strings'end if NUMBERS[key]then
-local limits=NUMBERS[key]if not finite(value)or value<limits[1]or value>limits[2
-]or(key=='Font'and value%1~=0)then return nil,'Invalid numeric option: '..key
-end result[key]=value elseif key=='Targets'or key=='Items'or key==
-'TracerTargets'then local array,set=names(value,if key=='Items'then ITEMS else
-nil)if not array then return nil,'Invalid selection: '..key end result[key],
-result[key..'Set']=array,set elseif key=='Colors'then if type(value)~='table'
-then return nil,'Colors must be a table'end for category,color in pairs(value)do
-if type(category)~='string'or#category>64 or not colorValid(color)then return
-nil,'Invalid category color'end result.Colors[category]=color end elseif key==
+local ESP={LiveArrowAnchor=true,ConfigurableRenderPriority=true}local Renderer={
+}Renderer.__index=Renderer local Entry={}Entry.__index=Entry local ITEMS={Box=
+true,Name=true,Distance=true,Health=true,Weapon=true,Skeleton=true,Chams=true,
+Arrow=true,Tracer=true}local DEFAULT_ITEMS={'Box','Name','Distance','Health',
+'Weapon','Skeleton','Arrow'}local EDGES={{1,2},{3,4},{5,6},{7,8},{1,3},{2,4},{5,
+7},{6,8},{1,5},{2,6},{3,7},{4,8}}local CORNERS={{-1,-1,-1},{1,-1,-1},{-1,1,-1},{
+1,1,-1},{-1,-1,1},{1,-1,1},{-1,1,1},{1,1,1}}local IDENTITY_FRAME=CFrame.new()
+local HEAD_FRAME=CFrame.Angles(math.pi/2,0,0)local NUMBERS={MaxDistance={1,
+100000},NameSize={8,24},TextSize={8,24},Font={0,3},Thickness={1,5},Transparency=
+{0,1},ChamsTransparency={0,1},ChamsOutlineTransparency={0,1},ChamsGlowSize={1,5}
+,ArrowSize={5,20},ArrowRadius={1,100},ArrowTransparency={0,1},
+SkeletonTransparency={0,1},StateRate={1,60},HealthSmoothing={0,40},MinHealth={1,
+100},FillTransparency={0,1},BoxTransparency={0,1},NameTransparency={0,1},
+DistanceTransparency={0,1},HealthTransparency={0,1},TracerTransparency={0,1},
+WeaponTransparency={0,1}}local STYLES={Cormers=true,Full=true,['3D']=true,
+Rounded=true,Glow=true}local STARTS={Mouse=true,Center=true,Top=true,Bottom=true
+,TopLeft=true,Left=true,BottomLeft=true,TopRight=true,Right=true,BottomRight=
+true}local LABELS={'Name','Weapon','Distance','Health'}local SIDES={Top=true,
+Bottom=true,Left=true,Right=true}local DEFAULT_LAYOUT={Name={Side='Top',Order=1}
+,Weapon={Side='Bottom',Order=1},Distance={Side='Bottom',Order=2},Health={Side=
+'Left',Order=1}}local function copyLayout(layout)if type(layout)~='table'then
+return nil end local result={}for _,name in ipairs(LABELS)do local value=layout[
+name]if type(value)~='table'or not SIDES[value.Side]or type(value.Order)~=
+'number'or value.Order~=math.floor(value.Order)or value.Order<1 or value.Order>4
+then return nil end result[name]={Side=value.Side,Order=value.Order}end return
+result end local function layoutOrder(layout)local result=table.clone(LABELS)
+table.sort(result,function(a,b)local x,y=layout[a],layout[b]return x.Order<y.
+Order or(x.Order==y.Order and a<b)end)return result end function ESP.
+LayoutLabels(box,sizes,layout,result,order)local top,bottom,left,right=box.Top-3
+,box.Bottom+3,box.Left-3,box.Right+3 for _,name in ipairs(order or layoutOrder(
+layout))do local size,placement=sizes[name],layout[name]local rect=result[name]
+if not rect then rect={}result[name]=rect end rect.Visible=size~=nil and size.X>
+0 and size.Y>0 if not rect.Visible then continue end local width,height=size.X,
+size.Y local x,y if placement.Side=='Top'then x,y=(box.Left+box.Right-width)/2,
+top-height top=y-3 elseif placement.Side=='Bottom'then x,y=(box.Left+box.Right-
+width)/2,bottom bottom+=height+3 elseif placement.Side=='Left'then x,y=left-
+width,(box.Top+box.Bottom-height)/2 left=x-3 else x,y=right,(box.Top+box.Bottom-
+height)/2 right+=width+3 end rect.X,rect.Y,rect.Width,rect.Height=x,y,width,
+height end return result end function ESP.DefaultLayout()return copyLayout(
+DEFAULT_LAYOUT)end local function finite(value)return type(value)=='number'and
+value==value and math.abs(value)<math.huge end local function vectorFinite(value
+)return value~=nil and finite(value.X)and finite(value.Y)and finite(value.Z)end
+local function colorValid(value)return typeof(value)=='Color3'and finite(value.R
+)and finite(value.G)and finite(value.B)and value.R>=0 and value.R<=1 and value.G
+>=0 and value.G<=1 and value.B>=0 and value.B<=1 end local function names(value,
+allowed)if type(value)~='table'or#value>64 then return nil end local array,set={
+},{}local count=0 for key,name in pairs(value)do count+=1 if type(key)~='number'
+or key%1~=0 or key<1 or key>#value or type(name)~='string'or name==''or#name>64
+or(allowed and not allowed[name])then return nil end end if count~=#value then
+return nil end for _,name in ipairs(value)do if not set[name]then set[name]=true
+table.insert(array,name)end end return array,set end local function copyOptions(
+previous,patch)if type(patch)~='table'then return nil,'Options must be a table'
+end local result=table.clone(previous)result.Colors=table.clone(previous.Colors)
+for key,value in pairs(patch)do if type(key)~='string'then return nil,
+'Option names must be strings'end if NUMBERS[key]then local limits=NUMBERS[key]
+if not finite(value)or value<limits[1]or value>limits[2]or(key=='Font'and value%
+1~=0)then return nil,'Invalid numeric option: '..key end result[key]=value
+elseif key=='RenderPriority'then if not finite(value)or value%1~=0 or value<0 or
+value>10000 then return nil,'Invalid RenderPriority'end result[key]=value elseif
+key=='Targets'or key=='Items'or key=='TracerTargets'then local array,set=names(
+value,if key=='Items'then ITEMS else nil)if not array then return nil,
+'Invalid selection: '..key end result[key],result[key..'Set']=array,set elseif
+key=='Colors'then if type(value)~='table'then return nil,
+'Colors must be a table'end for category,color in pairs(value)do if type(
+category)~='string'or#category>64 or not colorValid(color)then return nil,
+'Invalid category color'end result.Colors[category]=color end elseif key==
 'TracerFrom'then if not STARTS[value]then return nil,'Invalid TracerFrom'end
 result[key]=value elseif key=='BoxStyle'then if not STYLES[value]then return nil
 ,'Invalid BoxStyle'end result[key]=value elseif key=='HealthMode'then if value~=
@@ -74,9 +77,10 @@ not layout then return nil,'Invalid label layout'end result.Layout,result.
 LayoutOrder=layout,layoutOrder(layout)elseif key:match('Color$')then if previous
 [key]==nil or not colorValid(value)then return nil,'Invalid component color: '..
 key end result[key]=value else return nil,'Unknown option: '..tostring(key)end
-end return result end local function defaultOptions()local result={MaxDistance=
-2000,NameSize=13,TextSize=13,Font=0,Thickness=1,Transparency=0,ChamsColor=Color3
-.fromRGB(0,0,0),ChamsTransparency=0.7,ChamsOutlineColor=Color3.new(1,1,1),
+end return result end local function defaultOptions()local result={
+RenderPriority=Enum.RenderPriority.Camera.Value+1,MaxDistance=2000,NameSize=13,
+TextSize=13,Font=0,Thickness=1,Transparency=0,ChamsColor=Color3.fromRGB(0,0,0),
+ChamsTransparency=0.7,ChamsOutlineColor=Color3.new(1,1,1),
 ChamsOutlineTransparency=0,ChamsGlow=false,ChamsGlowSize=1,SkeletonColor=Color3.
 new(1,1,1),SkeletonTransparency=0,ArrowColor=Color3.new(1,1,1),ArrowTransparency
 =0,ArrowSize=10,ArrowRadius=55,StateRate=10,HealthSmoothing=12,TracerFrom=
@@ -303,65 +307,67 @@ Entries+=1 local ok,issue=pcall(entry.SetModel,entry,settings.Model)if not ok
 then entry:Destroy()return nil,tostring(issue)end return entry end function
 Renderer:SetOptions(patch)if self.Deleted then return false,
 'Renderer is destroyed'end local options,issue=copyOptions(self._options,patch)
-if not options then return false,issue end local previous=self._options self.
-_options=options self._styleVersion+=1 for index=#self._entries,1,-1 do local
-entry=self._entries[index]if not options.TargetsSet[entry.Category]then entry:
-Destroy()else if options.StateRate~=previous.StateRate then entry._refreshAt,
-entry._boundsAt=-math.huge,-math.huge elseif options.TeamCheck~=previous.
-TeamCheck or options.HealthCheck~=previous.HealthCheck or options.MinHealth~=
-previous.MinHealth then entry._refreshAt=-math.huge end for key,record in pairs(
-entry._objects)do local component=key:match('^([^:]+)')if not options.ItemsSet[
-component]then self:_set(record,'Visible',false)end end if not options.ItemsSet.
-Chams then entry:_releaseChams()end if entry._arrowLabel and not options.
-ItemsSet.Arrow then self:_set(entry._arrowLabel,'Visible',false)end if#options.
-Items==0 then entry:_hide()end end end return true end function Renderer:_camera
-()local camera=self._workspace.CurrentCamera if not camera then return false end
-local viewport,frame=camera.ViewportSize,camera.CFrame if not finite(viewport.X)
-or not finite(viewport.Y)or viewport.X<2 or viewport.Y<2 then return false end
-self._width,self._height,self._cameraFrame=viewport.X,viewport.Y,frame self._cx,
-self._cy=viewport.X*0.5,viewport.Y*0.5 local calibration=camera:
-WorldToViewportPoint(frame:PointToWorldSpace(Vector3.new(1,1,-1)))self._fx,self.
-_fy=calibration.X-self._cx,self._cy-calibration.Y if not finite(self._fx)or not
-finite(self._fy)or self._fx<=0 or self._fy<=0 then return false end self._planeX
-=math.sqrt(self._fx*self._fx+self._cx*self._cx)self._planeY=math.sqrt(self._fy*
-self._fy+self._cy*self._cy)local ok,near=pcall(function()return math.abs(camera.
-NearPlaneZ)end)self._near=if ok and finite(near)then math.max(0.01,near)else 0.1
-return true end function Renderer:_project(x,y,depth)return self._cx+x*self._fx/
-depth,self._cy-y*self._fy/depth end function Entry:_projectBounds(rootFrame,
-relative)local owner=self._owner relative=relative or owner._cameraFrame:
-ToObjectSpace(rootFrame)local minX,minY,maxX,maxY=math.huge,math.huge,-math.huge
-,-math.huge local clipped=false for index=1,8 do local point=relative:
-PointToWorldSpace(self._corners[index])if not vectorFinite(point)then return nil
-end self._cameraCorners[index]=point if-point.Z>=owner._near then local x,y=
-owner:_project(point.X,point.Y,-point.Z)minX,minY,maxX,maxY=math.min(minX,x),
-math.min(minY,y),math.max(maxX,x),math.max(maxY,y)else clipped=true end end if
-clipped then for _,edge in ipairs(EDGES)do local a,b=self._cameraCorners[edge[1]
-],self._cameraCorners[edge[2] ]local da,db=-a.Z,-b.Z if(da<owner._near)~=(db<
-owner._near)then local t=(owner._near-da)/(db-da)local x,y=owner:_project(a.X+(b
-.X-a.X)*t,a.Y+(b.Y-a.Y)*t,owner._near)minX,minY,maxX,maxY=math.min(minX,x),math.
-min(minY,y),math.max(maxX,x),math.max(maxY,y)end end end if minX==math.huge or
-maxX<0 or maxY<0 or minX>owner._width or minY>owner._height then return nil end
-return math.clamp(minX,0,owner._width),math.clamp(minY,0,owner._height),math.
-clamp(maxX,0,owner._width),math.clamp(maxY,0,owner._height)end function Entry:
-_arrow(point,color)local owner,options=self._owner,self._owner._options if not
-options.ItemsSet.Arrow then return end local dx,dy=point.X*owner._fx,-point.Y*
-owner._fy local length=math.sqrt(dx*dx+dy*dy)if length<0.000001 then dx,dy,
-length=0,1,1 end dx,dy=dx/length,dy/length local distance=math.min(owner._width,
-owner._height)*0.5*options.ArrowRadius/100 local x,y=owner._cx+dx*distance,owner
-._cy+dy*distance if not owner._arrowGui then owner._arrowGui=Instance.new(
-'ScreenGui')owner._arrowGui.Name=game:GetService('HttpService'):GenerateGUID(
-false)owner._arrowGui.IgnoreGuiInset=true owner._arrowGui.ResetOnSpawn=false
-owner._arrowGui.DisplayOrder=2147483646 owner._arrowGui.Parent=gethui()owner.
-_arrowOrigin=Instance.new('Frame')owner._arrowOrigin.Name='ArrowOrigin'owner.
-_arrowOrigin.BackgroundTransparency=1 owner._arrowOrigin.Size=UDim2.fromScale(1,
-1)owner._arrowOrigin.Position=UDim2.fromOffset(0,0)owner._arrowOrigin.Parent=
-owner._arrowGui end if not self._arrowLabel then self._arrowLabel={Object=
-Instance.new('TextLabel'),Values={},Frame=-1}local arrow=self._arrowLabel.Object
-arrow.Name,arrow.Text,arrow.BackgroundTransparency='OffscreenArrow','\u{25b2}',1
-arrow.TextStrokeTransparency,arrow.AnchorPoint=0,Vector2.new(0.5,0.5)arrow.
-TextScaled,arrow.Font=true,Enum.Font.GothamBold arrow.Parent=owner._arrowOrigin
-owner._stats.ArrowObjects+=1 end local arrow=self._arrowLabel local origin=owner
-._arrowOrigin.AbsolutePosition owner:_set(arrow,'Position',UDim2.fromOffset(x-
+if not options then return false,issue end if options.RenderPriority~=self.
+_options.RenderPriority then return false,'RenderPriority is creation-only'end
+local previous=self._options self._options=options self._styleVersion+=1 for
+index=#self._entries,1,-1 do local entry=self._entries[index]if not options.
+TargetsSet[entry.Category]then entry:Destroy()else if options.StateRate~=
+previous.StateRate then entry._refreshAt,entry._boundsAt=-math.huge,-math.huge
+elseif options.TeamCheck~=previous.TeamCheck or options.HealthCheck~=previous.
+HealthCheck or options.MinHealth~=previous.MinHealth then entry._refreshAt=-math
+.huge end for key,record in pairs(entry._objects)do local component=key:match(
+'^([^:]+)')if not options.ItemsSet[component]then self:_set(record,'Visible',
+false)end end if not options.ItemsSet.Chams then entry:_releaseChams()end if
+entry._arrowLabel and not options.ItemsSet.Arrow then self:_set(entry.
+_arrowLabel,'Visible',false)end if#options.Items==0 then entry:_hide()end end
+end return true end function Renderer:_camera()local camera=self._workspace.
+CurrentCamera if not camera then return false end local viewport,frame=camera.
+ViewportSize,camera.CFrame if not finite(viewport.X)or not finite(viewport.Y)or
+viewport.X<2 or viewport.Y<2 then return false end self._width,self._height,self
+._cameraFrame=viewport.X,viewport.Y,frame self._cx,self._cy=viewport.X*0.5,
+viewport.Y*0.5 local calibration=camera:WorldToViewportPoint(frame:
+PointToWorldSpace(Vector3.new(1,1,-1)))self._fx,self._fy=calibration.X-self._cx,
+self._cy-calibration.Y if not finite(self._fx)or not finite(self._fy)or self._fx
+<=0 or self._fy<=0 then return false end self._planeX=math.sqrt(self._fx*self.
+_fx+self._cx*self._cx)self._planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy
+)local ok,near=pcall(function()return math.abs(camera.NearPlaneZ)end)self._near=
+if ok and finite(near)then math.max(0.01,near)else 0.1 return true end function
+Renderer:_project(x,y,depth)return self._cx+x*self._fx/depth,self._cy-y*self._fy
+/depth end function Entry:_projectBounds(rootFrame,relative)local owner=self.
+_owner relative=relative or owner._cameraFrame:ToObjectSpace(rootFrame)local
+minX,minY,maxX,maxY=math.huge,math.huge,-math.huge,-math.huge local clipped=
+false for index=1,8 do local point=relative:PointToWorldSpace(self._corners[
+index])if not vectorFinite(point)then return nil end self._cameraCorners[index]=
+point if-point.Z>=owner._near then local x,y=owner:_project(point.X,point.Y,-
+point.Z)minX,minY,maxX,maxY=math.min(minX,x),math.min(minY,y),math.max(maxX,x),
+math.max(maxY,y)else clipped=true end end if clipped then for _,edge in ipairs(
+EDGES)do local a,b=self._cameraCorners[edge[1] ],self._cameraCorners[edge[2] ]
+local da,db=-a.Z,-b.Z if(da<owner._near)~=(db<owner._near)then local t=(owner.
+_near-da)/(db-da)local x,y=owner:_project(a.X+(b.X-a.X)*t,a.Y+(b.Y-a.Y)*t,owner.
+_near)minX,minY,maxX,maxY=math.min(minX,x),math.min(minY,y),math.max(maxX,x),
+math.max(maxY,y)end end end if minX==math.huge or maxX<0 or maxY<0 or minX>owner
+._width or minY>owner._height then return nil end return math.clamp(minX,0,owner
+._width),math.clamp(minY,0,owner._height),math.clamp(maxX,0,owner._width),math.
+clamp(maxY,0,owner._height)end function Entry:_arrow(point,color)local owner,
+options=self._owner,self._owner._options if not options.ItemsSet.Arrow then
+return end local dx,dy=point.X*owner._fx,-point.Y*owner._fy local length=math.
+sqrt(dx*dx+dy*dy)if length<0.000001 then dx,dy,length=0,1,1 end dx,dy=dx/length,
+dy/length local distance=math.min(owner._width,owner._height)*0.5*options.
+ArrowRadius/100 local x,y=owner._cx+dx*distance,owner._cy+dy*distance if not
+owner._arrowGui then owner._arrowGui=Instance.new('ScreenGui')owner._arrowGui.
+Name=game:GetService('HttpService'):GenerateGUID(false)owner._arrowGui.
+IgnoreGuiInset=true owner._arrowGui.ResetOnSpawn=false owner._arrowGui.
+DisplayOrder=2147483646 owner._arrowGui.Parent=gethui()owner._arrowOrigin=
+Instance.new('Frame')owner._arrowOrigin.Name='ArrowOrigin'owner._arrowOrigin.
+BackgroundTransparency=1 owner._arrowOrigin.Size=UDim2.fromScale(1,1)owner.
+_arrowOrigin.Position=UDim2.fromOffset(0,0)owner._arrowOrigin.Parent=owner.
+_arrowGui end if not self._arrowLabel then self._arrowLabel={Object=Instance.
+new('TextLabel'),Values={},Frame=-1}local arrow=self._arrowLabel.Object arrow.
+Name,arrow.Text,arrow.BackgroundTransparency='OffscreenArrow','\u{25b2}',1 arrow
+.TextStrokeTransparency,arrow.AnchorPoint=0,Vector2.new(0.5,0.5)arrow.TextScaled
+,arrow.Font=true,Enum.Font.GothamBold arrow.Parent=owner._arrowOrigin owner.
+_stats.ArrowObjects+=1 end local arrow=self._arrowLabel local origin=owner.
+_arrowOrigin.AbsolutePosition owner:_set(arrow,'Position',UDim2.fromOffset(x-
 origin.X,y-origin.Y))owner:_set(arrow,'Size',UDim2.fromOffset(options.ArrowSize*
 2,options.ArrowSize*2))owner:_set(arrow,'Rotation',math.deg(math.atan2(dy,dx))+
 90)owner:_set(arrow,'TextColor3',options.ArrowColor)owner:_set(arrow,
@@ -582,6 +588,6 @@ GenerateGUID(false),Deleted=false,_stats={Entries=0,VisibleEntries=0,
 DrawingObjects=0,ChamsObjects=0,ArrowObjects=0,Connections=0,CreatedDrawings=0,
 RemovedDrawings=0,PropertyWrites=0,Errors=0,LastMs=0,LastError=''}},Renderer)
 local bound,bindIssue=pcall(function()self._runService:BindToRenderStep(self.
-_binding,Enum.RenderPriority.Camera.Value+1,function(dt)self:_step(dt)end)end)if
-not bound then self.Deleted=true return nil,'Render binding failed: '..tostring(
-bindIssue)end return self end return ESP
+_binding,settings.RenderPriority,function(dt)self:_step(dt)end)end)if not bound
+then self.Deleted=true return nil,'Render binding failed: '..tostring(bindIssue)
+end return self end return ESP
