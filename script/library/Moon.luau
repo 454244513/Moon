@@ -1096,8 +1096,10 @@ option,Font=Enum.Font.GothamMedium,TextSize=11*Theme.Sizes.FontScale,
 TextXAlignment=Enum.TextXAlignment.Left,TextColor3=selected and'Accent'or
 'DropdownText',BackgroundColor3='Accent',BackgroundTransparency=selected and
 0.88 or 1,BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.
-Option)buttons[index]=button create('UIPadding',{Parent=button,PaddingLeft=UDim.
-new(0,11),PaddingRight=UDim.new(0,11)})connect(button.Activated,function()if
+Option)buttons[index]=button create('UITextSizeConstraint',{Parent=button,
+MinTextSize=1,MaxTextSize=math.round(button.TextSize)})button.TextScaled=true
+button.TextWrapped=false create('UIPadding',{Parent=button,PaddingLeft=UDim.new(
+0,11),PaddingRight=UDim.new(0,11)})connect(button.Activated,function()if
 component.Multiple then local values=table.clone(component.Value)local found=
 table.find(values,option)if found then table.remove(values,found)else table.
 insert(values,option)end component:Set(values,true)local active=table.find(
