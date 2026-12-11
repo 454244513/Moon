@@ -1,0 +1,153 @@
+return{['zh-cn']={['None']='\u{65e0}',['Various']='\u{591a}\u{9879}',[
+'Search...']='\u{641c}\u{7d22}\u{2026}',['No matches']=
+'\u{65e0}\u{5339}\u{914d}\u{9879}',['Select all']='\u{5168}\u{9009}',['Clear']=
+'\u{6e05}\u{7a7a}',['Status']='\u{72b6}\u{6001}',['Farm']='\u{5237}\u{53d6}',[
+'Movement']='\u{79fb}\u{52a8}',['Visual']='\u{89c6}\u{89c9}',['Misc']=
+'\u{6742}\u{9879}',['Fishing']='\u{9493}\u{9c7c}',['Catch Counter']=
+'\u{6e14}\u{83b7}\u{8ba1}\u{6570}',['Auto Equip Rod']=
+'\u{81ea}\u{52a8}\u{88c5}\u{5907}\u{9c7c}\u{7aff}',['Auto Cast']=
+'\u{81ea}\u{52a8}\u{629b}\u{7aff}',['Cast Mode']=
+'\u{629b}\u{7aff}\u{6a21}\u{5f0f}',['Perfect Cast']=
+'\u{5b8c}\u{7f8e}\u{629b}\u{7aff}',['Auto Shake']=
+'\u{81ea}\u{52a8}\u{6643}\u{7aff}',['Shake Humanized']=
+'\u{6643}\u{7aff}\u{62df}\u{4eba}\u{5316}',['Auto Reel']=
+'\u{81ea}\u{52a8}\u{6536}\u{7aff}',['Reel Mode']=
+'\u{6536}\u{7aff}\u{6a21}\u{5f0f}',['Reel Humanized']=
+'\u{6536}\u{7aff}\u{62df}\u{4eba}\u{5316}',['Legit']=
+'\u{6a21}\u{62df}\u{64cd}\u{4f5c}',['Instant']='\u{77ac}\u{95f4}',['Automatic']=
+'\u{81ea}\u{52a8}\u{9009}\u{62e9}',['Rod']='\u{9c7c}\u{7aff}',['Refresh Rods']=
+'\u{5237}\u{65b0}\u{9c7c}\u{7aff}',['Character']='\u{89d2}\u{8272}',[
+'Walk Speed']='\u{79fb}\u{52a8}\u{901f}\u{5ea6}',['Speed']='\u{901f}\u{5ea6}',[
+'Jump Power']='\u{8df3}\u{8dc3}\u{529b}\u{5ea6}',['Power']='\u{529b}\u{5ea6}',[
+'Noclip']='\u{7a7f}\u{5899}',['Infinite Jumps']=
+'\u{65e0}\u{9650}\u{8df3}\u{8dc3}',['Walk On Water']=
+'\u{6c34}\u{4e0a}\u{884c}\u{8d70}',['Sell & Appraise']=
+'\u{51fa}\u{552e}\u{4e0e}\u{9274}\u{5b9a}',['Auto Sell All']=
+'\u{81ea}\u{52a8}\u{51fa}\u{552e}\u{5168}\u{90e8}',['Sell Holding Fish']=
+'\u{51fa}\u{552e}\u{624b}\u{6301}\u{9c7c}',['Sell All Fishes']=
+'\u{51fa}\u{552e}\u{6240}\u{6709}\u{9c7c}',['Appraise Fish']=
+'\u{9274}\u{5b9a}\u{9c7c}',['Teleport']='\u{4f20}\u{9001}',['Area']=
+'\u{533a}\u{57df}',['Fish Area']='\u{9493}\u{9c7c}\u{533a}\u{57df}',['NPC']=
+'\u{89d2}\u{8272}\u{5730}\u{70b9}',['Item']='\u{7269}\u{54c1}',['Totem']=
+'\u{56fe}\u{817e}',['World Event']='\u{4e16}\u{754c}\u{4e8b}\u{4ef6}',[
+'Teleport To Area']='\u{4f20}\u{9001}\u{5230}\u{533a}\u{57df}',[
+'Teleport To Fish Area']=
+'\u{4f20}\u{9001}\u{5230}\u{9493}\u{9c7c}\u{533a}\u{57df}',['Teleport To NPC']=
+'\u{4f20}\u{9001}\u{5230}\u{89d2}\u{8272}',['Teleport To Item']=
+'\u{4f20}\u{9001}\u{5230}\u{7269}\u{54c1}',['Teleport To Totem']=
+'\u{4f20}\u{9001}\u{5230}\u{56fe}\u{817e}',['Teleport To Event']=
+'\u{4f20}\u{9001}\u{5230}\u{4e8b}\u{4ef6}',['Teleport To Merchant']=
+'\u{4f20}\u{9001}\u{5230}\u{5546}\u{4eba}',['Environment']='\u{73af}\u{5883}',[
+'Fish Radar']='\u{9c7c}\u{7c7b}\u{96f7}\u{8fbe}',['Remove Fog']=
+'\u{79fb}\u{9664}\u{96fe}\u{6c14}',['Privacy']='\u{9690}\u{79c1}',[
+'Hide Identity And HUD']=
+'\u{9690}\u{85cf}\u{8eab}\u{4efd}\u{4e0e}\u{6e38}\u{620f}\u{754c}\u{9762}',[
+'Performance']='\u{6027}\u{80fd}',['Disable 3D Rendering']=
+'\u{5173}\u{95ed}\u{4e09}\u{7ef4}\u{6e32}\u{67d3}',['Low VFX']=
+'\u{51cf}\u{5c11}\u{89c6}\u{89c9}\u{7279}\u{6548}',['Boost FPS']=
+'\u{63d0}\u{5347}\u{5e27}\u{7387}',['Assistance']='\u{8f85}\u{52a9}',[
+'Instant Prompts']='\u{77ac}\u{95f4}\u{4ea4}\u{4e92}',['Tools']=
+'\u{5de5}\u{5177}',['Copy Position']='\u{590d}\u{5236}\u{5750}\u{6807}',[
+'Copy Job ID']='\u{590d}\u{5236}\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',[
+'Server']='\u{670d}\u{52a1}\u{5668}',['Rejoin']=
+'\u{91cd}\u{65b0}\u{52a0}\u{5165}',['Job ID']=
+'\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',['Server Job ID']=
+'\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',['Join Server']=
+'\u{52a0}\u{5165}\u{670d}\u{52a1}\u{5668}',['Hop Server']=
+'\u{66f4}\u{6362}\u{670d}\u{52a1}\u{5668}',[
+[[Trade interface unavailable; load the merchant or appraiser first]] ]=
+'\u{4ea4}\u{6613}\u{63a5}\u{53e3}\u{4e0d}\u{53ef}\u{7528}\u{ff0c}\u{8bf7}\u{5148}\u{52a0}\u{8f7d}\u{5546}\u{4eba}\u{6216}\u{9274}\u{5b9a}\u{5e08}'
+,['No eligible fish or trade was rejected']=
+'\u{6ca1}\u{6709}\u{7b26}\u{5408}\u{6761}\u{4ef6}\u{7684}\u{9c7c}\u{ff0c}\u{6216}\u{4ea4}\u{6613}\u{88ab}\u{62d2}\u{7edd}'
+,['Character is not ready']='\u{89d2}\u{8272}\u{5c1a}\u{672a}\u{5c31}\u{7eea}',[
+'Target is unavailable or not streamed in']=
+'\u{76ee}\u{6807}\u{4e0d}\u{53ef}\u{7528}\u{6216}\u{5c1a}\u{672a}\u{52a0}\u{8f7d}'
+,['Select a destination first']=
+'\u{8bf7}\u{5148}\u{9009}\u{62e9}\u{76ee}\u{7684}\u{5730}',[
+'Select an active event; the previous event may have ended']=
+'\u{8bf7}\u{9009}\u{62e9}\u{8fdb}\u{884c}\u{4e2d}\u{7684}\u{4e8b}\u{4ef6}\u{ff0c}\u{4e0a}\u{4e00}\u{4e2a}\u{4e8b}\u{4ef6}\u{53ef}\u{80fd}\u{5df2}\u{7ed3}\u{675f}'
+,['Clipboard is unavailable in this executor']=
+'\u{5f53}\u{524d}\u{6267}\u{884c}\u{5668}\u{4e0d}\u{652f}\u{6301}\u{526a}\u{8d34}\u{677f}'
+,['Copied to clipboard']=
+'\u{5df2}\u{590d}\u{5236}\u{5230}\u{526a}\u{8d34}\u{677f}',[
+'Enter a Job ID first']=
+'\u{8bf7}\u{5148}\u{8f93}\u{5165}\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',[
+'No available server found']=
+'\u{672a}\u{627e}\u{5230}\u{53ef}\u{7528}\u{670d}\u{52a1}\u{5668}',['Aurora']=
+'\u{6781}\u{5149}',['Sundial']='\u{65e5}\u{6677}',['Windset']='\u{98ce}\u{5411}'
+,['Smokescreen']='\u{70df}\u{5e55}',['Tempest']='\u{66b4}\u{98ce}\u{96e8}',[
+'Great White Shark']='\u{5927}\u{767d}\u{9ca8}',['Whale Shark']=
+'\u{9cb8}\u{9ca8}',['Great Hammerhead Shark']='\u{5927}\u{9524}\u{5934}\u{9ca8}'
+,['Strange Whirlpool']='\u{5947}\u{5f02}\u{6f29}\u{6da1}',[
+'The Depths - Serpent']='\u{6df1}\u{6e0a}\u{5de8}\u{86c7}',['Altar']=
+'\u{796d}\u{575b}',['arch']='\u{62f1}\u{95e8}',['birch']=
+'\u{6866}\u{6811}\u{5c9b}',['brine']='\u{76d0}\u{6c34}\u{6c60}',['deep']=
+'\u{8352}\u{51c9}\u{6df1}\u{6e0a}',['deepshop']=
+'\u{6df1}\u{6e0a}\u{5546}\u{5e97}',['enchant']=
+'\u{9644}\u{9b54}\u{796d}\u{575b}',['executive']=
+'\u{7ba1}\u{7406}\u{8005}\u{533a}\u{57df}',['keepers']=
+'\u{5b88}\u{62a4}\u{8005}\u{796d}\u{575b}',['mod_house']=
+'\u{7ba1}\u{7406}\u{5458}\u{5c0f}\u{5c4b}',['moosewood']=
+'\u{7a46}\u{65af}\u{4f0d}\u{5fb7}',['mushgrove']=
+'\u{8611}\u{83c7}\u{6cbc}\u{6cfd}',['roslit']=
+'\u{7f57}\u{65af}\u{5229}\u{7279}\u{6e7e}',['snow']='\u{96ea}\u{51a0}\u{5c9b}',[
+'snowcap']='\u{96ea}\u{51a0}\u{5c9b}',['spike']=
+'\u{6536}\u{5272}\u{8005}\u{5c16}\u{5cf0}',['statue']='\u{96d5}\u{50cf}',[
+'sunstone']='\u{65e5}\u{77f3}\u{5c9b}',['swamp']='\u{6cbc}\u{6cfd}',['terrapin']
+='\u{9f9f}\u{5c9b}',['trident']='\u{4e09}\u{53c9}\u{621f}\u{5bc6}\u{5ba4}',[
+'vertigo']='\u{7729}\u{6655}\u{79d8}\u{5883}',['volcano']='\u{706b}\u{5c71}',[
+'wilson']='\u{5a01}\u{5c14}\u{900a}',['wilsons_rod']=
+'\u{5a01}\u{5c14}\u{900a}\u{7684}\u{9c7c}\u{7aff}',['Roslit_Bay']=
+'\u{7f57}\u{65af}\u{5229}\u{7279}\u{6e7e}',['Ocean']='\u{6d77}\u{6d0b}',[
+'Snowcap_Pond']='\u{96ea}\u{51a0}\u{6c60}\u{5858}',['Moosewood_Docks']=
+'\u{7a46}\u{65af}\u{4f0d}\u{5fb7}\u{7801}\u{5934}',['Deep_Ocean']=
+'\u{6df1}\u{6d77}',['Vertigo']='\u{7729}\u{6655}\u{79d8}\u{5883}',[
+'Snowcap_Ocean']='\u{96ea}\u{51a0}\u{6d77}\u{57df}',['Harvesters_Spike']=
+'\u{6536}\u{5272}\u{8005}\u{5c16}\u{5cf0}',['SunStone']=
+'\u{65e5}\u{77f3}\u{5c9b}',['Roslit_Bay_Ocean']=
+'\u{7f57}\u{65af}\u{5229}\u{7279}\u{6e7e}\u{6d77}\u{57df}',['Moosewood_Pond']=
+'\u{7a46}\u{65af}\u{4f0d}\u{5fb7}\u{6c60}\u{5858}',['Terrapin_Ocean']=
+'\u{9f9f}\u{5c9b}\u{6d77}\u{57df}',['Isonade']='\u{77f6}\u{629a}',[
+'Moosewood_Ocean']='\u{7a46}\u{65af}\u{4f0d}\u{5fb7}\u{6d77}\u{57df}',[
+'Roslit_Pond']='\u{7f57}\u{65af}\u{5229}\u{7279}\u{6c60}\u{5858}',[
+'Moosewood_Ocean_Mythical']=
+'\u{7a46}\u{65af}\u{4f0d}\u{5fb7}\u{795e}\u{8bdd}\u{6d77}\u{57df}',[
+'Terrapin_Olm']='\u{9f9f}\u{5c9b}\u{6d1e}\u{8788}\u{6c34}\u{57df}',['The_Arch']=
+'\u{62f1}\u{95e8}',['Scallop_Ocean']='\u{6247}\u{8d1d}\u{6d77}\u{57df}',[
+'SunStone_Hidden']='\u{65e5}\u{77f3}\u{9690}\u{85cf}\u{533a}\u{57df}',[
+'Mushgrove_Stone']='\u{8611}\u{83c7}\u{6cbc}\u{6cfd}\u{5ca9}\u{77f3}',[
+'Keepers_Altar']='\u{5b88}\u{62a4}\u{8005}\u{796d}\u{575b}',['Lava']=
+'\u{7194}\u{5ca9}',['Roslit_Pond_Seaweed']=
+'\u{7f57}\u{65af}\u{5229}\u{7279}\u{6c60}\u{5858}\u{6d77}\u{8349}\u{533a}',[
+'Witch']='\u{5973}\u{5deb}',['Quiet_Synph']=
+'\u{6c89}\u{9ed8}\u{7684}\u{8f9b}\u{8299}',['Pierre']='\u{76ae}\u{57c3}\u{5c14}'
+,['Phineas']='\u{83f2}\u{5c3c}\u{4e9a}\u{65af}',['Paul']='\u{4fdd}\u{7f57}',[
+'Shipwright']='\u{9020}\u{8239}\u{5e08}',['Angler']='\u{5782}\u{9493}\u{8005}',[
+'Marc']='\u{9a6c}\u{514b}',['Lucas']='\u{5362}\u{5361}\u{65af}',['Latern_Keeper'
+]='\u{63d0}\u{706f}\u{5b88}\u{536b}',['Latern_Keeper2']=
+'\u{63d0}\u{706f}\u{5b88}\u{536b} 2',['Inn_Keeper']=
+'\u{65c5}\u{5e97}\u{8001}\u{677f}',['Roslit_Keeper']=
+'\u{7f57}\u{65af}\u{5229}\u{7279}\u{5b88}\u{536b}',['FishingNpc_1']=
+'\u{9493}\u{9c7c}\u{89d2}\u{8272} 1',['FishingNpc_2']=
+'\u{9493}\u{9c7c}\u{89d2}\u{8272} 2',['FishingNpc_3']=
+'\u{9493}\u{9c7c}\u{89d2}\u{8272} 3',['Henry']='\u{4ea8}\u{5229}',['Daisy']=
+'\u{9edb}\u{897f}',['Appraiser']='\u{9274}\u{5b9a}\u{5e08}',['Merchant']=
+'\u{5546}\u{4eba}',['Mod_Keeper']='\u{7ba1}\u{7406}\u{5458}\u{5b88}\u{536b}',[
+'Ashe']='\u{827e}\u{4ec0}',['Alfredrickus']=
+'\u{963f}\u{5c14}\u{5f17}\u{96f7}\u{5fb7}\u{91cc}\u{514b}\u{65af}',[
+'Training_Rod']='\u{8bad}\u{7ec3}\u{9c7c}\u{7aff}',['Plastic_Rod']=
+'\u{5851}\u{6599}\u{9c7c}\u{7aff}',['Lucky_Rod']=
+'\u{5e78}\u{8fd0}\u{9c7c}\u{7aff}',['Kings_Rod']=
+'\u{56fd}\u{738b}\u{9c7c}\u{7aff}',['Flimsy_Rod']=
+'\u{7b80}\u{964b}\u{9c7c}\u{7aff}',['Nocturnal_Rod']=
+'\u{591c}\u{884c}\u{9c7c}\u{7aff}',['Fast_Rod']=
+'\u{5feb}\u{901f}\u{9c7c}\u{7aff}',['Carbon_Rod']=
+'\u{78b3}\u{7ea4}\u{7ef4}\u{9c7c}\u{7aff}',['Long_Rod']=
+'\u{957f}\u{9c7c}\u{7aff}',['Mythical_Rod']='\u{795e}\u{8bdd}\u{9c7c}\u{7aff}',[
+'Midas_Rod']='\u{8fc8}\u{8fbe}\u{65af}\u{9c7c}\u{7aff}',['Trident_Rod']=
+'\u{4e09}\u{53c9}\u{621f}\u{9c7c}\u{7aff}',['Enchated_Altar']=
+'\u{9644}\u{9b54}\u{796d}\u{575b}',['Bait_Crate']='\u{9c7c}\u{9975}\u{7bb1}',[
+'Quality_Bait_Crate']='\u{4f18}\u{8d28}\u{9c7c}\u{9975}\u{7bb1}',['Crab_Cage']=
+'\u{87f9}\u{7b3c}',['GPS']='\u{5b9a}\u{4f4d}\u{4eea}',['Basic_Diving_Gear']=
+'\u{57fa}\u{7840}\u{6f5c}\u{6c34}\u{88c5}\u{5907}',['Fish_Radar']=
+'\u{9c7c}\u{7c7b}\u{96f7}\u{8fbe}'}}
