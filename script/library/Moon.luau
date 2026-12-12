@@ -583,18 +583,19 @@ _columns do record.Columns.Position=UDim2.fromOffset(dimensions.ContentPaddingX,
 dimensions.ContentPaddingTop)record.Columns.Size=UDim2.new(1,-2*dimensions.
 ContentPaddingX,0,0)record.Layout.FillDirection=Enum.FillDirection.Horizontal
 record.Layout.Padding=UDim.new(0,dimensions.ColumnGap)local columnSize=UDim2.
-new(0.5,-dimensions.ColumnGap/2,0,0)record.MainColumn.Size=columnSize record.
-OtherColumn.Size=columnSize record.MainLayout.Padding=UDim.new(0,dimensions.
-GroupGap)record.OtherLayout.Padding=UDim.new(0,dimensions.GroupGap)end for _,
-group in self._groups do if group.Frame.Parent then group.Header.Size=UDim2.new(
-1,0,0,dimensions.GroupHeaderHeight)group.Padding.PaddingLeft=UDim.new(0,
-dimensions.GroupPaddingX)group.Header.Title.Position=UDim2.fromOffset(dimensions
-.GroupPaddingX,0)group.Header.Title.Size=UDim2.new(1,-2*dimensions.GroupPaddingX
-,1,0)group.Padding.PaddingRight=UDim.new(0,dimensions.GroupPaddingX)group.
-Padding.PaddingTop=UDim.new(0,dimensions.GroupPaddingTop)group.Padding.
-PaddingBottom=UDim.new(0,dimensions.GroupPaddingBottom)group.Layout.Padding=UDim
-.new(0,dimensions.ControlGap)end end for _,component in self._components do if
-not component._dead and component.Resize then component.Resize()end end if self.
+new(0.5,-dimensions.ColumnGap/2,0,0)record.MainColumn.Size=if record.Roster then
+UDim2.new(1,0,0,0)else columnSize record.OtherColumn.Size=columnSize record.
+MainLayout.Padding=UDim.new(0,if record.Roster then 8 else dimensions.GroupGap)
+record.OtherLayout.Padding=UDim.new(0,dimensions.GroupGap)end for _,group in
+self._groups do if group.Frame.Parent then group.Header.Size=UDim2.new(1,0,0,
+dimensions.GroupHeaderHeight)group.Padding.PaddingLeft=UDim.new(0,dimensions.
+GroupPaddingX)group.Header.Title.Position=UDim2.fromOffset(dimensions.
+GroupPaddingX,0)group.Header.Title.Size=UDim2.new(1,-2*dimensions.GroupPaddingX,
+1,0)group.Padding.PaddingRight=UDim.new(0,dimensions.GroupPaddingX)group.Padding
+.PaddingTop=UDim.new(0,dimensions.GroupPaddingTop)group.Padding.PaddingBottom=
+UDim.new(0,dimensions.GroupPaddingBottom)group.Layout.Padding=UDim.new(0,
+dimensions.ControlGap)end end for _,component in self._components do if not
+component._dead and component.Resize then component.Resize()end end if self.
 _moved then local center=self:_ClampCenter(self.WindowHost.AbsolutePosition+self
 .WindowHost.AbsoluteSize/2-self.Root.AbsolutePosition)self.WindowHost.Position=
 UDim2.fromOffset(center.X,center.Y)end end local function invoke(callback:any,
@@ -1105,37 +1106,39 @@ local selected=if component.Multiple then table.find(component.Value,option)~=
 nil else component.Value==option local button=create('TextButton',{Name='Option'
 ..index,Parent=menu,Size=UDim2.new(1,0,0,optionHeight),LayoutOrder=index,Text=
 option,Font=Enum.Font.GothamMedium,TextSize=11*Theme.Sizes.FontScale,
-TextXAlignment=Enum.TextXAlignment.Left,TextColor3=selected and'Accent'or
-'DropdownText',BackgroundColor3='Accent',BackgroundTransparency=selected and
-0.88 or 1,BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.
-Option)buttons[index]=button create('UIPadding',{Parent=button,PaddingLeft=UDim.
-new(0,11),PaddingRight=UDim.new(0,11)})fitDropdownText(button,22,connect)
-connect(button.Activated,function()if component.Multiple then local values=table
-.clone(component.Value)local found=table.find(values,option)if found then table.
-remove(values,found)else table.insert(values,option)end component:Set(values,
-true)local active=table.find(component.Value,option)~=nil paint(button,
-'TextColor3',active and'Accent'or'DropdownText')button.BackgroundTransparency=
-active and 0.88 or 1 else component:Set(option,true)for optionIndex,choice in
-buttons do local active=component.Value==component.Options[optionIndex]paint(
-choice,'TextColor3',active and'Accent'or'DropdownText')choice.
-BackgroundTransparency=active and 0.88 or 1 end end end)connect(button.
-MouseEnter,function()if not(if component.Multiple then table.find(component.
-Value,option)~=nil else component.Value==option)then button.
-BackgroundTransparency=0.95 end end)connect(button.MouseLeave,function()local
-active=if component.Multiple then table.find(component.Value,option)~=nil else
-component.Value==option button.BackgroundTransparency=active and 0.88 or 1 end)
-end connect(dismiss.Activated,function()self:_CloseDropdown()end)connect(trigger
-:GetPropertyChangedSignal('AbsolutePosition'),function()self:_CloseDropdown()end
-)connect(trigger:GetPropertyChangedSignal('AbsoluteSize'),function()self:
-_CloseDropdown()end)connect(UserInputService.InputBegan,function(input:
-InputObject)if input.KeyCode==Enum.KeyCode.Escape then self:_CloseDropdown()end
-end)self:_EnterPopover(host)end function Library:CreateDropdown(config:{
-description:string?,flag:string?,persist:boolean?,parent:Instance,text:string,
-options:{string},default:(string|{string})?,multiple:boolean?,callback:any}):any
-assert(type(config)=='table','CreateDropdown expects a configuration table')
-local selfOwner=self local parent,text,options,defaultValue,callback=config.
-parent,config.text,config.options,config.default,config.callback assert(type(
-options)=='table'and(#options>0 or config.multiple==true)and#options<=100,
+TextXAlignment=Enum.TextXAlignment.Left,TextColor3=component.OptionColors[option
+]or(selected and'Accent'or'DropdownText'),BackgroundColor3='Accent',
+BackgroundTransparency=selected and 0.88 or 1,BorderSizePixel=0,AutoButtonColor=
+false})corner(button,Theme.Radius.Option)buttons[index]=button create(
+'UIPadding',{Parent=button,PaddingLeft=UDim.new(0,11),PaddingRight=UDim.new(0,11
+)})if component.StatusText then self:_BindLocale(button,'Text',function()return
+component.StatusText(option)end)end fitDropdownText(button,22,connect)connect(
+button.Activated,function()if component.Multiple then local values=table.clone(
+component.Value)local found=table.find(values,option)if found then table.remove(
+values,found)else table.insert(values,option)end component:Set(values,true)else
+component:Set(option,true)end end)connect(button.MouseEnter,function()if not(if
+component.Multiple then table.find(component.Value,option)~=nil else component.
+Value==option)then button.BackgroundTransparency=0.95 end end)connect(button.
+MouseLeave,function()local active=if component.Multiple then table.find(
+component.Value,option)~=nil else component.Value==option button.
+BackgroundTransparency=active and 0.88 or 1 end)end self._openDropdown.Repaint=
+function()for index,choice in buttons do local id=component.Options[index]local
+active=if component.Multiple then table.find(component.Value,id)~=nil else
+component.Value==id paint(choice,'TextColor3',component.OptionColors[id]or(
+active and'Accent'or'DropdownText'))choice.BackgroundTransparency=if active then
+0.88 else 1 end end connect(dismiss.Activated,function()self:_CloseDropdown()end
+)connect(trigger:GetPropertyChangedSignal('AbsolutePosition'),function()self:
+_CloseDropdown()end)connect(trigger:GetPropertyChangedSignal('AbsoluteSize'),
+function()self:_CloseDropdown()end)connect(UserInputService.InputBegan,function(
+input:InputObject)if input.KeyCode==Enum.KeyCode.Escape then self:
+_CloseDropdown()end end)self:_EnterPopover(host)end function Library:
+CreateDropdown(config:{description:string?,flag:string?,persist:boolean?,parent:
+Instance,text:string,options:{string},optionColors:{[string]:Color3}?,default:(
+string|{string})?,multiple:boolean?,callback:any}):any assert(type(config)==
+'table','CreateDropdown expects a configuration table')local selfOwner=self
+local parent,text,options,defaultValue,callback=config.parent,config.text,config
+.options,config.default,config.callback assert(type(options)=='table'and(#
+options>0 or config.multiple==true)and#options<=100,
 'Dropdown requires 1 to 100 options')local seen:{[string]:boolean}={}for _,
 option in options do assert(type(option)=='string'and not seen[option],
 'Dropdown options must be unique strings')seen[option]=true end local multiple=
@@ -1163,30 +1166,38 @@ index==1 and-16 or-12,0.5,1))arrow.AnchorPoint=Vector2.new(0.5,0.5)arrow.
 Rotation=angle paint(arrow,'BackgroundColor3','TextMuted')arrow.
 BackgroundTransparency=0 end local component=self:_Component(row)
 fitDropdownText(selected,0,function(signal,callback)component:Connect(signal,
-callback)end)component.Trigger=trigger component.Options=table.clone(options)
-component.Multiple=multiple component.Value=initial function component:Set(value
-:any,notify:boolean?)value=normalize(value)if self._dead then return end self.
-Value=value selfOwner:_BindLocale(selected,'Text',function()local current=config
-.parent local localize=true while current do if current:GetAttribute(
-'LocaleExcluded')then localize=false break end current=current.Parent end local 
-function display(source)return if localize then selfOwner:_Translate(source)else
-source end if not multiple then return display(component.Value)end local count=#
-component.Value if count~=1 then local key=if count==0 then'None'else'Various'
-local summary=display(key)if summary==key and selfOwner.Language==
-'\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then return if count==0 then'\u{65e0}'else
-'\u{591a}\u{9879}'end return summary end return display(component.Value[1])end)
-row:SetAttribute('Value',if multiple then table.concat(value,',')else value)if
-notify then selfOwner:_ControlChanged(component)invoke(callback,if multiple then
-table.clone(value)else value)end end function component:Refresh(newOptions:{
-string},value:any?)assert(type(newOptions)=='table'and(#newOptions>0 or multiple
-)and#newOptions<=100,'Dropdown requires 1 to 100 options unless multiple')local
-nextSeen={}for _,option in newOptions do assert(type(option)=='string'and not
-nextSeen[option],'Dropdown options must be unique strings')nextSeen[option]=true
-end if selfOwner._openDropdown and selfOwner._openDropdown.Owner==self then
-selfOwner:_CloseDropdown(true)end self.Options=table.clone(newOptions)options,
-seen=self.Options,nextSeen self:Set(if value~=nil then value else(if multiple
-then{}else newOptions[1]),false)end component.Resize=function()local dimensions=
-self.Compact and Theme.Mobile or Theme.Sizes trigger.Size=UDim2.new(Theme.Sizes.
+callback)end)component.OptionColors=config.optionColors or{}assert(type(
+component.OptionColors)=='table','optionColors must be a table')for id,color in
+component.OptionColors do assert(type(id)=='string'and typeof(color)=='Color3',
+'Expected option ID and Color3')end component.Trigger=trigger component.Options=
+table.clone(options)component.Multiple=multiple component.Value=initial function
+component:Set(value:any,notify:boolean?)value=normalize(value)if self._dead then
+return end self.Value=value local id=if not multiple then value elseif#value==1
+then value[1]else nil paint(selected,'TextColor3',(id and self.OptionColors[id])
+or'DropdownText')if selfOwner._openDropdown and selfOwner._openDropdown.Owner==
+self and selfOwner._openDropdown.Repaint then selfOwner._openDropdown.Repaint()
+end selfOwner:_BindLocale(selected,'Text',function()if self.StatusText then
+return self.StatusText(value)end local current=config.parent local localize=true
+while current do if current:GetAttribute('LocaleExcluded')then localize=false
+break end current=current.Parent end local function display(source)return if
+localize then selfOwner:_Translate(source)else source end if not multiple then
+return display(component.Value)end local count=#component.Value if count~=1 then
+local key=if count==0 then'None'else'Various'local summary=display(key)if
+summary==key and selfOwner.Language=='\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then
+return if count==0 then'\u{65e0}'else'\u{591a}\u{9879}'end return summary end
+return display(component.Value[1])end)row:SetAttribute('Value',if multiple then
+table.concat(value,',')else value)if notify then selfOwner:_ControlChanged(
+component)invoke(callback,if multiple then table.clone(value)else value)end end
+function component:Refresh(newOptions:{string},value:any?)assert(type(newOptions
+)=='table'and(#newOptions>0 or multiple)and#newOptions<=100,
+'Dropdown requires 1 to 100 options unless multiple')local nextSeen={}for _,
+option in newOptions do assert(type(option)=='string'and not nextSeen[option],
+'Dropdown options must be unique strings')nextSeen[option]=true end if selfOwner
+._openDropdown and selfOwner._openDropdown.Owner==self then selfOwner:
+_CloseDropdown(true)end self.Options=table.clone(newOptions)options,seen=self.
+Options,nextSeen self:Set(if value~=nil then value else(if multiple then{}else
+newOptions[1]),false)end component.Resize=function()local dimensions=self.
+Compact and Theme.Mobile or Theme.Sizes trigger.Size=UDim2.new(Theme.Sizes.
 InlineFieldWidth,0,0,dimensions.InputHeight)trigger.Position=UDim2.fromScale(1,
 0.5)row.Size=UDim2.new(1,0,0,math.max(dimensions.InputHeight,dimensions.
 ToggleRowHeight))end component:Connect(trigger.Activated,function()self:
@@ -1575,22 +1586,124 @@ Fast,{TextColor3=active and'Text'or'TextSecondary'})tab.Button:SetAttribute(
 :_Translate(self.Title)..' / '..self:_Translate(tabName)end)self.Gui:
 SetAttribute('ActiveTab',tabName)if changed then selected.Fade.GroupTransparency
 =1 self:_Animate(selected.Fade,Theme.Motion.Enter,{GroupTransparency=0})end end
-function Library:AddTab(config:{name:string}):any assert(type(config)=='table',
-'AddTab expects a configuration table')local tabName=config.name assert(type(
-tabName)=='string'and#tabName>0 and#tabName<=60,'Tab name must be 1 to 60 bytes'
-)for _,tab in self._tabs do assert(tab.Name~=tabName,'Duplicate tab: '..tabName)
-end self:CreateSidebar({})self:CreateContentArea({})local button=create(
-'TextButton',{Name=tabName..'Tab',Parent=self.Navigation,Size=UDim2.new(1,0,0,43
-),Text='',BackgroundColor3='TabHover',BackgroundTransparency=1,BorderSizePixel=0
-,AutoButtonColor=false,LayoutOrder=#self._tabs+1})corner(button,7)local
-textLabel=label(button,'Label',tabName,12,'TextSecondary',UDim2.new(1,-30,1,0),
-UDim2.fromOffset(17,0))local fade=create('CanvasGroup',{Name='PageTransition',
-Parent=self.Content,Size=self.ContentScroll.Size,Position=self.ContentScroll.
-Position,BackgroundTransparency=1,BorderSizePixel=0,AutomaticSize=Enum.
-AutomaticSize.None,Visible=false})local page=create('ScrollingFrame',{Name=
-tabName,Parent=fade,Size=UDim2.fromScale(1,1),Position=UDim2.new(),
-BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(),
-AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=5,
+local rosterColors={Whitelist=Color3.fromRGB(101,203,145),Blacklist=Color3.
+fromRGB(237,114,114)}local rosterLabels={None='\u{65e0}',Whitelist=
+'\u{767d}\u{540d}\u{5355}',Blacklist='\u{9ed1}\u{540d}\u{5355}',Online=
+'\u{5728}\u{7ebf}',Offline='\u{79bb}\u{7ebf}',['No other players']=
+'\u{6682}\u{65e0}\u{5176}\u{4ed6}\u{73a9}\u{5bb6}',Players='\u{73a9}\u{5bb6}'}
+local function rosterId(player)assert(typeof(player)=='Instance'and player:IsA(
+'Player'),'Expected Player')return tostring(player.UserId)end function Library:
+GetPlayerStatus(player)local id=rosterId(player)local entry=self._roster and
+self._roster.Records[id]return if entry then entry.Status else'None'end function
+Library:IsWhitelisted(player)return self:GetPlayerStatus(player)=='Whitelist'end
+function Library:IsBlacklisted(player)return self:GetPlayerStatus(player)==
+'Blacklist'end function Library:SetPlayerStatus(player,status)local roster=
+assert(self._roster,'Call tab:PlayerList() first')local id=rosterId(player)
+assert(id~=tostring(self.Player.UserId),'Local player is excluded')assert(status
+=='None'or rosterColors[status],'Invalid player status')roster.Change(id,status,
+player)end function Library:_CreateRoster(tab,columns,options)assert(not self.
+_destroyed and type(options)=='table','Invalid PlayerList')if self._roster then
+assert(self._roster.Tab==tab,'Only one PlayerList per window')return self.
+_roster.Handle end assert(options.callback==nil or type(options.callback)==
+'function','Expected callback')assert(options.persist==nil or type(options.
+persist)=='boolean','Expected persist boolean')assert(not tab.MainColumn:
+GetAttribute('NextLayoutOrder')and not tab.OtherColumn:GetAttribute(
+'NextLayoutOrder'),'PlayerList needs an empty tab')columns.Roster=true tab.
+OtherColumn.Visible=false local root=tab.MainColumn root.Size=UDim2.new(1,0,0,0)
+columns.MainLayout.Padding=UDim.new(0,8)root:SetAttribute('ConfigExcluded',true)
+root:SetAttribute('LocaleExcluded',true)local records,online,cards={},{},{}local
+roster={Tab=tab,Records=records,Handle=table.freeze({Tab=tab})}self._roster=
+roster local localId=tostring(self.Player.UserId)local config=self.Configuration
+local path=config.Folder..'/'..config.InitialProfile..'/PlayerList.json'local
+persist=options.persist~=false and config.IO~=nil local function chinese()return
+self.Language=='\u{7b80}\u{4f53}\u{4e2d}\u{6587}'end local function text(key)
+return if chinese()then rosterLabels[key]or key else key end local function 
+storageError(issue)persist=false self:Notify({title='PlayerList',message=
+tostring(issue):sub(1,512),duration=5})end if persist then local data,issue=self
+:_ConfigRead(path)if issue or(data~=nil and type(data)~='table')then
+storageError(issue or'Invalid PlayerList data')elseif data then for id,entry in
+data do if type(id)~='string'or not id:match('^%-?%d+$')or type(entry)~='table'
+or not rosterColors[entry.Status]or type(entry.Name)~='string'or type(entry.
+DisplayName)~='string'then storageError('Invalid PlayerList record')break end if
+id~=localId then records[id]=entry end end end end local writing,dirty=false,
+false local function save()if not persist then return end if writing then dirty=
+true return end writing=true repeat dirty=false local ok,issue=self:
+_ConfigWrite(path,records)if not ok then if self._roster==roster then
+storageError(issue)end break end until not dirty writing=false end local heading
+=label(root,'PlayerCount','',12,'TextSecondary',UDim2.new(1,0,0,28))local empty=
+label(root,'EmptyRoster','',12,'TextMuted',UDim2.new(1,0,0,80))empty.
+TextXAlignment=Enum.TextXAlignment.Center self:_BindLocale(empty,'Text',function
+()return text('No other players')end)local count,serial=0,0 local function 
+updateCount()empty.Visible=count==0 self:_BindLocale(heading,'Text',function()
+return text('Players')..'  \u{b7}  '..count end)end local function render(id)
+local current,entry,card=online[id],records[id],cards[id]local status=if entry
+then entry.Status else'None'if not current and status~='Blacklist'then if card
+then cards[id]=nil local index=table.find(self._components,card.Menu)if index
+then table.remove(self._components,index)end card.Menu:Destroy()card.Frame:
+Destroy()count-=1 updateCount()end return end if not card then serial+=1 local
+row=frame('Player_'..id,root,UDim2.new(1,0,0,64))row.BackgroundTransparency=0
+paint(row,'BackgroundColor3','Group')corner(row,Theme.Radius.Group)stroke(row,
+'Border')local avatar=create('ImageLabel',{Name='Avatar',Parent=row,
+BackgroundTransparency=1,Size=UDim2.fromOffset(44,44),Position=UDim2.fromOffset(
+10,10),Image='rbxthumb://type=AvatarHeadShot&id='..id..'&w=150&h=150',ScaleType=
+Enum.ScaleType.Crop})corner(avatar,9)local display=label(row,'DisplayName','',12
+,'Text',UDim2.new(0.65,-80,0,25),UDim2.fromOffset(66,7))local username=label(row
+,'Username','',10,'TextSecondary',UDim2.new(0.65,-160,0,22),UDim2.fromOffset(66,
+34))local presence=label(row,'Presence','',9,'TextMuted',UDim2.fromOffset(76,22)
+,UDim2.new(0.65,-90,0,34))local slot=frame('Status',row,UDim2.new(0.35,-10,1,0),
+UDim2.fromScale(0.65,0))local menu=self:CreateDropdown({parent=slot,text='',
+persist=false,options={'None','Whitelist','Blacklist'},default=status,
+optionColors=rosterColors,callback=function(value)if self._roster==roster and
+cards[id]==card then roster.Change(id,value,online[id])end end})menu.StatusText=
+text menu.Resize=function()menu.Row.Size=UDim2.fromScale(1,1)menu.Trigger.Size=
+UDim2.new(1,0,0,if self.Compact then Theme.Mobile.InputHeight else Theme.Sizes.
+InputHeight)end menu.Resize()card={Frame=row,Menu=menu,Display=display,Username=
+username,Presence=presence,Order=serial}cards[id]=card count+=1 updateCount()end
+local info=current or entry card.Display.Text=info.DisplayName card.Username.
+Text='@'..info.Name card.Frame.LayoutOrder=card.Order+(if current then 0 else
+1000000)paint(card.Presence,'TextColor3',if current then'Success'else'TextMuted'
+)self:_BindLocale(card.Presence,'Text',function()return text(if online[id]then
+'Online'else'Offline')end)card.Menu:Set(status,false)end function roster.Change(
+id,status,player)local old=if records[id]then records[id].Status else'None'if
+status==old then return end local info=online[id]or records[id]or player records
+[id]=if status=='None'then nil else{Name=info.Name,DisplayName=info.DisplayName,
+Status=status}render(id)save()invoke(options.callback,online[id]or player,status
+,old,tonumber(id))end local function notify(player,joined)local suffix=if
+chinese()then(if joined then
+' \u{52a0}\u{5165}\u{4e86}\u{670d}\u{52a1}\u{5668}\u{3002}'else
+' \u{79bb}\u{5f00}\u{4e86}\u{670d}\u{52a1}\u{5668}\u{3002}')else(if joined then
+' joined the server.'else' left the server.')self:Notify({title=text('Blacklist'
+),message=player.DisplayName..' (@'..player.Name..')'..suffix,duration=5})end
+local function join(player,initial)local id=rosterId(player)if self._roster~=
+roster or id==localId or online[id]==player then return end local entry=records[
+id]local wasOnline=online[id]~=nil online[id]=player local changed=entry and(
+entry.Name~=player.Name or entry.DisplayName~=player.DisplayName)if changed then
+entry.Name,entry.DisplayName=player.Name,player.DisplayName end render(id)if not
+initial and not wasOnline and entry and entry.Status=='Blacklist'then notify(
+player,true)end if changed and not initial then save()end return changed end
+self:_Connect(Players.PlayerAdded,function(player)join(player,false)end)self:
+_Connect(Players.PlayerRemoving,function(player)local id=rosterId(player)if self
+._roster~=roster or online[id]~=player then return end online[id]=nil render(id)
+if records[id]and records[id].Status=='Blacklist'then notify(player,false)end
+end)local changed=false for _,player in Players:GetPlayers()do if join(player,
+true)then changed=true end end for id,entry in records do if entry.Status==
+'Blacklist'and not online[id]then render(id)end end if changed then save()end
+updateCount()return roster.Handle end function Library:AddTab(config:{name:
+string}):any assert(type(config)=='table','AddTab expects a configuration table'
+)local tabName=config.name assert(type(tabName)=='string'and#tabName>0 and#
+tabName<=60,'Tab name must be 1 to 60 bytes')for _,tab in self._tabs do assert(
+tab.Name~=tabName,'Duplicate tab: '..tabName)end self:CreateSidebar({})self:
+CreateContentArea({})local button=create('TextButton',{Name=tabName..'Tab',
+Parent=self.Navigation,Size=UDim2.new(1,0,0,43),Text='',BackgroundColor3=
+'TabHover',BackgroundTransparency=1,BorderSizePixel=0,AutoButtonColor=false,
+LayoutOrder=#self._tabs+1})corner(button,7)local textLabel=label(button,'Label',
+tabName,12,'TextSecondary',UDim2.new(1,-30,1,0),UDim2.fromOffset(17,0))local
+fade=create('CanvasGroup',{Name='PageTransition',Parent=self.Content,Size=self.
+ContentScroll.Size,Position=self.ContentScroll.Position,BackgroundTransparency=1
+,BorderSizePixel=0,AutomaticSize=Enum.AutomaticSize.None,Visible=false})local
+page=create('ScrollingFrame',{Name=tabName,Parent=fade,Size=UDim2.fromScale(1,1)
+,Position=UDim2.new(),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=
+UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=5,
 ScrollBarImageColor3='Border',ScrollingDirection=Enum.ScrollingDirection.Y,
 ClipsDescendants=true,Visible=false})page:SetAttribute('ConfigScope',tabName)
 create('UIPadding',{Parent=page,PaddingBottom=UDim.new(0,Theme.Sizes.
@@ -1601,18 +1714,19 @@ UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y})create('UIPadding',{Name=
 'StrokeClearance',Parent=body,PaddingBottom=UDim.new(0,4)})local columns=self:
 CreateColumns({parent=body})local tab={Name=tabName,Button=button,Label=
 textLabel,Page=page,Fade=fade,MainColumn=columns.MainColumn,OtherColumn=columns.
-OtherColumn,Columns=columns.Columns}table.insert(self._tabs,tab)self:_Connect(
-button.Activated,function()if not self._popup then self:SelectTab(tabName)end
-end)self:_Connect(button.MouseEnter,function()if self.ActiveTab~=tab then self:
-_Animate(button,Theme.Motion.Fast,{BackgroundColor3='TabHover',
-BackgroundTransparency=0})end end)self:_Connect(button.MouseLeave,function()
-local active=self.ActiveTab==tab self:_Animate(button,Theme.Motion.Fast,{
-BackgroundColor3=active and'TabSelected'or'TabHover',BackgroundTransparency=
-active and 0 or 1})end)self:_ApplyLayout()if not self.ActiveTab then self:
-SelectTab(tabName)else page.Visible=false end return tab end function Library:
-SetLanguage(language:string)assert(language=='English'or language==
-'\u{7b80}\u{4f53}\u{4e2d}\u{6587}','Unsupported language')if self._destroyed
-then return end self.Language=language self:_RefreshLocale()self.Gui:
+OtherColumn,Columns=columns.Columns}local owner=self function tab:PlayerList(
+options)return owner:_CreateRoster(self,columns,options or{})end table.insert(
+self._tabs,tab)self:_Connect(button.Activated,function()if not self._popup then
+self:SelectTab(tabName)end end)self:_Connect(button.MouseEnter,function()if self
+.ActiveTab~=tab then self:_Animate(button,Theme.Motion.Fast,{BackgroundColor3=
+'TabHover',BackgroundTransparency=0})end end)self:_Connect(button.MouseLeave,
+function()local active=self.ActiveTab==tab self:_Animate(button,Theme.Motion.
+Fast,{BackgroundColor3=active and'TabSelected'or'TabHover',
+BackgroundTransparency=active and 0 or 1})end)self:_ApplyLayout()if not self.
+ActiveTab then self:SelectTab(tabName)else page.Visible=false end return tab end
+function Library:SetLanguage(language:string)assert(language=='English'or
+language=='\u{7b80}\u{4f53}\u{4e2d}\u{6587}','Unsupported language')if self.
+_destroyed then return end self.Language=language self:_RefreshLocale()self.Gui:
 SetAttribute('MoonLanguage',language)for _,binding in self._settingsText or{}do
 binding.Instance[binding.Property]=if language==
 '\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then binding.Chinese else binding.English end
@@ -1638,12 +1752,12 @@ JSONDecode(backup)end error(value)end)return if ok then result else nil,if ok
 then nil else tostring(result)end function Library:_ConfigWrite(path:string,
 value:any):(boolean,string?)local state=self.Configuration if not state or not
 state.IO then return false,'File storage is unavailable in this environment.'end
-local ok,result=pcall(function()local cursor=''for segment in state.Folder:
-gmatch('[^/]+')do cursor=if cursor==''then segment else cursor..'/'..segment if
-not state.IO.isfolder(cursor)then state.IO.makefolder(cursor)end end local
-source=game:GetService('HttpService'):JSONEncode(value)assert(#source<=1048576,
-'Configuration file is too large')local temporary=path..'.tmp'state.IO.
-writefile(temporary,source)assert(state.IO.readfile(temporary)==source,
+local ok,result=pcall(function()local cursor=''for segment in path:match(
+'^(.+)/[^/]+$'):gmatch('[^/]+')do cursor=if cursor==''then segment else cursor..
+'/'..segment if not state.IO.isfolder(cursor)then state.IO.makefolder(cursor)end
+end local source=game:GetService('HttpService'):JSONEncode(value)assert(#source
+<=1048576,'Configuration file is too large')local temporary=path..'.tmp'state.IO
+.writefile(temporary,source)assert(state.IO.readfile(temporary)==source,
 'Temporary configuration verification failed')if state.IO.isfile(path)then local
 previous=state.IO.readfile(path)local valid=pcall(game:GetService('HttpService')
 .JSONDecode,game:GetService('HttpService'),previous)if valid then state.IO.
@@ -1674,22 +1788,22 @@ for segment in folder:gmatch('[^/]+')do assert(profileName(segment),
 }for _,key in{'isfile','readfile','writefile','isfolder','makefolder','delfile'}
 do if type(environment[key])~='function'then io=nil break end io[key]=
 environment[key]end if io then io.listfiles=environment.listfiles end local
-state={Folder=folder,Selected=name,Profiles={name},AutoSave=options.autoSave~=
-false,AutoLoad=options.autoLoad~=false,IO=io,Controls={},Excluded={},Stored={},
-Ready=false,Busy=false,Dirty=false,Suspended=false}self.Configuration=state if
-io and type(io.listfiles)=='function'then local ok,files=pcall(io.listfiles,
-folder)if ok and type(files)=='table'then for _,path in files do local profile=
-if type(path)=='string'then path:match('([^/\\]+)%.json$')else nil if profile
-and profile~='settings'and profileName(profile)and not table.find(state.Profiles
-,profile)and#state.Profiles<100 then table.insert(state.Profiles,profile)end end
-end end if io then local preferences,issue=self:_ConfigRead(folder..
-'/settings.json')if issue then state.Error=issue state.Suspended=true elseif
-preferences~=nil then local valid=type(preferences)=='table'and preferences.
-version==1 and profileName(preferences.selected)and type(preferences.automation)
-=='table'and type(preferences.automation.save)=='boolean'and type(preferences.
-automation.load)=='boolean'and type(preferences.profiles)=='table'and#
-preferences.profiles<=100 local seen={}if valid then for index,item in
-preferences.profiles do if type(index)~='number'or index%1~=0 or index<1 or
+state={Folder=folder,InitialProfile=name,Selected=name,Profiles={name},AutoSave=
+options.autoSave~=false,AutoLoad=options.autoLoad~=false,IO=io,Controls={},
+Excluded={},Stored={},Ready=false,Busy=false,Dirty=false,Suspended=false}self.
+Configuration=state if io and type(io.listfiles)=='function'then local ok,files=
+pcall(io.listfiles,folder)if ok and type(files)=='table'then for _,path in files
+do local profile=if type(path)=='string'then path:match('([^/\\]+)%.json$')else
+nil if profile and profile~='settings'and profileName(profile)and not table.
+find(state.Profiles,profile)and#state.Profiles<100 then table.insert(state.
+Profiles,profile)end end end end if io then local preferences,issue=self:
+_ConfigRead(folder..'/settings.json')if issue then state.Error=issue state.
+Suspended=true elseif preferences~=nil then local valid=type(preferences)==
+'table'and preferences.version==1 and profileName(preferences.selected)and type(
+preferences.automation)=='table'and type(preferences.automation.save)=='boolean'
+and type(preferences.automation.load)=='boolean'and type(preferences.profiles)==
+'table'and#preferences.profiles<=100 local seen={}if valid then for index,item
+in preferences.profiles do if type(index)~='number'or index%1~=0 or index<1 or
 index>#preferences.profiles or not profileName(item)or seen[item]then valid=
 false break end seen[item]=true end end if valid and seen[preferences.selected]
 then state.Selected,state.Profiles=preferences.selected,table.clone(preferences.
@@ -2071,24 +2185,25 @@ self._popup==popup then self:_ClosePopup(true)end end))table.insert(connections,
 confirm.Activated:Connect(function()if self._popup==popup then self:_ClosePopup(
 false,false,confirmCallback)end end))return{Close=function()if self._popup==
 popup then self:_ClosePopup(false)end end}end function Library:Destroy()if self.
-_destroyed or self._destroying then return end self._destroying=true self:
-_ReleaseMouse()for _,properties in self._localeBindings or{}do for _,binding in
-properties do if binding.Connection then binding.Connection:Disconnect()end if
-binding.Destroying then binding.Destroying:Disconnect()end end end self.
-_localeBindings=nil windows[self.Gui]=nil local configuration=self.Configuration
-if configuration then if configuration.Timer then pcall(task.cancel,
-configuration.Timer)configuration.Timer=nil end if configuration.Ready and
-configuration.AutoSave and configuration.Dirty and not configuration.Suspended
-then local ok,issue=self:SaveConfiguration()if not ok then configuration.Error=
-issue end end end self:_CloseToggleOptions(true)self:_CloseAccountSettings(true)
-self:_CloseDropdown(true)self:_CancelSlider()self:_ClosePopup(false,true)self:
-_FinishClosingViews()local notices={}for notice in self._toasts do table.insert(
-notices,notice)end for _,notice in notices do notice:Destroy()end for _,
-connection in self._motionConnections or{}do connection:Disconnect()end for
-instance,tween in self._visualTweens do tween:Cancel()tween:Destroy()self.
-_visualTweens[instance]=nil end table.clear(self._motionConnections or{})table.
-clear(self._motionGoals or{})self._destroyed=true self._drag=nil self.
-_launcherDrag=nil for _,component in self._components do component:Destroy()end
-table.clear(self._components)table.clear(self._groups)for _,connection in self.
-_connections do connection:Disconnect()end table.clear(self._connections)table.
-clear(self._columns)table.clear(self._tabs)self.Gui:Destroy()end return Library
+_destroyed or self._destroying then return end self._destroying=true self.
+_roster=nil self:_ReleaseMouse()for _,properties in self._localeBindings or{}do
+for _,binding in properties do if binding.Connection then binding.Connection:
+Disconnect()end if binding.Destroying then binding.Destroying:Disconnect()end
+end end self._localeBindings=nil windows[self.Gui]=nil local configuration=self.
+Configuration if configuration then if configuration.Timer then pcall(task.
+cancel,configuration.Timer)configuration.Timer=nil end if configuration.Ready
+and configuration.AutoSave and configuration.Dirty and not configuration.
+Suspended then local ok,issue=self:SaveConfiguration()if not ok then
+configuration.Error=issue end end end self:_CloseToggleOptions(true)self:
+_CloseAccountSettings(true)self:_CloseDropdown(true)self:_CancelSlider()self:
+_ClosePopup(false,true)self:_FinishClosingViews()local notices={}for notice in
+self._toasts do table.insert(notices,notice)end for _,notice in notices do
+notice:Destroy()end for _,connection in self._motionConnections or{}do
+connection:Disconnect()end for instance,tween in self._visualTweens do tween:
+Cancel()tween:Destroy()self._visualTweens[instance]=nil end table.clear(self.
+_motionConnections or{})table.clear(self._motionGoals or{})self._destroyed=true
+self._drag=nil self._launcherDrag=nil for _,component in self._components do
+component:Destroy()end table.clear(self._components)table.clear(self._groups)for
+_,connection in self._connections do connection:Disconnect()end table.clear(self
+._connections)table.clear(self._columns)table.clear(self._tabs)self.Gui:Destroy(
+)end return Library
