@@ -45,8 +45,11 @@ return{['zh-cn']={['None']='\u{65e0}',['Various']='\u{591a}\u{9879}',[
 'Performance']='\u{6027}\u{80fd}',['Disable 3D Rendering']=
 '\u{5173}\u{95ed}\u{4e09}\u{7ef4}\u{6e32}\u{67d3}',['Low VFX']=
 '\u{51cf}\u{5c11}\u{89c6}\u{89c9}\u{7279}\u{6548}',['Boost FPS']=
-'\u{63d0}\u{5347}\u{5e27}\u{7387}',['Assistance']='\u{8f85}\u{52a9}',[
-'Instant Prompts']='\u{77ac}\u{95f4}\u{4ea4}\u{4e92}',['Tools']=
+'\u{63d0}\u{5347}\u{5e27}\u{7387}',['Assistance']='\u{8f85}\u{52a9}',['Anti AFK'
+]='\u{9632}\u{6b62}\u{6302}\u{673a}\u{72b6}\u{6001}',[
+'AFK focus handler unavailable']=
+'\u{65e0}\u{6cd5}\u{83b7}\u{53d6}\u{6302}\u{673a}\u{72b6}\u{6001}\u{56de}\u{8c03}'
+,['Instant Prompts']='\u{77ac}\u{95f4}\u{4ea4}\u{4e92}',['Tools']=
 '\u{5de5}\u{5177}',['Copy Position']='\u{590d}\u{5236}\u{5750}\u{6807}',[
 'Copy Job ID']='\u{590d}\u{5236}\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',[
 'Server']='\u{670d}\u{52a1}\u{5668}',['Rejoin']=
