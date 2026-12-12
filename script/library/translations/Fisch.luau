@@ -50,11 +50,60 @@ return{['zh-cn']={['None']='\u{65e0}',['Various']='\u{591a}\u{9879}',[
 'AFK focus handler unavailable']=
 '\u{65e0}\u{6cd5}\u{83b7}\u{53d6}\u{6302}\u{673a}\u{72b6}\u{6001}\u{56de}\u{8c03}'
 ,['Instant Prompts']='\u{77ac}\u{95f4}\u{4ea4}\u{4e92}',['Tools']=
-'\u{5de5}\u{5177}',['Copy Position']='\u{590d}\u{5236}\u{5750}\u{6807}',[
-'Copy Job ID']='\u{590d}\u{5236}\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',[
-'Server']='\u{670d}\u{52a1}\u{5668}',['Rejoin']=
-'\u{91cd}\u{65b0}\u{52a0}\u{5165}',['Job ID']=
-'\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',['Server Job ID']=
+'\u{5de5}\u{5177}',['Buy']='\u{8d2d}\u{4e70}',['Quantity']='\u{6570}\u{91cf}',[
+'Select an available item first']=
+'\u{8bf7}\u{5148}\u{9009}\u{62e9}\u{53ef}\u{8d2d}\u{4e70}\u{7684}\u{7269}\u{54c1}'
+,['Purchase interface unavailable']=
+'\u{8d2d}\u{4e70}\u{63a5}\u{53e3}\u{4e0d}\u{53ef}\u{7528}',[
+'Unrefined Magnetite Core']=
+'\u{672a}\u{7cbe}\u{70bc}\u{78c1}\u{94c1}\u{77ff}\u{6838}\u{5fc3}',[
+'Coral Crab Cage']='\u{73ca}\u{745a}\u{87f9}\u{7b3c}',['Golden Crab Cage']=
+'\u{9ec4}\u{91d1}\u{87f9}\u{7b3c}',['Reinforced Crab Cage']=
+'\u{52a0}\u{56fa}\u{87f9}\u{7b3c}',['Relic Crab Cage']=
+'\u{9057}\u{7269}\u{87f9}\u{7b3c}',['Crab Cage']='\u{87f9}\u{7b3c}',[
+'Glimmerfin Suit Lvl 1']='\u{5fae}\u{5149}\u{9ccd}\u{5957}\u{88c5} 1 \u{7ea7}',[
+'Glimmerfin Suit Lvl 2']='\u{5fae}\u{5149}\u{9ccd}\u{5957}\u{88c5} 2 \u{7ea7}',[
+'Glimmerfin Suit Lvl 3']='\u{5fae}\u{5149}\u{9ccd}\u{5957}\u{88c5} 3 \u{7ea7}',[
+'Mysterious Skull']='\u{795e}\u{79d8}\u{5934}\u{9aa8}',['Gas Mask']=
+'\u{9632}\u{6bd2}\u{9762}\u{5177}',['Advanced Glider']=
+'\u{9ad8}\u{7ea7}\u{6ed1}\u{7fd4}\u{7ffc}',['Glider']='\u{6ed1}\u{7fd4}\u{7ffc}'
+,['Flippers']='\u{811a}\u{8e7c}',['Super Flippers']=
+'\u{8d85}\u{7ea7}\u{811a}\u{8e7c}',['Tidemourner Head']=
+'\u{60bc}\u{6f6e}\u{8005}\u{5934}\u{90e8}',['Dunehaven Wraps']=
+'\u{6c99}\u{4e18}\u{5e87}\u{62a4}\u{88f9}\u{5e03}',['Scoria Armor']=
+'\u{706b}\u{5c71}\u{6e23}\u{62a4}\u{7532}',["Dead Man's Wood"]=
+'\u{4ea1}\u{8005}\u{6728}\u{6750}',['Conception Conch']=
+'\u{5b55}\u{80b2}\u{6d77}\u{87ba}',['Basic Diving Gear']=
+'\u{57fa}\u{7840}\u{6f5c}\u{6c34}\u{88c5}\u{5907}',['Advanced Diving Gear']=
+'\u{9ad8}\u{7ea7}\u{6f5c}\u{6c34}\u{88c5}\u{5907}',['Basic Oxygen Tank']=
+'\u{57fa}\u{7840}\u{6c27}\u{6c14}\u{74f6}',['Beginner Oxygen Tank']=
+'\u{5165}\u{95e8}\u{6c27}\u{6c14}\u{74f6}',['Intermediate Oxygen Tank']=
+'\u{4e2d}\u{7ea7}\u{6c27}\u{6c14}\u{74f6}',['Advanced Oxygen Tank']=
+'\u{9ad8}\u{7ea7}\u{6c27}\u{6c14}\u{74f6}',['Magic Mirror']='\u{9b54}\u{955c}',[
+'Abyssal Tonic']='\u{6df1}\u{6e0a}\u{8865}\u{5242}',['Firework']=
+'\u{70df}\u{82b1}',['Pickaxe']='\u{9550}\u{5b50}',['Cleansing Potion']=
+'\u{51c0}\u{5316}\u{836f}\u{6c34}',['Candle of Compassion']=
+'\u{601c}\u{60af}\u{8721}\u{70db}',['Heartbreak Cake']=
+'\u{5fc3}\u{788e}\u{86cb}\u{7cd5}',['Tidebreaker']='\u{7834}\u{6f6e}\u{5668}',[
+"Traveler's Whistle"]='\u{65c5}\u{8005}\u{54e8}\u{5b50}',['Winter Cloak']=
+'\u{51ac}\u{5b63}\u{6597}\u{7bf7}',['Blue Moon Totem']=
+'\u{84dd}\u{6708}\u{56fe}\u{817e}',['Poseidon Wrath Totem']=
+'\u{6ce2}\u{585e}\u{51ac}\u{4e4b}\u{6012}\u{56fe}\u{817e}',['Clearcast Totem']=
+'\u{6674}\u{7a7a}\u{56fe}\u{817e}',['Dripstone Collapse Totem']=
+'\u{6ef4}\u{6c34}\u{77f3}\u{5d29}\u{584c}\u{56fe}\u{817e}',['Windset Totem']=
+'\u{98ce}\u{5411}\u{56fe}\u{817e}',['Zeus Storm Totem']=
+'\u{5b99}\u{65af}\u{98ce}\u{66b4}\u{56fe}\u{817e}',['Meteor Totem']=
+'\u{6d41}\u{661f}\u{56fe}\u{817e}',['Blizzard Totem']=
+'\u{66b4}\u{98ce}\u{96ea}\u{56fe}\u{817e}',['Smokescreen Totem']=
+'\u{70df}\u{5e55}\u{56fe}\u{817e}',['Tempest Totem']=
+'\u{66b4}\u{98ce}\u{96e8}\u{56fe}\u{817e}',['Avalanche Totem']=
+'\u{96ea}\u{5d29}\u{56fe}\u{817e}',['Eclipse Totem']=
+'\u{65e5}\u{98df}\u{56fe}\u{817e}',['Sundial Totem']=
+'\u{65e5}\u{6677}\u{56fe}\u{817e}',['Copy Position']=
+'\u{590d}\u{5236}\u{5750}\u{6807}',['Copy Job ID']=
+'\u{590d}\u{5236}\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',['Server']=
+'\u{670d}\u{52a1}\u{5668}',['Rejoin']='\u{91cd}\u{65b0}\u{52a0}\u{5165}',[
+'Job ID']='\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',['Server Job ID']=
 '\u{670d}\u{52a1}\u{5668}\u{5b9e}\u{4f8b} ID',['Join Server']=
 '\u{52a0}\u{5165}\u{670d}\u{52a1}\u{5668}',['Hop Server']=
 '\u{66f4}\u{6362}\u{670d}\u{52a1}\u{5668}',[
