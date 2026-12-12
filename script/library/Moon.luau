@@ -1647,63 +1647,75 @@ paint(row,'BackgroundColor3','Group')corner(row,Theme.Radius.Group)stroke(row,
 BackgroundTransparency=1,Size=UDim2.fromOffset(44,44),Position=UDim2.fromOffset(
 10,10),Image='rbxthumb://type=AvatarHeadShot&id='..id..'&w=150&h=150',ScaleType=
 Enum.ScaleType.Crop})corner(avatar,9)local display=label(row,'DisplayName','',12
-,'Text',UDim2.new(0.65,-80,0,25),UDim2.fromOffset(66,7))local username=label(row
-,'Username','',10,'TextSecondary',UDim2.new(0.65,-160,0,22),UDim2.fromOffset(66,
-34))local presence=label(row,'Presence','',9,'TextMuted',UDim2.fromOffset(76,22)
-,UDim2.new(0.65,-90,0,34))local slot=frame('Status',row,UDim2.new(0.35,-10,1,0),
-UDim2.fromScale(0.65,0))local menu=self:CreateDropdown({parent=slot,text='',
-persist=false,options={'None','Whitelist','Blacklist'},default=status,
-optionColors=rosterColors,callback=function(value)if self._roster==roster and
-cards[id]==card then roster.Change(id,value,online[id])end end})menu.StatusText=
-text menu.Resize=function()menu.Row.Size=UDim2.fromScale(1,1)menu.Trigger.Size=
-UDim2.new(1,0,0,if self.Compact then Theme.Mobile.InputHeight else Theme.Sizes.
+,'Text',UDim2.fromOffset(0,25),UDim2.fromOffset(66,7))local username=label(row,
+'Username','',10,'TextSecondary',UDim2.new(0.825,-81,0,22),UDim2.fromOffset(66,
+34))local presence=label(row,'Presence','',9,'TextMuted',UDim2.fromOffset(0,22))
+presence.AutomaticSize=Enum.AutomaticSize.X presence.TextTruncate=Enum.
+TextTruncate.None presence.TextXAlignment=Enum.TextXAlignment.Center presence.
+BackgroundTransparency=0.9 presence.AnchorPoint=Vector2.new(0,0.5)create(
+'UIPadding',{Parent=presence,PaddingLeft=UDim.new(0,7),PaddingRight=UDim.new(0,7
+)})corner(presence,4)local slot=frame('Status',row,UDim2.new(0.175,-5,1,0),UDim2
+.new(0.825,-5,0,0))local menu=self:CreateDropdown({parent=slot,text='',persist=
+false,options={'None','Whitelist','Blacklist'},default=status,optionColors=
+rosterColors,callback=function(value)if self._roster==roster and cards[id]==card
+then roster.Change(id,value,online[id])end end})menu.StatusText=text local 
+function positionTag()local scale=guiScale(row)local available=math.max(0,math.
+floor((row.AbsoluteSize.X*0.825-presence.AbsoluteSize.X)/scale)-89)display.Size=
+UDim2.fromOffset(available,25)local nameWidth=math.min(available,math.ceil(
+display.TextBounds.X/scale))presence.Position=UDim2.fromOffset(74+nameWidth,19.5
+)end menu:Connect(row:GetPropertyChangedSignal('AbsoluteSize'),positionTag)menu:
+Connect(presence:GetPropertyChangedSignal('AbsoluteSize'),positionTag)menu:
+Connect(display:GetPropertyChangedSignal('TextBounds'),positionTag)menu.Resize=
+function()positionTag()menu.Row.Size=UDim2.fromScale(1,1)menu.Trigger.Size=UDim2
+.new(1,0,0,if self.Compact then Theme.Mobile.InputHeight else Theme.Sizes.
 InputHeight)end menu.Resize()card={Frame=row,Menu=menu,Display=display,Username=
 username,Presence=presence,Order=serial}cards[id]=card count+=1 updateCount()end
 local info=current or entry card.Display.Text=info.DisplayName card.Username.
 Text='@'..info.Name card.Frame.LayoutOrder=card.Order+(if current then 0 else
-1000000)paint(card.Presence,'TextColor3',if current then'Success'else'TextMuted'
-)self:_BindLocale(card.Presence,'Text',function()return text(if online[id]then
-'Online'else'Offline')end)card.Menu:Set(status,false)end function roster.Change(
-id,status,player)local old=if records[id]then records[id].Status else'None'if
-status==old then return end local info=online[id]or records[id]or player records
-[id]=if status=='None'then nil else{Name=info.Name,DisplayName=info.DisplayName,
-Status=status}render(id)save()invoke(options.callback,online[id]or player,status
-,old,tonumber(id))end local function notify(player,joined)local suffix=if
-chinese()then(if joined then
-' \u{52a0}\u{5165}\u{4e86}\u{670d}\u{52a1}\u{5668}\u{3002}'else
-' \u{79bb}\u{5f00}\u{4e86}\u{670d}\u{52a1}\u{5668}\u{3002}')else(if joined then
-' joined the server.'else' left the server.')self:Notify({title=text('Blacklist'
-),message=player.DisplayName..' (@'..player.Name..')'..suffix,duration=5})end
-local function join(player,initial)local id=rosterId(player)if self._roster~=
-roster or id==localId or online[id]==player then return end local entry=records[
-id]local wasOnline=online[id]~=nil online[id]=player local changed=entry and(
-entry.Name~=player.Name or entry.DisplayName~=player.DisplayName)if changed then
-entry.Name,entry.DisplayName=player.Name,player.DisplayName end render(id)if not
-initial and not wasOnline and entry and entry.Status=='Blacklist'then notify(
-player,true)end if changed and not initial then save()end return changed end
-self:_Connect(Players.PlayerAdded,function(player)join(player,false)end)self:
-_Connect(Players.PlayerRemoving,function(player)local id=rosterId(player)if self
-._roster~=roster or online[id]~=player then return end online[id]=nil render(id)
-if records[id]and records[id].Status=='Blacklist'then notify(player,false)end
-end)local changed=false for _,player in Players:GetPlayers()do if join(player,
-true)then changed=true end end for id,entry in records do if entry.Status==
-'Blacklist'and not online[id]then render(id)end end if changed then save()end
-updateCount()return roster.Handle end function Library:AddTab(config:{name:
-string}):any assert(type(config)=='table','AddTab expects a configuration table'
-)local tabName=config.name assert(type(tabName)=='string'and#tabName>0 and#
-tabName<=60,'Tab name must be 1 to 60 bytes')for _,tab in self._tabs do assert(
-tab.Name~=tabName,'Duplicate tab: '..tabName)end self:CreateSidebar({})self:
-CreateContentArea({})local button=create('TextButton',{Name=tabName..'Tab',
-Parent=self.Navigation,Size=UDim2.new(1,0,0,43),Text='',BackgroundColor3=
-'TabHover',BackgroundTransparency=1,BorderSizePixel=0,AutoButtonColor=false,
-LayoutOrder=#self._tabs+1})corner(button,7)local textLabel=label(button,'Label',
-tabName,12,'TextSecondary',UDim2.new(1,-30,1,0),UDim2.fromOffset(17,0))local
-fade=create('CanvasGroup',{Name='PageTransition',Parent=self.Content,Size=self.
-ContentScroll.Size,Position=self.ContentScroll.Position,BackgroundTransparency=1
-,BorderSizePixel=0,AutomaticSize=Enum.AutomaticSize.None,Visible=false})local
-page=create('ScrollingFrame',{Name=tabName,Parent=fade,Size=UDim2.fromScale(1,1)
-,Position=UDim2.new(),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=
-UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=5,
+1000000)local tint=if current then'Success'else'TextMuted'paint(card.Presence,
+'TextColor3',tint)paint(card.Presence,'BackgroundColor3',tint)self:_BindLocale(
+card.Presence,'Text',function()return text(if online[id]then'Online'else
+'Offline')end)card.Menu:Set(status,false)end function roster.Change(id,status,
+player)local old=if records[id]then records[id].Status else'None'if status==old
+then return end local info=online[id]or records[id]or player records[id]=if
+status=='None'then nil else{Name=info.Name,DisplayName=info.DisplayName,Status=
+status}render(id)save()invoke(options.callback,online[id]or player,status,old,
+tonumber(id))end local function notify(player,joined)local suffix=if chinese()
+then(if joined then' \u{52a0}\u{5165}\u{4e86}\u{670d}\u{52a1}\u{5668}\u{3002}'
+else' \u{79bb}\u{5f00}\u{4e86}\u{670d}\u{52a1}\u{5668}\u{3002}')else(if joined
+then' joined the server.'else' left the server.')self:Notify({title=text(
+'Blacklist'),message=player.DisplayName..' (@'..player.Name..')'..suffix,
+duration=5})end local function join(player,initial)local id=rosterId(player)if
+self._roster~=roster or id==localId or online[id]==player then return end local
+entry=records[id]local wasOnline=online[id]~=nil online[id]=player local changed
+=entry and(entry.Name~=player.Name or entry.DisplayName~=player.DisplayName)if
+changed then entry.Name,entry.DisplayName=player.Name,player.DisplayName end
+render(id)if not initial and not wasOnline and entry and entry.Status==
+'Blacklist'then notify(player,true)end if changed and not initial then save()end
+return changed end self:_Connect(Players.PlayerAdded,function(player)join(player
+,false)end)self:_Connect(Players.PlayerRemoving,function(player)local id=
+rosterId(player)if self._roster~=roster or online[id]~=player then return end
+online[id]=nil render(id)if records[id]and records[id].Status=='Blacklist'then
+notify(player,false)end end)local changed=false for _,player in Players:
+GetPlayers()do if join(player,true)then changed=true end end for id,entry in
+records do if entry.Status=='Blacklist'and not online[id]then render(id)end end
+if changed then save()end updateCount()return roster.Handle end function Library
+:AddTab(config:{name:string}):any assert(type(config)=='table',
+'AddTab expects a configuration table')local tabName=config.name assert(type(
+tabName)=='string'and#tabName>0 and#tabName<=60,'Tab name must be 1 to 60 bytes'
+)for _,tab in self._tabs do assert(tab.Name~=tabName,'Duplicate tab: '..tabName)
+end self:CreateSidebar({})self:CreateContentArea({})local button=create(
+'TextButton',{Name=tabName..'Tab',Parent=self.Navigation,Size=UDim2.new(1,0,0,43
+),Text='',BackgroundColor3='TabHover',BackgroundTransparency=1,BorderSizePixel=0
+,AutoButtonColor=false,LayoutOrder=#self._tabs+1})corner(button,7)local
+textLabel=label(button,'Label',tabName,12,'TextSecondary',UDim2.new(1,-30,1,0),
+UDim2.fromOffset(17,0))local fade=create('CanvasGroup',{Name='PageTransition',
+Parent=self.Content,Size=self.ContentScroll.Size,Position=self.ContentScroll.
+Position,BackgroundTransparency=1,BorderSizePixel=0,AutomaticSize=Enum.
+AutomaticSize.None,Visible=false})local page=create('ScrollingFrame',{Name=
+tabName,Parent=fade,Size=UDim2.fromScale(1,1),Position=UDim2.new(),
+BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(),
+AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=5,
 ScrollBarImageColor3='Border',ScrollingDirection=Enum.ScrollingDirection.Y,
 ClipsDescendants=true,Visible=false})page:SetAttribute('ConfigScope',tabName)
 create('UIPadding',{Parent=page,PaddingBottom=UDim.new(0,Theme.Sizes.
