@@ -1050,37 +1050,49 @@ for _,connection in popover.Connections do connection:Disconnect()end if popover
 ,false)popover.Layer=self.PopoverLayer self:_RetireView(popover,instant)end if
 instant then self:_FinishClosingViews(self.PopoverLayer)end if self.PopoverLayer
 and not popover and not next(self._closingViews or{})then self.PopoverLayer.
-Visible=false end end function Library:_OpenDropdown(component:any)if self.
-_popup or(self.ModalLayer and self.ModalLayer.Visible)then return end if self.
-_openDropdown and self._openDropdown.Owner==component then self:_CloseDropdown()
-return end self:_CloseDropdown(true)if component._dead or not self._visible then
-return end local trigger=component.Trigger local rootPosition=self.Root.
-AbsolutePosition local rootSize=self.Root.AbsoluteSize local bounds=trigger.
-AbsolutePosition-rootPosition local scale=self.Scale.Scale local width=trigger.
-AbsoluteSize.X local available=math.max(1,rootSize.Y-2*Theme.Sizes.
-ViewportMargin)local optionHeight=self.Compact and Theme.Mobile.DropdownHeight
-or Theme.Sizes.DropdownHeight local optionCount=#component.Options local
-visibleOptions=math.min(optionCount,Theme.Sizes.DropdownVisibleOptions)local
-canvasHeight=optionCount*optionHeight+math.max(0,optionCount-1)*2+8 local
-logicalHeight=math.min(visibleOptions*optionHeight+math.max(0,visibleOptions-1)*
-2+8,available/scale)local scrollable=canvasHeight>logicalHeight+0.5 local
-dismiss=create('TextButton',{Name='DismissArea',Parent=self.PopoverLayer,Size=
-UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Text='',
-AutoButtonColor=false,ZIndex=1})local host=create('CanvasGroup',{Name=
-'PopoverHost',Parent=self.PopoverLayer,Size=UDim2.fromOffset(width/scale,
-logicalHeight),BackgroundTransparency=1,BorderSizePixel=0})host.ZIndex=2 create(
-'UIScale',{Parent=host,Scale=scale})local height=logicalHeight*scale local y=
-bounds.Y+trigger.AbsoluteSize.Y+Theme.Sizes.PopoverGap if y+height>rootSize.Y-
-Theme.Sizes.ViewportMargin then y=bounds.Y-height-Theme.Sizes.PopoverGap end
-local margin=Theme.Sizes.ViewportMargin host.Position=UDim2.fromOffset(math.
-clamp(bounds.X,margin,math.max(margin,rootSize.X-width-margin)),math.clamp(y,
-margin,math.max(margin,rootSize.Y-height-margin)))local menu=create(
-'ScrollingFrame',{Name='DropdownList',Parent=host,Size=UDim2.fromScale(1,1),
-BackgroundColor3='Dropdown',BackgroundTransparency=Theme.Transparency.Dropdown,
-BorderSizePixel=0,CanvasSize=UDim2.fromOffset(0,canvasHeight),
-AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingEnabled=scrollable,
-ScrollBarThickness=if scrollable then Theme.Sizes.DropdownScrollBar else 0,
-ScrollBarImageColor3='TextSecondary',ScrollBarImageTransparency=0.2,
+Visible=false end end local dropdownMetrics=game:GetService('TextService')local 
+function fitDropdownText(target:any,inset:number,connect:any)local normal=target
+.TextSize target.TextScaled=false target.TextWrapped=false target.TextTruncate=
+Enum.TextTruncate.None local function resize()if not dropdownMetrics or target.
+AbsoluteSize.X<=0 then return end local scale=guiScale(target)local width=math.
+floor((target.AbsoluteSize.X-2)/scale)-inset local text=target.Text local 
+function fits(size:number):boolean return dropdownMetrics:GetTextSize(text,size,
+target.Font,Vector2.new(1000000,1000000)).X<=width end if text==''or fits(math.
+ceil(normal))then target.TextSize=normal return end local low,high=1,math.ceil(
+normal)-1 while low<high do local mid=math.ceil((low+high)/2)if fits(mid)then
+low=mid else high=mid-1 end end target.TextSize=low end connect(target:
+GetPropertyChangedSignal('AbsoluteSize'),resize)connect(target:
+GetPropertyChangedSignal('Text'),resize)resize()end function Library:
+_OpenDropdown(component:any)if self._popup or(self.ModalLayer and self.
+ModalLayer.Visible)then return end if self._openDropdown and self._openDropdown.
+Owner==component then self:_CloseDropdown()return end self:_CloseDropdown(true)
+if component._dead or not self._visible then return end local trigger=component.
+Trigger local rootPosition=self.Root.AbsolutePosition local rootSize=self.Root.
+AbsoluteSize local bounds=trigger.AbsolutePosition-rootPosition local scale=self
+.Scale.Scale local width=trigger.AbsoluteSize.X local available=math.max(1,
+rootSize.Y-2*Theme.Sizes.ViewportMargin)local optionHeight=self.Compact and
+Theme.Mobile.DropdownHeight or Theme.Sizes.DropdownHeight local optionCount=#
+component.Options local visibleOptions=math.min(optionCount,Theme.Sizes.
+DropdownVisibleOptions)local canvasHeight=optionCount*optionHeight+math.max(0,
+optionCount-1)*2+8 local logicalHeight=math.min(visibleOptions*optionHeight+math
+.max(0,visibleOptions-1)*2+8,available/scale)local scrollable=canvasHeight>
+logicalHeight+0.5 local dismiss=create('TextButton',{Name='DismissArea',Parent=
+self.PopoverLayer,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
+BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=1})local host=create(
+'CanvasGroup',{Name='PopoverHost',Parent=self.PopoverLayer,Size=UDim2.
+fromOffset(width/scale,logicalHeight),BackgroundTransparency=1,BorderSizePixel=0
+})host.ZIndex=2 create('UIScale',{Parent=host,Scale=scale})local height=
+logicalHeight*scale local y=bounds.Y+trigger.AbsoluteSize.Y+Theme.Sizes.
+PopoverGap if y+height>rootSize.Y-Theme.Sizes.ViewportMargin then y=bounds.Y-
+height-Theme.Sizes.PopoverGap end local margin=Theme.Sizes.ViewportMargin host.
+Position=UDim2.fromOffset(math.clamp(bounds.X,margin,math.max(margin,rootSize.X-
+width-margin)),math.clamp(y,margin,math.max(margin,rootSize.Y-height-margin)))
+local menu=create('ScrollingFrame',{Name='DropdownList',Parent=host,Size=UDim2.
+fromScale(1,1),BackgroundColor3='Dropdown',BackgroundTransparency=Theme.
+Transparency.Dropdown,BorderSizePixel=0,CanvasSize=UDim2.fromOffset(0,
+canvasHeight),AutomaticCanvasSize=Enum.AutomaticSize.None,ScrollingEnabled=
+scrollable,ScrollBarThickness=if scrollable then Theme.Sizes.DropdownScrollBar
+else 0,ScrollBarImageColor3='TextSecondary',ScrollBarImageTransparency=0.2,
 ScrollingDirection=Enum.ScrollingDirection.Y,ClipsDescendants=true})corner(menu,
 Theme.Radius.Dropdown)stroke(menu,'DropdownBorder')create('UIPadding',{Parent=
 menu,PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,if scrollable then 8 else
@@ -1096,21 +1108,20 @@ option,Font=Enum.Font.GothamMedium,TextSize=11*Theme.Sizes.FontScale,
 TextXAlignment=Enum.TextXAlignment.Left,TextColor3=selected and'Accent'or
 'DropdownText',BackgroundColor3='Accent',BackgroundTransparency=selected and
 0.88 or 1,BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.
-Option)buttons[index]=button create('UITextSizeConstraint',{Parent=button,
-MinTextSize=1,MaxTextSize=math.round(button.TextSize)})button.TextScaled=true
-button.TextWrapped=false create('UIPadding',{Parent=button,PaddingLeft=UDim.new(
-0,11),PaddingRight=UDim.new(0,11)})connect(button.Activated,function()if
-component.Multiple then local values=table.clone(component.Value)local found=
-table.find(values,option)if found then table.remove(values,found)else table.
-insert(values,option)end component:Set(values,true)local active=table.find(
-component.Value,option)~=nil paint(button,'TextColor3',active and'Accent'or
-'DropdownText')button.BackgroundTransparency=active and 0.88 or 1 else component
-:Set(option,true)for optionIndex,choice in buttons do local active=component.
-Value==component.Options[optionIndex]paint(choice,'TextColor3',active and
-'Accent'or'DropdownText')choice.BackgroundTransparency=active and 0.88 or 1 end
-end end)connect(button.MouseEnter,function()if not(if component.Multiple then
-table.find(component.Value,option)~=nil else component.Value==option)then button
-.BackgroundTransparency=0.95 end end)connect(button.MouseLeave,function()local
+Option)buttons[index]=button create('UIPadding',{Parent=button,PaddingLeft=UDim.
+new(0,11),PaddingRight=UDim.new(0,11)})fitDropdownText(button,22,connect)
+connect(button.Activated,function()if component.Multiple then local values=table
+.clone(component.Value)local found=table.find(values,option)if found then table.
+remove(values,found)else table.insert(values,option)end component:Set(values,
+true)local active=table.find(component.Value,option)~=nil paint(button,
+'TextColor3',active and'Accent'or'DropdownText')button.BackgroundTransparency=
+active and 0.88 or 1 else component:Set(option,true)for optionIndex,choice in
+buttons do local active=component.Value==component.Options[optionIndex]paint(
+choice,'TextColor3',active and'Accent'or'DropdownText')choice.
+BackgroundTransparency=active and 0.88 or 1 end end end)connect(button.
+MouseEnter,function()if not(if component.Multiple then table.find(component.
+Value,option)~=nil else component.Value==option)then button.
+BackgroundTransparency=0.95 end end)connect(button.MouseLeave,function()local
 active=if component.Multiple then table.find(component.Value,option)~=nil else
 component.Value==option button.BackgroundTransparency=active and 0.88 or 1 end)
 end connect(dismiss.Activated,function()self:_CloseDropdown()end)connect(trigger
@@ -1151,11 +1162,12 @@ Radius.Control)stroke(trigger,'DropdownBorder')local selected=label(trigger,
 fromOffset(6,1),UDim2.new(1,index==1 and-16 or-12,0.5,1))arrow.AnchorPoint=
 Vector2.new(0.5,0.5)arrow.Rotation=angle paint(arrow,'BackgroundColor3',
 'TextMuted')arrow.BackgroundTransparency=0 end local component=self:_Component(
-row)component.Trigger=trigger component.Options=table.clone(options)component.
-Multiple=multiple component.Value=initial function component:Set(value:any,
-notify:boolean?)value=normalize(value)if self._dead then return end self.Value=
-value selfOwner:_BindLocale(selected,'Text',function()local current=config.
-parent local localize=true while current do if current:GetAttribute(
+row)fitDropdownText(selected,0,function(signal,callback)component:Connect(signal
+,callback)end)component.Trigger=trigger component.Options=table.clone(options)
+component.Multiple=multiple component.Value=initial function component:Set(value
+:any,notify:boolean?)value=normalize(value)if self._dead then return end self.
+Value=value selfOwner:_BindLocale(selected,'Text',function()local current=config
+.parent local localize=true while current do if current:GetAttribute(
 'LocaleExcluded')then localize=false break end current=current.Parent end local 
 function display(source)return if localize then selfOwner:_Translate(source)else
 source end if not multiple then return display(component.Value)end if#component.
