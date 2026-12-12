@@ -1156,25 +1156,26 @@ InputHeight),Position=UDim2.fromOffset(0,fieldY),BackgroundColor3='Dropdown',
 BackgroundTransparency=Theme.Transparency.Dropdown,Text='',BorderSizePixel=0,
 AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5)})corner(trigger,Theme.
 Radius.Control)stroke(trigger,'DropdownBorder')local selected=label(trigger,
-'SelectedText',if multiple then table.concat(initial,', ')else initial,11,
-'DropdownText',UDim2.new(1,-42,1,0),UDim2.fromOffset(Theme.Sizes.ControlPaddingX
-,0))for index,angle in{45,-45}do local arrow=frame('Arrow'..index,trigger,UDim2.
-fromOffset(6,1),UDim2.new(1,index==1 and-16 or-12,0.5,1))arrow.AnchorPoint=
-Vector2.new(0.5,0.5)arrow.Rotation=angle paint(arrow,'BackgroundColor3',
-'TextMuted')arrow.BackgroundTransparency=0 end local component=self:_Component(
-row)fitDropdownText(selected,0,function(signal,callback)component:Connect(signal
-,callback)end)component.Trigger=trigger component.Options=table.clone(options)
+'SelectedText',if multiple then''else initial,11,'DropdownText',UDim2.new(1,-42,
+1,0),UDim2.fromOffset(Theme.Sizes.ControlPaddingX,0))for index,angle in{45,-45}
+do local arrow=frame('Arrow'..index,trigger,UDim2.fromOffset(6,1),UDim2.new(1,
+index==1 and-16 or-12,0.5,1))arrow.AnchorPoint=Vector2.new(0.5,0.5)arrow.
+Rotation=angle paint(arrow,'BackgroundColor3','TextMuted')arrow.
+BackgroundTransparency=0 end local component=self:_Component(row)
+fitDropdownText(selected,0,function(signal,callback)component:Connect(signal,
+callback)end)component.Trigger=trigger component.Options=table.clone(options)
 component.Multiple=multiple component.Value=initial function component:Set(value
 :any,notify:boolean?)value=normalize(value)if self._dead then return end self.
 Value=value selfOwner:_BindLocale(selected,'Text',function()local current=config
 .parent local localize=true while current do if current:GetAttribute(
 'LocaleExcluded')then localize=false break end current=current.Parent end local 
 function display(source)return if localize then selfOwner:_Translate(source)else
-source end if not multiple then return display(component.Value)end if#component.
-Value==0 then return display('None')end if#component.Value>1 then if localize
-and next(selfOwner.Translations or{})then return display('Various')end return
-table.concat(component.Value,', ')end return display(component.Value[1])end)row:
-SetAttribute('Value',if multiple then table.concat(value,',')else value)if
+source end if not multiple then return display(component.Value)end local count=#
+component.Value if count~=1 then local key=if count==0 then'None'else'Various'
+local summary=display(key)if summary==key and selfOwner.Language==
+'\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then return if count==0 then'\u{65e0}'else
+'\u{591a}\u{9879}'end return summary end return display(component.Value[1])end)
+row:SetAttribute('Value',if multiple then table.concat(value,',')else value)if
 notify then selfOwner:_ControlChanged(component)invoke(callback,if multiple then
 table.clone(value)else value)end end function component:Refresh(newOptions:{
 string},value:any?)assert(type(newOptions)=='table'and(#newOptions>0 or multiple
