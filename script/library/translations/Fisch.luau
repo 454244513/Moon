@@ -26,12 +26,98 @@ return{['zh-cn']={['None']='\u{65e0}',['Various']='\u{591a}\u{9879}',[
 '\u{81ea}\u{52a8}\u{51fa}\u{552e}\u{5168}\u{90e8}',['Sell Holding Fish']=
 '\u{51fa}\u{552e}\u{624b}\u{6301}\u{9c7c}',['Sell All Fishes']=
 '\u{51fa}\u{552e}\u{6240}\u{6709}\u{9c7c}',['Appraise Fish']=
-'\u{9274}\u{5b9a}\u{9c7c}',['Teleport']='\u{4f20}\u{9001}',['Area']=
-'\u{533a}\u{57df}',['Fish Area']='\u{9493}\u{9c7c}\u{533a}\u{57df}',['NPC']=
-'\u{89d2}\u{8272}\u{5730}\u{70b9}',['Item']='\u{7269}\u{54c1}',['Totem']=
-'\u{56fe}\u{817e}',['World Event']='\u{4e16}\u{754c}\u{4e8b}\u{4ef6}',[
-'Teleport To Area']='\u{4f20}\u{9001}\u{5230}\u{533a}\u{57df}',[
-'Teleport To Fish Area']=
+'\u{9274}\u{5b9a}\u{9c7c}',['Sell']='\u{51fa}\u{552e}',['Appraise']=
+'\u{9274}\u{5b9a}',['Target Mutations']='\u{76ee}\u{6807}\u{53d8}\u{5f02}',[
+'Required Attributes']='\u{5fc5}\u{9700}\u{5c5e}\u{6027}',['Max Attempts']=
+'\u{6700}\u{9ad8}\u{9274}\u{5b9a}\u{6b21}\u{6570}',['Max Spending']=
+'\u{6700}\u{9ad8}\u{6d88}\u{8d39}\u{91d1}\u{989d}',['Auto Appraise']=
+'\u{81ea}\u{52a8}\u{9274}\u{5b9a}',['Shiny']='\u{95ea}\u{4eae}',['Sparkling']=
+'\u{95ea}\u{5149}',['Fish: %s']='\u{9c7c}\u{ff1a}%s',['Mutation: %s']=
+'\u{53d8}\u{5f02}\u{ff1a}%s',['Attributes: %s']='\u{5c5e}\u{6027}\u{ff1a}%s',[
+'Weight: %s']='\u{91cd}\u{91cf}\u{ff1a}%s',['Attempts: %s / %s']=
+'\u{6b21}\u{6570}\u{ff1a}%s / %s',['Spent: %s / %s C$']=
+'\u{5df2}\u{6d88}\u{8d39}\u{ff1a}%s / %s C$',['Next Cost: %s']=
+'\u{4e0b}\u{6b21}\u{8d39}\u{7528}\u{ff1a}%s',['Status: %s']=
+'\u{72b6}\u{6001}\u{ff1a}%s',['%s (+%s unconfirmed)']=
+'%s\u{ff08}\u{53e6}\u{6709} %s \u{5f85}\u{786e}\u{8ba4}\u{ff09}',['Idle']=
+'\u{7a7a}\u{95f2}',['Preparing appraisal']='\u{51c6}\u{5907}\u{9274}\u{5b9a}',[
+'Appraising']='\u{6b63}\u{5728}\u{9274}\u{5b9a}',['Waiting for appraisal result'
+]='\u{7b49}\u{5f85}\u{9274}\u{5b9a}\u{7ed3}\u{679c}',[
+'Waiting for target mutation']=
+'\u{7b49}\u{5f85}\u{76ee}\u{6807}\u{53d8}\u{5f02}',['Waiting for %s']=
+'\u{7b49}\u{5f85}%s',['Target reached']=
+'\u{5168}\u{90e8}\u{76ee}\u{6807}\u{5df2}\u{8fbe}\u{6210}',[
+'Max attempts reached']=
+'\u{5df2}\u{8fbe}\u{5230}\u{6700}\u{9ad8}\u{9274}\u{5b9a}\u{6b21}\u{6570}',[
+'Max spending reached']=
+'\u{5df2}\u{8fbe}\u{5230}\u{6700}\u{9ad8}\u{6d88}\u{8d39}\u{91d1}\u{989d}',[
+'Next appraisal exceeds the spending limit']=
+'\u{4e0b}\u{6b21}\u{9274}\u{5b9a}\u{5c06}\u{8d85}\u{8fc7}\u{6d88}\u{8d39}\u{9884}\u{7b97}'
+,['Stopped by user']='\u{5df2}\u{624b}\u{52a8}\u{505c}\u{6b62}',[
+'Script unloaded']='\u{811a}\u{672c}\u{5df2}\u{5378}\u{8f7d}',[
+'Settings changed; restart Auto Appraise']=
+'\u{8bbe}\u{7f6e}\u{5df2}\u{66f4}\u{6539}\u{ff0c}\u{8bf7}\u{91cd}\u{65b0}\u{5f00}\u{542f}\u{81ea}\u{52a8}\u{9274}\u{5b9a}'
+,['Select at least one appraisal target']=
+'\u{8bf7}\u{81f3}\u{5c11}\u{9009}\u{62e9}\u{4e00}\u{4e2a}\u{9274}\u{5b9a}\u{76ee}\u{6807}'
+,['Enter a positive whole number for Max Attempts']=
+'\u{6700}\u{9ad8}\u{9274}\u{5b9a}\u{6b21}\u{6570}\u{5fc5}\u{987b}\u{586b}\u{5199}\u{6b63}\u{6574}\u{6570}'
+,['Enter a positive spending limit for this round']=
+'\u{8bf7}\u{4e3a}\u{672c}\u{8f6e}\u{586b}\u{5199}\u{5927}\u{4e8e}\u{96f6}\u{7684}\u{6d88}\u{8d39}\u{9884}\u{7b97}'
+,['Another appraisal or trade is still pending']=
+'\u{53e6}\u{4e00}\u{7b14}\u{9274}\u{5b9a}\u{6216}\u{4ea4}\u{6613}\u{4ecd}\u{5728}\u{7b49}\u{5f85}\u{786e}\u{8ba4}'
+,['Hold the fish you want to appraise']=
+'\u{8bf7}\u{624b}\u{6301}\u{9700}\u{8981}\u{9274}\u{5b9a}\u{7684}\u{9c7c}',[
+'Character changed; Auto Appraise stopped']=
+'\u{89d2}\u{8272}\u{5df2}\u{53d8}\u{5316}\u{ff0c}\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{5df2}\u{505c}\u{6b62}'
+,['Held fish changed; Auto Appraise stopped']=
+'\u{624b}\u{6301}\u{9c7c}\u{5df2}\u{53d8}\u{5316}\u{ff0c}\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{5df2}\u{505c}\u{6b62}'
+,['Fish data unavailable; Auto Appraise stopped']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{9c7c}\u{7684}\u{6570}\u{636e}\u{ff0c}\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{5df2}\u{505c}\u{6b62}'
+,['Fish update listener unavailable; Auto Appraise stopped']=
+'\u{65e0}\u{6cd5}\u{76d1}\u{542c}\u{9c7c}\u{7684}\u{6570}\u{636e}\u{66f4}\u{65b0}\u{ff0c}\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{5df2}\u{505c}\u{6b62}'
+,['Appraisal quote unavailable']=
+'\u{65e0}\u{6cd5}\u{53d6}\u{5f97}\u{6709}\u{6548}\u{9274}\u{5b9a}\u{62a5}\u{4ef7}'
+,['Currency balance unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{8d27}\u{5e01}\u{4f59}\u{989d}',[
+'Insufficient C$ for the next appraisal']=
+'\u{4f59}\u{989d}\u{4e0d}\u{8db3}\u{4ee5}\u{652f}\u{4ed8}\u{4e0b}\u{6b21}\u{9274}\u{5b9a}'
+,['Appraisal failed; stopped without retrying']=
+'\u{9274}\u{5b9a}\u{5931}\u{8d25}\u{ff0c}\u{5df2}\u{505c}\u{6b62}\u{4e14}\u{4e0d}\u{4f1a}\u{91cd}\u{8bd5}'
+,[ [[Appraisal result was not confirmed; stopped without retrying]] ]=
+'\u{672a}\u{80fd}\u{786e}\u{8ba4}\u{9274}\u{5b9a}\u{7ed3}\u{679c}\u{ff0c}\u{5df2}\u{505c}\u{6b62}\u{4e14}\u{4e0d}\u{4f1a}\u{91cd}\u{8bd5}'
+,[
+[[Stop Auto Quest, Auto Unlock, Auto Ingredients and crafting before Auto Appraise]]
+]=
+'\u{5f00}\u{542f}\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{524d}\u{ff0c}\u{8bf7}\u{5148}\u{505c}\u{6b62}\u{81ea}\u{52a8}\u{4efb}\u{52a1}\u{3001}\u{81ea}\u{52a8}\u{89e3}\u{9501}\u{3001}\u{81ea}\u{52a8}\u{6750}\u{6599}\u{548c}\u{5236}\u{4f5c}'
+,['Wait for the Nukes minigame']=
+'\u{8bf7}\u{7b49}\u{5f85}\u{6838}\u{5f39}\u{5c0f}\u{6e38}\u{620f}\u{7ed3}\u{675f}'
+,['Wait for appraisal to finish']=
+'\u{8bf7}\u{7b49}\u{5f85}\u{9274}\u{5b9a}\u{5b8c}\u{6210}',[
+'Native appraisal interface unavailable']=
+'\u{539f}\u{751f}\u{9274}\u{5b9a}\u{63a5}\u{53e3}\u{4e0d}\u{53ef}\u{7528}',[
+'Native Appraiser dialogue unavailable']=
+'\u{65e0}\u{6cd5}\u{83b7}\u{53d6}\u{539f}\u{751f}\u{9274}\u{5b9a}\u{5e08}\u{5bf9}\u{8bdd}'
+,['Appraiser context changed; appraisal cancelled']=
+'\u{9274}\u{5b9a}\u{5e08}\u{5bf9}\u{8bdd}\u{5df2}\u{53d8}\u{5316}\u{ff0c}\u{672c}\u{6b21}\u{9274}\u{5b9a}\u{5df2}\u{53d6}\u{6d88}'
+,['Appraisal cancelled or character unavailable']=
+'\u{9274}\u{5b9a}\u{5df2}\u{53d6}\u{6d88}\u{6216}\u{89d2}\u{8272}\u{4e0d}\u{53ef}\u{7528}'
+,['Appraisal timed out; stopped without retrying']=
+'\u{9274}\u{5b9a}\u{8d85}\u{65f6}\u{ff0c}\u{5df2}\u{505c}\u{6b62}\u{4e14}\u{4e0d}\u{4f1a}\u{91cd}\u{8bd5}'
+,['Leave the seat before initializing Appraiser context']=
+'\u{9996}\u{6b21}\u{521d}\u{59cb}\u{5316}\u{9274}\u{5b9a}\u{524d}\u{ff0c}\u{8bf7}\u{5148}\u{79bb}\u{5f00}\u{5ea7}\u{4f4d}'
+,["Appraiser's appraisal choice unavailable"]=
+'\u{65e0}\u{6cd5}\u{83b7}\u{53d6}\u{9274}\u{5b9a}\u{5e08}\u{7684}\u{9274}\u{5b9a}\u{9009}\u{9879}'
+,["Appraiser's confirmation choice unavailable"]=
+'\u{65e0}\u{6cd5}\u{83b7}\u{53d6}\u{9274}\u{5b9a}\u{5e08}\u{7684}\u{786e}\u{8ba4}\u{9009}\u{9879}'
+,['Held fish changed; appraisal cancelled']=
+'\u{624b}\u{6301}\u{9c7c}\u{5df2}\u{53d8}\u{5316}\u{ff0c}\u{672c}\u{6b21}\u{9274}\u{5b9a}\u{5df2}\u{53d6}\u{6d88}'
+,['Rod equip is paused while appraising']=
+'\u{9274}\u{5b9a}\u{671f}\u{95f4}\u{5df2}\u{6682}\u{505c}\u{88c5}\u{5907}\u{9c7c}\u{7aff}'
+,['Teleport']='\u{4f20}\u{9001}',['Area']='\u{533a}\u{57df}',['Fish Area']=
+'\u{9493}\u{9c7c}\u{533a}\u{57df}',['NPC']='\u{89d2}\u{8272}\u{5730}\u{70b9}',[
+'Item']='\u{7269}\u{54c1}',['Totem']='\u{56fe}\u{817e}',['World Event']=
+'\u{4e16}\u{754c}\u{4e8b}\u{4ef6}',['Teleport To Area']=
+'\u{4f20}\u{9001}\u{5230}\u{533a}\u{57df}',['Teleport To Fish Area']=
 '\u{4f20}\u{9001}\u{5230}\u{9493}\u{9c7c}\u{533a}\u{57df}',['Teleport To NPC']=
 '\u{4f20}\u{9001}\u{5230}\u{89d2}\u{8272}',['Teleport To Item']=
 '\u{4f20}\u{9001}\u{5230}\u{7269}\u{54c1}',['Teleport To Totem']=
