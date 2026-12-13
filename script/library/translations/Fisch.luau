@@ -1,12 +1,58 @@
-return{['zh-cn']={['None']='\u{65e0}',['Various']='\u{591a}\u{9879}',[
-'Search...']='\u{641c}\u{7d22}\u{2026}',['No matches']=
-'\u{65e0}\u{5339}\u{914d}\u{9879}',['Select all']='\u{5168}\u{9009}',['Clear']=
-'\u{6e05}\u{7a7a}',['Status']='\u{72b6}\u{6001}',['Farm']='\u{5237}\u{53d6}',[
-'Movement']='\u{79fb}\u{52a8}',['Visual']='\u{89c6}\u{89c9}',['Misc']=
-'\u{6742}\u{9879}',['Fishing']='\u{9493}\u{9c7c}',['Catch Counter']=
-'\u{6e14}\u{83b7}\u{8ba1}\u{6570}',['Auto Equip Rod']=
-'\u{81ea}\u{52a8}\u{88c5}\u{5907}\u{9c7c}\u{7aff}',['Auto Cast']=
-'\u{81ea}\u{52a8}\u{629b}\u{7aff}',['Cast Mode']=
+return{['zh-cn']={['Could not stow the fishing rod']=
+'\u{65e0}\u{6cd5}\u{6536}\u{8d77}\u{9c7c}\u{7aff}',[
+[[Amulet pickup prompt unavailable; verify the quest is accepted]] ]=
+'\u{62a4}\u{7b26}\u{62fe}\u{53d6}\u{63d0}\u{793a}\u{4e0d}\u{53ef}\u{7528}\u{ff0c}\u{8bf7}\u{786e}\u{8ba4}\u{5df2}\u{63a5}\u{53d6}\u{4efb}\u{52a1}'
+,['Travelling to Grand Reef for Amulet']=
+'\u{6b63}\u{5728}\u{524d}\u{5f80}\u{5927}\u{7901}\u{77f3}\u{62fe}\u{53d6}\u{62a4}\u{7b26}'
+,['Quest dialogue was rejected']=
+'\u{4efb}\u{52a1}\u{5bf9}\u{8bdd}\u{88ab}\u{670d}\u{52a1}\u{5668}\u{62d2}\u{7edd}'
+,['Quest cancelled or Amulet unequipped']=
+'\u{4efb}\u{52a1}\u{5df2}\u{53d6}\u{6d88}\u{6216}\u{62a4}\u{7b26}\u{5df2}\u{5378}\u{4e0b}'
+,['Keep Amulet equipped until delivery']=
+'\u{8bf7}\u{4fdd}\u{6301}\u{624b}\u{6301}\u{62a4}\u{7b26}\u{76f4}\u{81f3}\u{4ea4}\u{4ed8}\u{5b8c}\u{6210}'
+,['No matching current quest dialogue choice']=
+'\u{5f53}\u{524d}\u{5bf9}\u{8bdd}\u{6ca1}\u{6709}\u{5339}\u{914d}\u{7684}\u{4efb}\u{52a1}\u{9009}\u{9879}'
+,['Native Dead Man Joe dialogue unavailable']=
+'\u{539f}\u{751f}\u{4ea1}\u{8005}\u{4e54}\u{5bf9}\u{8bdd}\u{4e0d}\u{53ef}\u{7528}'
+,['Dead Man Joe is not streamed in']=
+'\u{4ea1}\u{8005}\u{4e54}\u{5c1a}\u{672a}\u{52a0}\u{8f7d}',[
+'Travelling to accept the quest']=
+'\u{6b63}\u{5728}\u{524d}\u{5f80}\u{63a5}\u{53d6}\u{4efb}\u{52a1}',[
+'Returning Amulet to Dead Man Joe']=
+'\u{6b63}\u{5728}\u{5c06}\u{62a4}\u{7b26}\u{5e26}\u{56de}\u{4ea1}\u{8005}\u{4e54}\u{5904}'
+,['Could not equip Amulet']='\u{65e0}\u{6cd5}\u{88c5}\u{5907}\u{62a4}\u{7b26}',[
+'Native backpack unavailable']=
+'\u{539f}\u{751f}\u{80cc}\u{5305}\u{4e0d}\u{53ef}\u{7528}',[
+'Native interaction prompt unavailable']=
+'\u{539f}\u{751f}\u{4ea4}\u{4e92}\u{63d0}\u{793a}\u{4e0d}\u{53ef}\u{7528}',[
+'Server state was not confirmed in time']=
+'\u{672a}\u{80fd}\u{53ca}\u{65f6}\u{786e}\u{8ba4}\u{670d}\u{52a1}\u{5668}\u{4efb}\u{52a1}\u{72b6}\u{6001}'
+,['Character changed or seated; restart the task']=
+'\u{89d2}\u{8272}\u{5df2}\u{53d8}\u{5316}\u{6216}\u{5904}\u{4e8e}\u{4e58}\u{5750}\u{72b6}\u{6001}\u{ff0c}\u{8bf7}\u{91cd}\u{65b0}\u{5f00}\u{542f}\u{4efb}\u{52a1}'
+,['Amulet 0/1 | Find the amulet in Grand Reef']=
+'\u{62a4}\u{7b26} 0/1 | \u{524d}\u{5f80}\u{5927}\u{7901}\u{77f3}\u{5bfb}\u{627e}\u{62a4}\u{7b26}'
+,['Amulet missing; check Inventory and Aquarium Storage']=
+'\u{672a}\u{627e}\u{5230}\u{62a4}\u{7b26}\u{ff0c}\u{8bf7}\u{68c0}\u{67e5}\u{80cc}\u{5305}\u{548c}\u{6c34}\u{65cf}\u{7bb1}\u{4ed3}\u{5e93}'
+,['Amulet 1/1 | Return to Dead Man Joe']=
+'\u{62a4}\u{7b26} 1/1 | \u{8fd4}\u{56de}\u{4ea1}\u{8005}\u{4e54}\u{5904}',[
+'Waiting for quest completion']=
+'\u{7b49}\u{5f85}\u{4efb}\u{52a1}\u{5b8c}\u{6210}\u{786e}\u{8ba4}',[
+'Quest not accepted']='\u{5c1a}\u{672a}\u{63a5}\u{53d6}\u{4efb}\u{52a1}',[
+'Amulet inventory unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{62a4}\u{7b26}\u{80cc}\u{5305}\u{6570}\u{636e}'
+,['Quest completed | 10,000 XP reward']=
+'\u{4efb}\u{52a1}\u{5df2}\u{5b8c}\u{6210} | \u{5956}\u{52b1} 10,000 \u{7ecf}\u{9a8c}'
+,['Dead Mans Tale quest data unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{4ea1}\u{8005}\u{4f20}\u{8bf4}\u{4efb}\u{52a1}\u{6570}\u{636e}'
+,['Amulet']='\u{62a4}\u{7b26}',['Dead Man Joe']='\u{4ea1}\u{8005}\u{4e54}',[
+'None']='\u{65e0}',['Various']='\u{591a}\u{9879}',['Search...']=
+'\u{641c}\u{7d22}\u{2026}',['No matches']='\u{65e0}\u{5339}\u{914d}\u{9879}',[
+'Select all']='\u{5168}\u{9009}',['Clear']='\u{6e05}\u{7a7a}',['Status']=
+'\u{72b6}\u{6001}',['Farm']='\u{5237}\u{53d6}',['Movement']='\u{79fb}\u{52a8}',[
+'Visual']='\u{89c6}\u{89c9}',['Misc']='\u{6742}\u{9879}',['Fishing']=
+'\u{9493}\u{9c7c}',['Catch Counter']='\u{6e14}\u{83b7}\u{8ba1}\u{6570}',[
+'Auto Equip Rod']='\u{81ea}\u{52a8}\u{88c5}\u{5907}\u{9c7c}\u{7aff}',[
+'Auto Cast']='\u{81ea}\u{52a8}\u{629b}\u{7aff}',['Cast Mode']=
 '\u{629b}\u{7aff}\u{6a21}\u{5f0f}',['Perfect Cast']=
 '\u{5b8c}\u{7f8e}\u{629b}\u{7aff}',['Auto Shake']=
 '\u{81ea}\u{52a8}\u{6643}\u{7aff}',['Shake Humanized']=
