@@ -596,4 +596,6 @@ return{['zh-cn']={['Underground Music Venue']=
 '\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{6b4c}\u{59ec}\u{6f14}\u{594f}\u{4efb}\u{52a1}\u{5b8c}\u{6210}'
 ,["Pinion's Aria unlocked | Restricted enchantment removed"]=
 "Pinion's Aria \u{5df2}\u{89e3}\u{9501} | Restricted \u{9650}\u{5236}\u{5df2}\u{89e3}\u{9664}"
+,[ [[A stable dry fishing bank is required; water casting is disabled]] ]=
+'\u{9700}\u{8981}\u{5728}\u{7a33}\u{5b9a}\u{5e72}\u{71e5}\u{7684}\u{5cb8}\u{8fb9}\u{9493}\u{9c7c}\u{ff1b}\u{5df2}\u{963b}\u{6b62}\u{6c34}\u{9762}\u{6216}\u{6c34}\u{4e2d}\u{629b}\u{7aff}'
 }}
