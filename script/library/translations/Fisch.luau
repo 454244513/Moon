@@ -590,8 +590,26 @@ return{['zh-cn']={['Underground Music Venue']=
 '\u{6b63}\u{5728}\u{795e}\u{79d8}\u{6b4c}\u{59ec}\u{9644}\u{8fd1}\u{4f7f}\u{7528}\u{97f3}\u{4e50}\u{9c7c}\u{6f14}\u{594f}'
 ,['Travelling to Above the Clouds']=
 '\u{6b63}\u{5728}\u{524d}\u{5f80}\u{4e91}\u{7aef}\u{4e4b}\u{4e0a}',[
-'Reaching Above the Clouds was not confirmed']=
-'\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{5230}\u{8fbe}\u{4e91}\u{7aef}\u{4e4b}\u{4e0a}'
+'Native cloud trial controls unavailable']=
+'\u{4e91}\u{7aef}\u{98de}\u{884c}\u{6311}\u{6218}\u{7684}\u{539f}\u{751f}\u{63a5}\u{53e3}\u{4e0d}\u{53ef}\u{7528}'
+,['Finish the active time trial before Auto Unlock']=
+'\u{8bf7}\u{5148}\u{7ed3}\u{675f}\u{5f53}\u{524d}\u{8ba1}\u{65f6}\u{6311}\u{6218}\u{518d}\u{5f00}\u{542f}\u{81ea}\u{52a8}\u{89e3}\u{9501}'
+,['Hang Glider is required for the cloud trial']=
+'\u{4e91}\u{7aef}\u{98de}\u{884c}\u{6311}\u{6218}\u{9700}\u{8981}\u{80cc}\u{5305}\u{4e2d}\u{6709} Hang Glider'
+,['Starting the native Above the Clouds trial']=
+'\u{6b63}\u{5728}\u{89e6}\u{53d1}\u{4e91}\u{7aef}\u{4e4b}\u{4e0a}\u{7684}\u{539f}\u{751f}\u{98de}\u{884c}\u{6311}\u{6218}'
+,['Cloud trial start was not confirmed']=
+'\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{4e91}\u{7aef}\u{98de}\u{884c}\u{6311}\u{6218}\u{5df2}\u{5f00}\u{59cb}'
+,['Cloud trial route unavailable']=
+'\u{4e91}\u{7aef}\u{98de}\u{884c}\u{6311}\u{6218}\u{7684}\u{68c0}\u{67e5}\u{70b9}\u{6216}\u{7ec8}\u{70b9}\u{4e0d}\u{53ef}\u{7528}'
+,['Flying to Above the Clouds | Section %d/%d']=
+'\u{6b63}\u{5728}\u{98de}\u{5f80}\u{4e91}\u{7aef}\u{4e4b}\u{4e0a} | \u{5206}\u{6bb5} %d/%d'
+,['Above the Clouds trial ended before reaching the finish']=
+'\u{62b5}\u{8fbe}\u{7ec8}\u{70b9}\u{524d}\u{4e91}\u{7aef}\u{98de}\u{884c}\u{6311}\u{6218}\u{5df2}\u{7ed3}\u{675f}'
+,['Above the Clouds trial completion was not confirmed']=
+'\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{4e91}\u{7aef}\u{98de}\u{884c}\u{6311}\u{6218}\u{6210}\u{529f}\u{5b8c}\u{6210}'
+,['Waiting for Above the Clouds server confirmation']=
+'\u{7b49}\u{5f85}\u{670d}\u{52a1}\u{5668}\u{786e}\u{8ba4}\u{4e91}\u{7aef}\u{4e4b}\u{4e0a}\u{4efb}\u{52a1}\u{8fdb}\u{5ea6}'
 ,['Songstress performance was not confirmed']=
 '\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{6b4c}\u{59ec}\u{6f14}\u{594f}\u{4efb}\u{52a1}\u{5b8c}\u{6210}'
 ,["Pinion's Aria unlocked | Restricted enchantment removed"]=
