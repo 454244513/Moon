@@ -27,8 +27,64 @@ return{['zh-cn']={['None']='\u{65e0}',['Various']='\u{591a}\u{9879}',[
 '\u{51fa}\u{552e}\u{624b}\u{6301}\u{9c7c}',['Sell All Fishes']=
 '\u{51fa}\u{552e}\u{6240}\u{6709}\u{9c7c}',['Appraise Fish']=
 '\u{9274}\u{5b9a}\u{9c7c}',['Sell']='\u{51fa}\u{552e}',['Appraise']=
-'\u{9274}\u{5b9a}',['Target Mutations']='\u{76ee}\u{6807}\u{53d8}\u{5f02}',[
-'Required Attributes']='\u{5fc5}\u{9700}\u{5c5e}\u{6027}',['Max Attempts']=
+'\u{9274}\u{5b9a}',["Witch's"]='\u{5973}\u{5deb}',['Divine Secret']=
+'\u{795e}\u{5723}\u{79d8}\u{5bc6}',['Mirror']='\u{955c}\u{9762}',['Whistle']=
+'\u{54e8}\u{5b50}',['Unique']='\u{72ec}\u{7279}',['Nuclear']='\u{6838}\u{80fd}',
+['Special']='\u{7279}\u{6b8a}',['Cataclysmic']='\u{707e}\u{53d8}',['Extinct']=
+'\u{706d}\u{7edd}',['Apex']='\u{5dc5}\u{5cf0}',['Gemstone']='\u{5b9d}\u{77f3}',[
+'Seed']='\u{79cd}\u{5b50}',['Relic']='\u{9057}\u{7269}',['Limited+']=
+'\u{9650}\u{5b9a}+',['Limited']='\u{9650}\u{5b9a}',['Secret']='\u{79d8}\u{5bc6}'
+,['Exotic']='\u{5947}\u{5f02}',['Mythical']='\u{795e}\u{8bdd}',['Legendary']=
+'\u{4f20}\u{5947}',['Rare']='\u{7a00}\u{6709}',['Unusual']='\u{5c11}\u{89c1}',[
+'Uncommon']='\u{7f55}\u{89c1}',['Common']='\u{666e}\u{901a}',['Trash']=
+'\u{5783}\u{573e}',['Item data unavailable; Auto Appraise stopped']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{7269}\u{54c1}\u{6570}\u{636e}\u{ff0c}\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{5df2}\u{505c}\u{6b62}'
+,['Held item changed; Auto Appraise stopped']=
+'\u{624b}\u{6301}\u{7269}\u{54c1}\u{5df2}\u{53d8}\u{5316}\u{ff0c}\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{5df2}\u{505c}\u{6b62}'
+,['No eligible items remain']=
+'\u{6ca1}\u{6709}\u{5c1a}\u{672a}\u{8fbe}\u{6807}\u{7684}\u{53ef}\u{7528}\u{7269}\u{54c1}'
+,['Target quantity reached']=
+'\u{5df2}\u{8fbe}\u{5230}\u{672c}\u{8f6e}\u{76ee}\u{6807}\u{6570}\u{91cf}',[
+'Appraisal target already reached']=
+'\u{9274}\u{5b9a}\u{76ee}\u{6807}\u{5df2}\u{8fbe}\u{6210}',[
+'Appraisal item is no longer eligible']=
+'\u{8be5}\u{7269}\u{54c1}\u{5df2}\u{4e0d}\u{518d}\u{7b26}\u{5408}\u{9274}\u{5b9a}\u{6761}\u{4ef6}'
+,['Could not confirm the equipped appraisal item']=
+'\u{65e0}\u{6cd5}\u{786e}\u{8ba4}\u{5df2}\u{88c5}\u{5907}\u{7684}\u{9274}\u{5b9a}\u{7269}\u{54c1}'
+,['Could not equip the appraisal item']=
+'\u{65e0}\u{6cd5}\u{88c5}\u{5907}\u{9274}\u{5b9a}\u{7269}\u{54c1}',[
+'Select an exact item name from the matches']=
+'\u{8bf7}\u{4ece}\u{5339}\u{914d}\u{5217}\u{8868}\u{9009}\u{62e9}\u{51c6}\u{786e}\u{7684}\u{7269}\u{54c1}\u{540d}\u{79f0}'
+,['Native item valuation unavailable']=
+'\u{65e0}\u{6cd5}\u{83b7}\u{53d6}\u{6e38}\u{620f}\u{539f}\u{751f}\u{7269}\u{54c1}\u{4f30}\u{503c}'
+,['Native appraisal data unavailable']=
+'\u{539f}\u{751f}\u{9274}\u{5b9a}\u{6570}\u{636e}\u{4e0d}\u{53ef}\u{7528}',[
+'Select at least one rarity']=
+'\u{8bf7}\u{81f3}\u{5c11}\u{9009}\u{62e9}\u{4e00}\u{4e2a}\u{54c1}\u{7ea7}',[
+'Requesting appraisal quote']=
+'\u{6b63}\u{5728}\u{83b7}\u{53d6}\u{9274}\u{5b9a}\u{62a5}\u{4ef7}',[
+'Equipping appraisal item']=
+'\u{6b63}\u{5728}\u{88c5}\u{5907}\u{9274}\u{5b9a}\u{7269}\u{54c1}',[
+'Narrow the item search to see more matches']=
+'\u{8bf7}\u{7f29}\u{5c0f}\u{641c}\u{7d22}\u{8303}\u{56f4}\u{4ee5}\u{67e5}\u{770b}\u{5176}\u{4ed6}\u{5339}\u{914d}\u{9879}'
+,['Item Matches: %s / %s']='\u{5339}\u{914d}\u{7269}\u{54c1}\u{ff1a}%s / %s',[
+'Estimated Max Cost: %s (at current quote)']=
+'\u{9884}\u{8ba1}\u{6700}\u{591a}\u{82b1}\u{8d39}\u{ff1a}%s\u{ff08}\u{6309}\u{5f53}\u{524d}\u{62a5}\u{4ef7}\u{ff09}'
+,['Spent: %s C$']='\u{5df2}\u{6d88}\u{8d39}\u{ff1a}%s C$',[
+'New Targets: %s / %s']='\u{672c}\u{8f6e}\u{8fbe}\u{6807}\u{ff1a}%s / %s',[
+'Composite Multiplier: %s']='\u{7efc}\u{5408}\u{500d}\u{7387}\u{ff1a}%s',[
+'Item: %s']='\u{7269}\u{54c1}\u{ff1a}%s',['Infinite']='\u{65e0}\u{9650}',[
+'Ignore Favorites']='\u{5ffd}\u{7565}\u{6536}\u{85cf}',['Target Quantity']=
+'\u{76ee}\u{6807}\u{6570}\u{91cf}',['Matching Items']=
+'\u{5339}\u{914d}\u{7269}\u{54c1}',['Item Name / Search']=
+'\u{7269}\u{54c1}\u{540d}\u{79f0}\u{ff0f}\u{641c}\u{7d22}',[
+'Minimum Composite Multiplier']=
+'\u{6700}\u{4f4e}\u{7efc}\u{5408}\u{500d}\u{7387}',['Rarity Preferences']=
+'\u{54c1}\u{7ea7}\u{504f}\u{597d}',['Specific Item']=
+'\u{6307}\u{5b9a}\u{7269}\u{54c1}',['High Value']='\u{9ad8}\u{4ef7}\u{503c}',[
+'Appraise Mode']='\u{9274}\u{5b9a}\u{6a21}\u{5f0f}',['Target Mutations']=
+'\u{76ee}\u{6807}\u{53d8}\u{5f02}',['Required Attributes']=
+'\u{5fc5}\u{9700}\u{5c5e}\u{6027}',['Max Attempts']=
 '\u{6700}\u{9ad8}\u{9274}\u{5b9a}\u{6b21}\u{6570}',['Max Spending']=
 '\u{6700}\u{9ad8}\u{6d88}\u{8d39}\u{91d1}\u{989d}',['Auto Appraise']=
 '\u{81ea}\u{52a8}\u{9274}\u{5b9a}',['Shiny']='\u{95ea}\u{4eae}',['Sparkling']=
