@@ -1,6 +1,72 @@
-return{['zh-cn']={["Olivia's Dream"]=
-'\u{5965}\u{8389}\u{7ef4}\u{5a05}\u{7684}\u{68a6}\u{60f3}',['Olivia']=
-'\u{5965}\u{8389}\u{7ef4}\u{5a05}',['Venom Maw']=
+return{['zh-cn']={['Bloomspire']='\u{7e41}\u{82b1}\u{4e4b}\u{6756}',[
+'Flower Guardian']='\u{82b1}\u{4e4b}\u{5b88}\u{536b}',['Living Garden']=
+'\u{751f}\u{673a}\u{82b1}\u{56ed}',['Cyan Seed']=
+'\u{9752}\u{8272}\u{79cd}\u{5b50}',['Violet Seed']=
+'\u{7d2b}\u{8272}\u{79cd}\u{5b50}',['Canary Seed']=
+'\u{91d1}\u{4e1d}\u{96c0}\u{79cd}\u{5b50}',['Living Seed']=
+'\u{751f}\u{547d}\u{79cd}\u{5b50}',['Rotted Seed']=
+'\u{8150}\u{70c2}\u{79cd}\u{5b50}',['Bloomspire inventory data unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{7e41}\u{82b1}\u{4e4b}\u{6756}\u{89e3}\u{9501}\u{6240}\u{9700}\u{7684}\u{80cc}\u{5305}\u{6570}\u{636e}'
+,['Bloomspire: Guardian %d/1 | Seed %d/1 | %s']=
+'\u{7e41}\u{82b1}\u{4e4b}\u{6756}\u{ff1a}\u{82b1}\u{4e4b}\u{5b88}\u{536b} %d/1 | \u{79cd}\u{5b50} %d/1 | %s'
+,['Bloomspire unlocked | Purchase confirmed']=
+'\u{7e41}\u{82b1}\u{4e4b}\u{6756}\u{5df2}\u{89e3}\u{9501} | \u{8d2d}\u{4e70}\u{5df2}\u{786e}\u{8ba4}'
+,['No safe ground found in Living Garden']=
+'\u{672a}\u{627e}\u{5230}\u{751f}\u{673a}\u{82b1}\u{56ed}\u{4e2d}\u{7684}\u{5b89}\u{5168}\u{5730}\u{9762}'
+,['Living Garden interaction is unavailable']=
+'\u{751f}\u{673a}\u{82b1}\u{56ed}\u{4ea4}\u{4e92}\u{4e0d}\u{53ef}\u{7528}',[
+'Living Garden interaction is out of range']=
+'\u{751f}\u{673a}\u{82b1}\u{56ed}\u{4ea4}\u{4e92}\u{8d85}\u{51fa}\u{8ddd}\u{79bb}'
+,['Opening flowers for a seed and Flower Guardian Hunt']=
+'\u{6b63}\u{5728}\u{6253}\u{5f00}\u{82b1}\u{6735}\u{ff0c}\u{5bfb}\u{627e}\u{79cd}\u{5b50}\u{5e76}\u{5c1d}\u{8bd5}\u{89e6}\u{53d1}\u{82b1}\u{4e4b}\u{5b88}\u{536b}\u{4e8b}\u{4ef6}'
+,['Flower interaction was not confirmed; no repeated request']=
+'\u{82b1}\u{6735}\u{4ea4}\u{4e92}\u{672a}\u{786e}\u{8ba4}\u{ff0c}\u{5df2}\u{505c}\u{6b62}\u{91cd}\u{590d}\u{8bf7}\u{6c42}'
+,['Fishing controls unavailable']=
+'\u{9493}\u{9c7c}\u{63a7}\u{4ef6}\u{4e0d}\u{53ef}\u{7528}',[
+'Enable %s before Auto Unlock']=
+'\u{5f00}\u{542f}\u{81ea}\u{52a8}\u{89e3}\u{9501}\u{524d}\u{ff0c}\u{8bf7}\u{5148}\u{5f00}\u{542f} %s'
+,[ [[Waiting for the moving Flower Guardian pool to reach a safe bank]] ]=
+'\u{7b49}\u{5f85}\u{79fb}\u{52a8}\u{7684}\u{82b1}\u{4e4b}\u{5b88}\u{536b}\u{9c7c}\u{533a}\u{9760}\u{8fd1}\u{5b89}\u{5168}\u{5cb8}\u{8fb9}'
+,['Fishing the moving Flower Guardian Hunt']=
+'\u{6b63}\u{5728}\u{8ddf}\u{968f}\u{82b1}\u{4e4b}\u{5b88}\u{536b}\u{4e8b}\u{4ef6}\u{9493}\u{9c7c}'
+,[ [[Previous seed planting is unconfirmed; check the garden before retrying]] ]
+=
+'\u{4e0a}\u{6b21}\u{79cd}\u{690d}\u{7ed3}\u{679c}\u{672a}\u{786e}\u{8ba4}\u{ff0c}\u{8bf7}\u{68c0}\u{67e5}\u{82b1}\u{56ed}\u{540e}\u{518d}\u{8bd5}'
+,['A seed is required before growing Bloomspire']=
+'\u{57f9}\u{80b2}\u{7e41}\u{82b1}\u{4e4b}\u{6756}\u{524d}\u{9700}\u{8981}\u{4e00}\u{9897}\u{79cd}\u{5b50}'
+,['Native seed planting interface unavailable']=
+'\u{539f}\u{751f}\u{79cd}\u{690d}\u{63a5}\u{53e3}\u{4e0d}\u{53ef}\u{7528}',[
+'No safe plantable garden bed found']=
+'\u{672a}\u{627e}\u{5230}\u{53ef}\u{5b89}\u{5168}\u{79cd}\u{690d}\u{7684}\u{82b1}\u{575b}'
+,['Cancelled']='\u{5df2}\u{53d6}\u{6d88}',['Planting one seed for Bloomspire']=
+'\u{6b63}\u{5728}\u{79cd}\u{4e0b}\u{4e00}\u{9897}\u{79cd}\u{5b50}\u{4ee5}\u{57f9}\u{80b2}\u{7e41}\u{82b1}\u{4e4b}\u{6756}'
+,['Seed planting was not confirmed; no additional seeds used']=
+'\u{79cd}\u{690d}\u{7ed3}\u{679c}\u{672a}\u{786e}\u{8ba4}\u{ff0c}\u{4e0d}\u{518d}\u{4f7f}\u{7528}\u{989d}\u{5916}\u{79cd}\u{5b50}'
+,[
+[[Previous Bloomspire purchase is unconfirmed; check ownership before retrying]]
+]=
+'\u{4e0a}\u{6b21}\u{7e41}\u{82b1}\u{4e4b}\u{6756}\u{8d2d}\u{4e70}\u{7ed3}\u{679c}\u{672a}\u{786e}\u{8ba4}\u{ff0c}\u{8bf7}\u{68c0}\u{67e5}\u{6301}\u{6709}\u{60c5}\u{51b5}\u{540e}\u{518d}\u{8bd5}'
+,['Native Bloomspire purchase unavailable']=
+'\u{7e41}\u{82b1}\u{4e4b}\u{6756}\u{539f}\u{751f}\u{8d2d}\u{4e70}\u{529f}\u{80fd}\u{4e0d}\u{53ef}\u{7528}'
+,['Purchasing Bloomspire for 1,250,000 C$']=
+'\u{6b63}\u{5728}\u{4ee5} 1,250,000 C$ \u{8d2d}\u{4e70}\u{7e41}\u{82b1}\u{4e4b}\u{6756}'
+,[ [[Bloomspire ownership was not confirmed; purchase will not repeat]] ]=
+'\u{672a}\u{786e}\u{8ba4}\u{83b7}\u{5f97}\u{7e41}\u{82b1}\u{4e4b}\u{6756}\u{ff0c}\u{5df2}\u{505c}\u{6b62}\u{91cd}\u{590d}\u{8d2d}\u{4e70}'
+,['Character changed or seated; restart Auto Unlock']=
+'\u{89d2}\u{8272}\u{5df2}\u{53d8}\u{5316}\u{6216}\u{5df2}\u{5750}\u{4e0b}\u{ff0c}\u{8bf7}\u{91cd}\u{65b0}\u{5f00}\u{542f}\u{81ea}\u{52a8}\u{89e3}\u{9501}'
+,['Holding Flower Guardian beside the planted seed']=
+'\u{6b63}\u{5728}\u{79cd}\u{5b50}\u{65c1}\u{624b}\u{6301}\u{82b1}\u{4e4b}\u{5b88}\u{536b}\u{4ee5}\u{89e6}\u{53d1}\u{8f6c}\u{5316}'
+,[ [[Bloomspire did not appear; keep Flower Guardian beside the planted seed]] ]
+=
+'\u{7e41}\u{82b1}\u{4e4b}\u{6756}\u{672a}\u{51fa}\u{73b0}\u{ff0c}\u{8bf7}\u{4fdd}\u{6301}\u{5728}\u{79cd}\u{5b50}\u{65c1}\u{624b}\u{6301}\u{82b1}\u{4e4b}\u{5b88}\u{536b}'
+,['Finishing the current cast after Flower Guardian Hunt ended']=
+'\u{82b1}\u{4e4b}\u{5b88}\u{536b}\u{4e8b}\u{4ef6}\u{5df2}\u{7ed3}\u{675f}\u{ff0c}\u{7b49}\u{5f85}\u{5f53}\u{524d}\u{4e00}\u{7aff}\u{5b8c}\u{6210}'
+,['Waiting for flowers to regrow for a seed']=
+'\u{7b49}\u{5f85}\u{82b1}\u{6735}\u{91cd}\u{65b0}\u{751f}\u{957f}\u{4ee5}\u{83b7}\u{53d6}\u{79cd}\u{5b50}'
+,[ [[Waiting for Flower Guardian Hunt | Opening available flowers]] ]=
+'\u{7b49}\u{5f85}\u{82b1}\u{4e4b}\u{5b88}\u{536b}\u{4e8b}\u{4ef6} | \u{6253}\u{5f00}\u{53ef}\u{4ea4}\u{4e92}\u{7684}\u{82b1}\u{6735}'
+,["Olivia's Dream"]='\u{5965}\u{8389}\u{7ef4}\u{5a05}\u{7684}\u{68a6}\u{60f3}',[
+'Olivia']='\u{5965}\u{8389}\u{7ef4}\u{5a05}',['Venom Maw']=
 '\u{6bd2}\u{7259}\u{5de8}\u{53e3}',['Mycotide Serpent']=
 '\u{83cc}\u{6f6e}\u{5de8}\u{86c7}',['Toxic-Proof Raft']=
 '\u{9632}\u{6bd2}\u{6728}\u{7b4f}',['Toxic Grove']=
