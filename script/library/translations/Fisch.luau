@@ -1,5 +1,33 @@
-return{['zh-cn']={['Bloomspire']='\u{7e41}\u{82b1}\u{4e4b}\u{6756}',[
-'Flower Guardian']='\u{82b1}\u{4e4b}\u{5b88}\u{536b}',['Living Garden']=
+return{['zh-cn']={['Underground Music Venue']=
+'\u{5730}\u{4e0b}\u{97f3}\u{4e50}\u{573a}\u{5730}',['Chaotic']=
+'\u{6df7}\u{6c8c}',['Relic inventory unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{9057}\u{7269}\u{80cc}\u{5305}\u{6570}\u{636e}'
+,[ [[Chaotic Enchant Relic required | Automatic acquisition disabled]] ]=
+'\u{9700}\u{8981}\u{6df7}\u{6c8c}\u{9644}\u{9b54}\u{9057}\u{7269} | \u{4e0d}\u{4f1a}\u{81ea}\u{52a8}\u{83b7}\u{53d6}\u{7269}\u{54c1}'
+,['Underground Music Venue: Chaotic Relic %d/1 | %s']=
+'\u{5730}\u{4e0b}\u{97f3}\u{4e50}\u{573a}\u{5730}\u{ff1a}\u{6df7}\u{6c8c}\u{9057}\u{7269} %d/1 | %s'
+,['Music venue hatch state unavailable']=
+'\u{65e0}\u{6cd5}\u{786e}\u{8ba4}\u{97f3}\u{4e50}\u{573a}\u{5730}\u{6697}\u{95e8}\u{72b6}\u{6001}'
+,[ [[Previous relic placement is unconfirmed; no additional relic used]] ]=
+'\u{4e0a}\u{6b21}\u{9057}\u{7269}\u{653e}\u{7f6e}\u{7ed3}\u{679c}\u{672a}\u{786e}\u{8ba4}\u{ff0c}\u{4e0d}\u{4f1a}\u{4f7f}\u{7528}\u{989d}\u{5916}\u{9057}\u{7269}'
+,['Native music venue altar unavailable']=
+'\u{5730}\u{4e0b}\u{97f3}\u{4e50}\u{573a}\u{5730}\u{539f}\u{751f}\u{796d}\u{575b}\u{4e0d}\u{53ef}\u{7528}'
+,['Travelling to the Chaotic relic pedestal']=
+'\u{6b63}\u{5728}\u{524d}\u{5f80}\u{6df7}\u{6c8c}\u{9057}\u{7269}\u{796d}\u{575b}'
+,['Chaotic relic changed before placement']=
+'\u{653e}\u{7f6e}\u{524d}\u{6df7}\u{6c8c}\u{9057}\u{7269}\u{5df2}\u{53d8}\u{5316}'
+,['Chaotic relic pedestal interaction unavailable']=
+'\u{6df7}\u{6c8c}\u{9057}\u{7269}\u{796d}\u{575b}\u{6682}\u{4e0d}\u{53ef}\u{4ea4}\u{4e92}'
+,['Chaotic relic pedestal is out of range']=
+'\u{6df7}\u{6c8c}\u{9057}\u{7269}\u{796d}\u{575b}\u{8d85}\u{51fa}\u{4ea4}\u{4e92}\u{8ddd}\u{79bb}'
+,[ [[Placing Chaotic Enchant Relic | Waiting for the music venue hatch]] ]=
+'\u{6b63}\u{5728}\u{653e}\u{7f6e}\u{6df7}\u{6c8c}\u{9644}\u{9b54}\u{9057}\u{7269} | \u{7b49}\u{5f85}\u{97f3}\u{4e50}\u{573a}\u{5730}\u{6697}\u{95e8}\u{5f00}\u{542f}'
+,['Relic placement unconfirmed; no additional relic used']=
+'\u{9057}\u{7269}\u{653e}\u{7f6e}\u{7ed3}\u{679c}\u{672a}\u{786e}\u{8ba4}\u{ff0c}\u{4e0d}\u{4f1a}\u{4f7f}\u{7528}\u{989d}\u{5916}\u{9057}\u{7269}'
+,['Underground Music Venue unlocked | Hatch opened']=
+'\u{5730}\u{4e0b}\u{97f3}\u{4e50}\u{573a}\u{5730}\u{5df2}\u{89e3}\u{9501} | \u{6697}\u{95e8}\u{5df2}\u{5f00}\u{542f}'
+,['Bloomspire']='\u{7e41}\u{82b1}\u{4e4b}\u{6756}',['Flower Guardian']=
+'\u{82b1}\u{4e4b}\u{5b88}\u{536b}',['Living Garden']=
 '\u{751f}\u{673a}\u{82b1}\u{56ed}',['Cyan Seed']=
 '\u{9752}\u{8272}\u{79cd}\u{5b50}',['Violet Seed']=
 '\u{7d2b}\u{8272}\u{79cd}\u{5b50}',['Canary Seed']=
