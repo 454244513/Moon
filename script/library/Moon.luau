@@ -109,29 +109,45 @@ bindCreatedText(instance,className)end return instance end local Players=game:
 GetService('Players')local UserInputService=game:GetService('UserInputService')
 local RunService=game:GetService('RunService')local TweenService=game:
 GetService('TweenService')local Library:any={}Library.__index=Library local
-windows=setmetatable({},{__mode='k'})function Library:_ReleaseMouse()if self.
-_mouseBinding then RunService:UnbindFromRenderStep(self._mouseBinding)self.
-_mouseBinding=nil end local saved=self._mouseState self._mouseState=nil if not
-saved then return end if UserInputService.MouseIconEnabled then UserInputService
-.MouseIconEnabled=saved.IconEnabled end end function Library:_UpdateMouse()if
-self._destroyed or self._destroying or not self._visible or not self.Gui or not
-self.Gui.Parent or self.Gui.Enabled==false or not UserInputService.MouseEnabled
-then self:_ReleaseMouse()return end if not self._mouseState then self.
-_mouseState={IconEnabled=UserInputService.MouseIconEnabled}self._mouseBinding=
-'MoonUI_Mouse_'..tostring(self)RunService:BindToRenderStep(self._mouseBinding,
-Enum.RenderPriority.Last.Value+1,function()self:_UpdateMouse()end)end local
-saved=self._mouseState if not UserInputService.MouseIconEnabled then saved.
-IconEnabled=false end UserInputService.MouseBehavior=Enum.MouseBehavior.Default
-UserInputService.MouseIconEnabled=true end local function translationOwner(
-instance:Instance):any local current:Instance?=instance while current do if
-windows[current]then return windows[current]end current=current.Parent end
-return nil end function Library:_Translate(source:string):string if self.
-Language~='\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then return source end local
-translations=self.Translations or{}for _,locale in{'zh-cn','zh'}do local catalog
-=translations[locale]local value=if type(catalog)=='table'then catalog[source]
-else nil if type(value)=='string'and value~=''then return value end end return
-source end function Library:_BindLocale(instance:any,property:string,source:any)
-self._localeBindings=self._localeBindings or setmetatable({},{__mode='k'})local
+windows=setmetatable({},{__mode='k'})local function mouseInside(surface,point)if
+not surface or not surface.Visible then return false end local origin,size=
+surface.AbsolutePosition,surface.AbsoluteSize return point.X>=origin.X and point
+.Y>=origin.Y and point.X<origin.X+size.X and point.Y<origin.Y+size.Y end
+function Library:_BindCameraDrag()self:_Connect(UserInputService.InputBegan,
+function(input,processed)if not self._mouseState or input.UserInputType~=Enum.
+UserInputType.MouseButton2 then return end local point=input.Position self.
+_cameraDrag=not processed and not self._popup and not mouseInside(self.
+WindowHost,point)and not mouseInside(self.SettingsPanel,point)and not
+mouseInside(self._toggleOptions and self._toggleOptions.OptionsPanel,point)and
+not mouseInside(self._openDropdown and self._openDropdown.Host,point)end)local 
+function finish()if not self._cameraDrag then return end self._cameraDrag=nil
+self:_UpdateMouse()end self:_Connect(UserInputService.InputEnded,function(input)
+if input.UserInputType==Enum.UserInputType.MouseButton2 then finish()end end)
+self:_Connect(UserInputService.WindowFocusReleased,finish)end function Library:
+_ReleaseMouse(hiding:boolean?)if self._mouseBinding then RunService:
+UnbindFromRenderStep(self._mouseBinding)end local saved=self._mouseState self.
+_mouseBinding,self._mouseState,self._cameraDrag=nil,nil,nil if not saved then
+return end if hiding and UserInputService.MouseBehavior==Enum.MouseBehavior.
+Default then UserInputService.MouseIconEnabled=true elseif UserInputService.
+MouseIconEnabled then UserInputService.MouseIconEnabled=saved.IconEnabled end
+end function Library:_UpdateMouse()if self._destroyed or self._destroying or not
+self._visible or not self.Gui or not self.Gui.Parent or self.Gui.Enabled==false
+or not UserInputService.MouseEnabled then self:_ReleaseMouse(false)return end if
+not self._mouseState then self._mouseState={IconEnabled=UserInputService.
+MouseIconEnabled}self._mouseBinding='MoonUI_Mouse_'..tostring(self)RunService:
+BindToRenderStep(self._mouseBinding,Enum.RenderPriority.Last.Value+1,function()
+self:_UpdateMouse()end)end if self._cameraDrag then return end UserInputService.
+MouseBehavior=Enum.MouseBehavior.Default UserInputService.MouseIconEnabled=true
+end local function translationOwner(instance:Instance):any local current:
+Instance?=instance while current do if windows[current]then return windows[
+current]end current=current.Parent end return nil end function Library:
+_Translate(source:string):string if self.Language~=
+'\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then return source end local translations=self
+.Translations or{}for _,locale in{'zh-cn','zh'}do local catalog=translations[
+locale]local value=if type(catalog)=='table'then catalog[source]else nil if
+type(value)=='string'and value~=''then return value end end return source end
+function Library:_BindLocale(instance:any,property:string,source:any)self.
+_localeBindings=self._localeBindings or setmetatable({},{__mode='k'})local
 properties=self._localeBindings[instance]if not properties then properties={}
 self._localeBindings[instance]=properties end local binding=properties[property]
 if binding then binding.Source=source else binding={Source=source}properties[
@@ -238,42 +254,43 @@ _keyCapture.Value self._keyCapture=nil end self:_CloseToggleOptions(true)self:
 _CloseAccountSettings(true)self:_CloseDropdown(true)self:_CancelSlider()self:
 _ClosePopup(false,true)end if self._destroyed or self._destroying then return
 end self.MobileLauncher.Visible=showLauncher==true and not visible local changed
-=self._visible~=visible self._visible=visible self:_UpdateMouse()if not visible
-then self.PopoverLayer.Visible=false self.ModalLayer.Visible=false end if not
-changed then return end if visible then self.WindowHost.Visible=true elseif not
-self.WindowHost.Visible then self.Window.GroupTransparency=1 self.WindowShadow.
-GroupTransparency=1 self.WindowAnimationScale.Scale=0.96 return end self:
-_Animate(self.WindowAnimationScale,Theme.Motion.Window,{Scale=visible and 1 or
-0.96})self:_Animate(self.WindowShadow,Theme.Motion.Window,{GroupTransparency=
-visible and 0 or 1})self:_Animate(self.Window,Theme.Motion.Window,{
-GroupTransparency=visible and 0 or 1},function()if not self._visible then self.
-WindowHost.Visible=false end end)end function Library:Toggle()self:SetVisible(
-not self._visible)end function Library:_ClampLauncher(position:Vector2):Vector2
-local viewport=self.Root.AbsoluteSize local size=self.MobileLauncher.
-AbsoluteSize local maxX=math.max(0,viewport.X-size.X)local maxY=math.max(0,
-viewport.Y-size.Y)local marginX=math.min(Theme.Sizes.ViewportMargin,maxX/2)local
-marginY=math.min(Theme.Sizes.ViewportMargin,maxY/2)return Vector2.new(math.
-clamp(position.X,marginX,maxX-marginX),math.clamp(position.Y,marginY,maxY-
-marginY))end function Library:_BindLauncher()local button=self.MobileLauncher
-local function matches(input:InputObject,drag:any):boolean return input==drag.
-Input or(drag.Input.UserInputType==Enum.UserInputType.MouseButton1 and input.
-UserInputType==Enum.UserInputType.MouseMovement)end local function update(input:
-InputObject)local drag=self._launcherDrag if not drag then return end local
-delta=Vector2.new(input.Position.X,input.Position.Y)-drag.Origin if not drag.
-Moved and delta.Magnitude<6 then return end drag.Moved=true self.
-_launcherSuppressClick=true local position=self:_ClampLauncher(drag.Position+
-delta)drag.Target=position end self:_Connect(button.InputBegan,function(input:
-InputObject)if(self._launcherDrag and not self._launcherDrag.Released)or not
-button.Visible or self._destroyed then return end if input.UserInputType~=Enum.
-UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch
-then return end self._launcherSuppressClick=false local viewport=self.Root.
-AbsoluteSize local position=button.Position local origin=Vector2.new(position.X.
-Scale*viewport.X+position.X.Offset,position.Y.Scale*viewport.Y+position.Y.Offset
-)self._launcherDrag={Input=input,Origin=Vector2.new(input.Position.X,input.
-Position.Y),Position=origin,Current=origin,Target=origin,Moved=false}end)self:
-_Connect(UserInputService.InputChanged,function(input:InputObject)local drag=
-self._launcherDrag if drag and not drag.Released and matches(input,drag)then
-update(input)end end)self:_Connect(UserInputService.InputEnded,function(input:
+=self._visible~=visible self._visible=visible if visible then self:_UpdateMouse(
+)else self:_ReleaseMouse(true)end if not visible then self.PopoverLayer.Visible=
+false self.ModalLayer.Visible=false end if not changed then return end if
+visible then self.WindowHost.Visible=true elseif not self.WindowHost.Visible
+then self.Window.GroupTransparency=1 self.WindowShadow.GroupTransparency=1 self.
+WindowAnimationScale.Scale=0.96 return end self:_Animate(self.
+WindowAnimationScale,Theme.Motion.Window,{Scale=visible and 1 or 0.96})self:
+_Animate(self.WindowShadow,Theme.Motion.Window,{GroupTransparency=visible and 0
+or 1})self:_Animate(self.Window,Theme.Motion.Window,{GroupTransparency=visible
+and 0 or 1},function()if not self._visible then self.WindowHost.Visible=false
+end end)end function Library:Toggle()self:SetVisible(not self._visible)end
+function Library:_ClampLauncher(position:Vector2):Vector2 local viewport=self.
+Root.AbsoluteSize local size=self.MobileLauncher.AbsoluteSize local maxX=math.
+max(0,viewport.X-size.X)local maxY=math.max(0,viewport.Y-size.Y)local marginX=
+math.min(Theme.Sizes.ViewportMargin,maxX/2)local marginY=math.min(Theme.Sizes.
+ViewportMargin,maxY/2)return Vector2.new(math.clamp(position.X,marginX,maxX-
+marginX),math.clamp(position.Y,marginY,maxY-marginY))end function Library:
+_BindLauncher()local button=self.MobileLauncher local function matches(input:
+InputObject,drag:any):boolean return input==drag.Input or(drag.Input.
+UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.
+UserInputType.MouseMovement)end local function update(input:InputObject)local
+drag=self._launcherDrag if not drag then return end local delta=Vector2.new(
+input.Position.X,input.Position.Y)-drag.Origin if not drag.Moved and delta.
+Magnitude<6 then return end drag.Moved=true self._launcherSuppressClick=true
+local position=self:_ClampLauncher(drag.Position+delta)drag.Target=position end
+self:_Connect(button.InputBegan,function(input:InputObject)if(self._launcherDrag
+and not self._launcherDrag.Released)or not button.Visible or self._destroyed
+then return end if input.UserInputType~=Enum.UserInputType.MouseButton1 and
+input.UserInputType~=Enum.UserInputType.Touch then return end self.
+_launcherSuppressClick=false local viewport=self.Root.AbsoluteSize local
+position=button.Position local origin=Vector2.new(position.X.Scale*viewport.X+
+position.X.Offset,position.Y.Scale*viewport.Y+position.Y.Offset)self.
+_launcherDrag={Input=input,Origin=Vector2.new(input.Position.X,input.Position.Y)
+,Position=origin,Current=origin,Target=origin,Moved=false}end)self:_Connect(
+UserInputService.InputChanged,function(input:InputObject)local drag=self.
+_launcherDrag if drag and not drag.Released and matches(input,drag)then update(
+input)end end)self:_Connect(UserInputService.InputEnded,function(input:
 InputObject)local drag=self._launcherDrag if drag and(input==drag.Input or(drag.
 Input.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==
 Enum.UserInputType.MouseButton1))then update(input)drag.Released=true end end)
@@ -413,15 +430,15 @@ self.Gui.Parent=guiParent self:_Connect(self.Gui.Destroying,function()self:
 Destroy()end)self:_Connect(UserInputService:GetPropertyChangedSignal(
 'MouseEnabled'),function()self:_UpdateMouse()end)self:_Connect(self.Gui:
 GetPropertyChangedSignal('Enabled'),function()self:_UpdateMouse()end)self:
-_BindInteractions()self:_InitAdvancedLayers()self:_Connect(self.Root:
-GetPropertyChangedSignal('AbsoluteSize'),function()self:_ApplyLayout()end)self:
-_ApplyLayout()self:SetVisible(not self.TouchEnabled,self.TouchEnabled)self:
-_InitConfiguration(config.configuration)return self end function Library:
-CreateSidebar(config:{parent:Instance?}):any assert(type(config)=='table',
-'CreateSidebar expects a configuration table')local parent=config.parent assert(
-not self._destroyed,'Window destroyed')if self.Navigation then return{
-BrandHeader=self.BrandHeader,Navigation=self.Navigation,Account=self.Account}end
-local target=parent or self.Sidebar assert(target==self.Sidebar,
+_BindInteractions()self:_BindCameraDrag()self:_InitAdvancedLayers()self:
+_Connect(self.Root:GetPropertyChangedSignal('AbsoluteSize'),function()self:
+_ApplyLayout()end)self:_ApplyLayout()self:SetVisible(not self.TouchEnabled,self.
+TouchEnabled)self:_InitConfiguration(config.configuration)return self end
+function Library:CreateSidebar(config:{parent:Instance?}):any assert(type(config
+)=='table','CreateSidebar expects a configuration table')local parent=config.
+parent assert(not self._destroyed,'Window destroyed')if self.Navigation then
+return{BrandHeader=self.BrandHeader,Navigation=self.Navigation,Account=self.
+Account}end local target=parent or self.Sidebar assert(target==self.Sidebar,
 'CreateSidebar expects window.Sidebar')self.BrandHeader=frame('BrandHeader',
 target,UDim2.new(1,0,0,Theme.Sizes.HeaderHeight))self.BrandTitle=label(self.
 BrandHeader,'Title',self.Title,14,'Text',UDim2.new(1,-48,0,30),UDim2.fromOffset(
