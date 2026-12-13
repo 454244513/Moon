@@ -1,4 +1,59 @@
-return{['zh-cn']={['Could not stow the fishing rod']=
+return{['zh-cn']={["Olivia's Dream"]=
+'\u{5965}\u{8389}\u{7ef4}\u{5a05}\u{7684}\u{68a6}\u{60f3}',['Olivia']=
+'\u{5965}\u{8389}\u{7ef4}\u{5a05}',['Venom Maw']=
+'\u{6bd2}\u{7259}\u{5de8}\u{53e3}',['Mycotide Serpent']=
+'\u{83cc}\u{6f6e}\u{5de8}\u{86c7}',['Toxic-Proof Raft']=
+'\u{9632}\u{6bd2}\u{6728}\u{7b4f}',['Toxic Grove']=
+'\u{5267}\u{6bd2}\u{6797}\u{5730}',['Toxic Boil']='\u{6bd2}\u{6cb8}\u{6c60}',[
+'Olivia quest data unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{5965}\u{8389}\u{7ef4}\u{5a05}\u{4efb}\u{52a1}\u{6570}\u{636e}'
+,['Quest completed | Toxic-Proof Raft unlocked']=
+'\u{4efb}\u{52a1}\u{5df2}\u{5b8c}\u{6210} | \u{5df2}\u{89e3}\u{9501}\u{9632}\u{6bd2}\u{6728}\u{7b4f}'
+,['Waiting for Toxic-Proof Raft reward']=
+'\u{7b49}\u{5f85}\u{9632}\u{6bd2}\u{6728}\u{7b4f}\u{5956}\u{52b1}\u{5230}\u{8d26}'
+,['Quest fish inventory unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{4efb}\u{52a1}\u{9c7c}\u{80cc}\u{5305}\u{6570}\u{636e}'
+,['Quest fish 1/1 | Return to Olivia']=
+'\u{4efb}\u{52a1}\u{9c7c} 1/1 | \u{8fd4}\u{56de}\u{5965}\u{8389}\u{7ef4}\u{5a05}\u{5904}\u{4ea4}\u{4ed8}'
+,['Quest fish 0/1 | Venom Maw or Mycotide Serpent']=
+'\u{4efb}\u{52a1}\u{9c7c} 0/1 | \u{6bd2}\u{7259}\u{5de8}\u{53e3}\u{6216}\u{83cc}\u{6f6e}\u{5de8}\u{86c7}'
+,['Native quest interface unavailable']=
+'\u{539f}\u{751f}\u{4efb}\u{52a1}\u{63a5}\u{53e3}\u{4e0d}\u{53ef}\u{7528}',[
+'Quest cancelled']='\u{4efb}\u{52a1}\u{5df2}\u{53d6}\u{6d88}',[
+'Could not equip the quest fish']=
+'\u{65e0}\u{6cd5}\u{624b}\u{6301}\u{4efb}\u{52a1}\u{9c7c}',[
+'Returning quest fish to Olivia']=
+'\u{6b63}\u{5728}\u{8fd4}\u{56de}\u{5965}\u{8389}\u{7ef4}\u{5a05}\u{5904}\u{4ea4}\u{4ed8}\u{4efb}\u{52a1}\u{9c7c}'
+,['Olivia is not streamed in']=
+'\u{5965}\u{8389}\u{7ef4}\u{5a05}\u{5c1a}\u{672a}\u{52a0}\u{8f7d}',[
+'Native Olivia dialogue unavailable']=
+'\u{5965}\u{8389}\u{7ef4}\u{5a05}\u{539f}\u{751f}\u{5bf9}\u{8bdd}\u{4e0d}\u{53ef}\u{7528}'
+,['Keep the quest fish equipped until delivery']=
+'\u{4ea4}\u{4ed8}\u{524d}\u{8bf7}\u{4fdd}\u{6301}\u{624b}\u{6301}\u{4efb}\u{52a1}\u{9c7c}'
+,['Quest cancelled or quest fish unequipped']=
+'\u{4efb}\u{52a1}\u{5df2}\u{53d6}\u{6d88}\u{6216}\u{4efb}\u{52a1}\u{9c7c}\u{5df2}\u{5378}\u{4e0b}'
+,['Native fishing equipment unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{539f}\u{751f}\u{9493}\u{9c7c}\u{88c5}\u{5907}\u{6570}\u{636e}'
+,[ [[A rod with at least 150 Durability is required; Invincible also qualifies]]
+]=
+'\u{9700}\u{8981}\u{8010}\u{4e45}\u{81f3}\u{5c11} 150 \u{7684}\u{9c7c}\u{7aff}\u{ff1b}\u{65e0}\u{654c}\u{9644}\u{9b54}\u{540c}\u{6837}\u{9002}\u{7528}'
+,['No safe fishing bank found for Toxic Boil']=
+'\u{672a}\u{627e}\u{5230}\u{6bd2}\u{6cb8}\u{6c60}\u{9644}\u{8fd1}\u{7684}\u{5b89}\u{5168}\u{5cb8}\u{8fb9}\u{9493}\u{70b9}'
+,['Required fishing rod equip rejected']=
+'\u{4efb}\u{52a1}\u{6240}\u{9700}\u{9c7c}\u{7aff}\u{88c5}\u{5907}\u{8bf7}\u{6c42}\u{88ab}\u{62d2}\u{7edd}'
+,['Could not equip the required fishing rod: %s']=
+'\u{65e0}\u{6cd5}\u{88c5}\u{5907}\u{4efb}\u{52a1}\u{6240}\u{9700}\u{9c7c}\u{7aff}\u{ff1a}%s'
+,['Fishing rod no longer meets Toxic Grove requirements']=
+'\u{9c7c}\u{7aff}\u{5df2}\u{4e0d}\u{518d}\u{6ee1}\u{8db3}\u{5267}\u{6bd2}\u{6797}\u{5730}\u{8981}\u{6c42}'
+,['Quest fish 0/1 | Finishing the current cast']=
+'\u{4efb}\u{52a1}\u{9c7c} 0/1 | \u{7b49}\u{5f85}\u{672c}\u{6b21}\u{629b}\u{7aff}\u{7ed3}\u{675f}'
+,['Quest fish 0/1 | Waiting for Toxic Boil']=
+'\u{4efb}\u{52a1}\u{9c7c} 0/1 | \u{7b49}\u{5f85}\u{6bd2}\u{6cb8}\u{6c60}\u{51fa}\u{73b0}'
+,['Could not equip the required fishing rod']=
+'\u{65e0}\u{6cd5}\u{88c5}\u{5907}\u{4efb}\u{52a1}\u{6240}\u{9700}\u{9c7c}\u{7aff}'
+,['Quest fish 0/1 | Fishing Toxic Boil']=
+'\u{4efb}\u{52a1}\u{9c7c} 0/1 | \u{6b63}\u{5728}\u{6bd2}\u{6cb8}\u{6c60}\u{9493}\u{9c7c}'
+,['Could not stow the fishing rod']=
 '\u{65e0}\u{6cd5}\u{6536}\u{8d77}\u{9c7c}\u{7aff}',[
 [[Amulet pickup prompt unavailable; verify the quest is accepted]] ]=
 '\u{62a4}\u{7b26}\u{62fe}\u{53d6}\u{63d0}\u{793a}\u{4e0d}\u{53ef}\u{7528}\u{ff0c}\u{8bf7}\u{786e}\u{8ba4}\u{5df2}\u{63a5}\u{53d6}\u{4efb}\u{52a1}'
