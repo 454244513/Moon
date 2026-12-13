@@ -539,4 +539,61 @@ return{['zh-cn']={['Underground Music Venue']=
 'Quality_Bait_Crate']='\u{4f18}\u{8d28}\u{9c7c}\u{9975}\u{7bb1}',['Crab_Cage']=
 '\u{87f9}\u{7b3c}',['GPS']='\u{5b9a}\u{4f4d}\u{4eea}',['Basic_Diving_Gear']=
 '\u{57fa}\u{7840}\u{6f5c}\u{6c34}\u{88c5}\u{5907}',['Fish_Radar']=
-'\u{9c7c}\u{7c7b}\u{96f7}\u{8fbe}'}}
+'\u{9c7c}\u{7c7b}\u{96f7}\u{8fbe}',["Pinion's Aria: Stage %d/6 | %s | %s"]=
+"Pinion's Aria\u{ff1a}\u{9636}\u{6bb5} %d/6 | %s | %s",[
+'Pinion quest data unavailable']=
+"Pinion's Aria \u{4efb}\u{52a1}\u{6570}\u{636e}\u{4e0d}\u{53ef}\u{7528}",[
+'Pinion quest objectives unavailable']=
+"Pinion's Aria \u{5f53}\u{524d}\u{4efb}\u{52a1}\u{76ee}\u{6807}\u{4e0d}\u{53ef}\u{7528}"
+,['Talking to Mysterious Songstress']=
+'\u{6b63}\u{5728}\u{4e0e}\u{795e}\u{79d8}\u{6b4c}\u{59ec}\u{4ea4}\u{8c08}',[
+'Mysterious Songstress interaction unavailable']=
+'\u{795e}\u{79d8}\u{6b4c}\u{59ec}\u{4ea4}\u{4e92}\u{4e0d}\u{53ef}\u{7528}',[
+'Pinion delivery item changed']=
+'\u{4efb}\u{52a1}\u{4ea4}\u{4ed8}\u{7269}\u{54c1}\u{5df2}\u{53d8}\u{5316}',[
+'Songstress dialogue was rejected']=
+'\u{6b4c}\u{59ec}\u{5bf9}\u{8bdd}\u{8bf7}\u{6c42}\u{88ab}\u{62d2}\u{7edd}',[
+[[Own a Heavenly mutation rod with at least 160 Line Distance before catching the dove]]
+]=
+'\u{6355}\u{6349}\u{9e3d}\u{5b50}\u{524d}\u{9700}\u{8981}\u{5df2}\u{6709}\u{80fd}\u{4ea7}\u{51fa} Heavenly \u{53d8}\u{5f02}\u{4e14}\u{9c7c}\u{7ebf}\u{957f}\u{5ea6}\u{81f3}\u{5c11} 160 \u{7684}\u{9c7c}\u{7aff}'
+,['Another player is using the owned boat']=
+'\u{5176}\u{4ed6}\u{73a9}\u{5bb6}\u{6b63}\u{5728}\u{4f7f}\u{7528}\u{8fd9}\u{8258}\u{8239}'
+,["No clear fishing bank within the rod's line distance"]=
+'\u{9c7c}\u{7ebf}\u{8303}\u{56f4}\u{5185}\u{6ca1}\u{6709}\u{65e0}\u{906e}\u{6321}\u{7684}\u{53ef}\u{9493}\u{5cb8}\u{8fb9}'
+,['Fishing for a musical fish in Crystal Cove']=
+'\u{6b63}\u{5728}\u{6c34}\u{6676}\u{6e7e}\u{9493}\u{53d6}\u{97f3}\u{4e50}\u{9c7c}'
+,['Fishing for Heavenly Harmonic Dove']=
+'\u{6b63}\u{5728}\u{9493}\u{53d6} Heavenly Harmonic Dove',[
+'Crystal Cove practice | No missed notes']=
+'\u{6c34}\u{6676}\u{6e7e}\u{7ec3}\u{4e60} | \u{81ea}\u{52a8}\u{63a5}\u{53d6}\u{97f3}\u{7b26}'
+,['Final challenge | No missed notes or slashes']=
+'\u{6700}\u{7ec8}\u{6311}\u{6218} | \u{9700}\u{8981}\u{96f6}\u{6f0f}\u{97f3}\u{7b26}\u{4e14}\u{65e0}\u{523a}\u{51fb}'
+,['Pinion fishing zone unavailable']=
+'\u{4efb}\u{52a1}\u{9493}\u{9c7c}\u{533a}\u{57df}\u{4e0d}\u{53ef}\u{7528}',[
+[[Previous Megalodon totem use is unconfirmed; no additional totem used]] ]=
+'\u{4e0a}\u{6b21}\u{5de8}\u{9f7f}\u{9ca8}\u{56fe}\u{817e}\u{4f7f}\u{7528}\u{7ed3}\u{679c}\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{ff1b}\u{4e0d}\u{4f1a}\u{91cd}\u{590d}\u{4f7f}\u{7528}'
+,[ [[Waiting for Megalodon, Scylla, Leviathan or Colossal Dragon hunt]] ]=
+'\u{7b49}\u{5f85}\u{5de8}\u{9f7f}\u{9ca8}\u{3001}\u{65af}\u{5e93}\u{62c9}\u{3001}\u{5229}\u{7ef4}\u{5766}\u{6216}\u{5de8}\u{9f99}\u{72e9}\u{730e}'
+,['Megalodon Hunt Totem is not equipped']=
+'\u{5c1a}\u{672a}\u{88c5}\u{5907}\u{5de8}\u{9f7f}\u{9ca8}\u{72e9}\u{730e}\u{56fe}\u{817e}'
+,['Using Megalodon Hunt Totem | Waiting for the hunt']=
+'\u{6b63}\u{5728}\u{4f7f}\u{7528}\u{5de8}\u{9f7f}\u{9ca8}\u{72e9}\u{730e}\u{56fe}\u{817e} | \u{7b49}\u{5f85}\u{72e9}\u{730e}\u{751f}\u{6210}'
+,["Reach Level 424 before starting Pinion's Aria"]=
+"\u{9700}\u{8981}\u{8fbe}\u{5230} 424 \u{7ea7}\u{624d}\u{80fd}\u{5f00}\u{59cb} Pinion's Aria"
+,[
+[[Songstress did not advance the current quest; server confirmation required]] ]
+=
+'\u{6b4c}\u{59ec}\u{5c1a}\u{672a}\u{63a8}\u{8fdb}\u{5f53}\u{524d}\u{4efb}\u{52a1}\u{ff1b}\u{7b49}\u{5f85}\u{670d}\u{52a1}\u{5668}\u{786e}\u{8ba4}\u{5931}\u{8d25}'
+,['A musical fish is required for the performance']=
+'\u{6f14}\u{594f}\u{9700}\u{8981}\u{4e00}\u{6761}\u{97f3}\u{4e50}\u{9c7c}',[
+'Performing with a musical fish near Mysterious Songstress']=
+'\u{6b63}\u{5728}\u{795e}\u{79d8}\u{6b4c}\u{59ec}\u{9644}\u{8fd1}\u{4f7f}\u{7528}\u{97f3}\u{4e50}\u{9c7c}\u{6f14}\u{594f}'
+,['Travelling to Above the Clouds']=
+'\u{6b63}\u{5728}\u{524d}\u{5f80}\u{4e91}\u{7aef}\u{4e4b}\u{4e0a}',[
+'Reaching Above the Clouds was not confirmed']=
+'\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{5230}\u{8fbe}\u{4e91}\u{7aef}\u{4e4b}\u{4e0a}'
+,['Songstress performance was not confirmed']=
+'\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{6b4c}\u{59ec}\u{6f14}\u{594f}\u{4efb}\u{52a1}\u{5b8c}\u{6210}'
+,["Pinion's Aria unlocked | Restricted enchantment removed"]=
+"Pinion's Aria \u{5df2}\u{89e3}\u{9501} | Restricted \u{9650}\u{5236}\u{5df2}\u{89e3}\u{9664}"
+}}
