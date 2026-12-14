@@ -192,8 +192,12 @@ type(remove)=='function'then remove(object)end end local shaderStatus={State=
 'Unknown',Reason=''}local ShaderSurface={}ShaderSurface.__index=ShaderSurface
 local SHADER_PART_LIMIT=32 local SHADER_VERTEX=
 'struct Output { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };\nOutput main(uint id : SV_VertexID) {\n\tOutput o;\n\to.uv = float2((id << 1) & 2, id & 2);\n\to.position = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1);\n\treturn o;\n}\n'
+local shaderBodyFields={}for index=0,SHADER_PART_LIMIT-1 do shaderBodyFields[
+index+1]='row_major float4x4 body'..index..' : packoffset(c'..(index*4)..');'end
 local SHADER_PIXEL=
-'cbuffer Params : register(b0) { float time; float2 resolution; float2 mouse; };\ncbuffer User : register(b1) {\n\tfloat4 bodies[128];\n\tfloat4 projection;\n\tfloat3 tint; float opacity;\n\tfloat3 rimTint; float rimOpacity;\n\tint bodyCount; int effect; float intensity; float speed;\n\tfloat nearPlane;\n};\nfloat4 main(float4 screen : SV_POSITION, float2 uv : TEXCOORD0) : SV_TARGET {\n\tfloat3 ray = normalize(float3((screen.x - projection.x) / projection.z,\n\t\t(projection.y - screen.y) / projection.w, -1));\n\tfloat closest = 1e20;\n\tfloat3 normal = float3(0, 0, 1);\n\t[loop] for (int i = 0; i < bodyCount; ++i) {\n\t\tfloat4 center = bodies[i * 4];\n\t\tfloat4 ax = bodies[i * 4 + 1], ay = bodies[i * 4 + 2], az = bodies[i * 4 + 3];\n\t\tfloat3 halfSize = max(float3(ax.w, ay.w, az.w), 0.001);\n\t\tfloat3 origin = -float3(dot(center.xyz, ax.xyz), dot(center.xyz, ay.xyz), dot(center.xyz, az.xyz));\n\t\tfloat3 direction = float3(dot(ray, ax.xyz), dot(ray, ay.xyz), dot(ray, az.xyz));\n\t\tfloat enter, leave;\n\t\tfloat3 localNormal;\n\t\tif (center.w > 0.5) {\n\t\t\tfloat3 o = origin / halfSize, d = direction / halfSize;\n\t\t\tfloat a = dot(d, d), b = dot(o, d), c = dot(o, o) - 1;\n\t\t\tfloat discriminant = b * b - a * c;\n\t\t\tif (discriminant < 0) continue;\n\t\t\tfloat root = sqrt(discriminant);\n\t\t\tenter = (-b - root) / a; leave = (-b + root) / a;\n\t\t\tlocalNormal = (origin + direction * max(enter, 0)) / (halfSize * halfSize);\n\t\t} else {\n\t\t\tfloat3 safeDirection = float3(direction.x < 0 ? -1 : 1,\n\t\t\t\tdirection.y < 0 ? -1 : 1, direction.z < 0 ? -1 : 1) * max(abs(direction), 0.000001);\n\t\t\tfloat3 a = (-halfSize - origin) / safeDirection, b = (halfSize - origin) / safeDirection;\n\t\t\tfloat3 low = min(a, b), high = max(a, b);\n\t\t\tenter = max(max(low.x, low.y), low.z); leave = min(min(high.x, high.y), high.z);\n\t\t\tlocalNormal = (low.x >= low.y && low.x >= low.z) ? float3(-sign(direction.x), 0, 0)\n\t\t\t\t: ((low.y >= low.z) ? float3(0, -sign(direction.y), 0) : float3(0, 0, -sign(direction.z)));\n\t\t}\n\t\tfloat hit = max(enter, nearPlane / max(-ray.z, 0.000001));\n\t\tif (leave < hit || hit >= closest) continue;\n\t\tclosest = hit;\n\t\tnormal = normalize(ax.xyz * localNormal.x + ay.xyz * localNormal.y + az.xyz * localNormal.z);\n\t}\n\tif (closest >= 1e19) discard;\n\tfloat rim = pow(1 - saturate(abs(dot(normal, ray))), 2);\n\tfloat animation = 1;\n\tif (effect == 1) animation = 0.65 + 0.35 * sin(time * speed * 2.5);\n\tif (effect == 2) animation = 0.65 + 0.35 * sin(screen.y * 0.12 - time * speed * 6);\n\tfloat glow = intensity * (rim * 0.8 + animation * 0.35);\n\tfloat rimMix = saturate(rim * intensity);\n\tfloat alpha = lerp(opacity, rimOpacity, rimMix);\n\treturn float4(saturate(lerp(tint * (0.7 + glow) + rimTint * animation * intensity * 0.2, rimTint, rimMix)), alpha);\n}\n'
+'cbuffer Params : register(b0) { float time; float2 resolution; float2 mouse; };\ncbuffer User : register(b1) {\n\t'
+..table.concat(shaderBodyFields,'\n')..
+'\tfloat4 packed[128] : packoffset(c0);\n\tfloat4 projection : packoffset(c128);\n\tfloat4 drawRect : packoffset(c129);\n\tfloat3 tint : packoffset(c130); float opacity : packoffset(c130.w);\n\tfloat3 rimTint : packoffset(c131); float rimOpacity : packoffset(c131.w);\n\tint bodyCount : packoffset(c132); int effect : packoffset(c132.y); float intensity : packoffset(c132.z); float speed : packoffset(c132.w);\n\tfloat nearPlane : packoffset(c133);\n};\nfloat4x4 bodyAt(int index) {\n\treturn float4x4(packed[index * 4], packed[index * 4 + 1], packed[index * 4 + 2], packed[index * 4 + 3]);\n}\nfloat4 main(float4 screen : SV_POSITION, float2 uv : TEXCOORD0) : SV_TARGET {\n\tfloat2 pixel = drawRect.xy + uv * drawRect.zw;\n\tfloat3 ray = normalize(float3((pixel.x - projection.x) / projection.z,\n\t\t(projection.y - pixel.y) / projection.w, -1));\n\tfloat closest = 1e20;\n\tfloat3 normal = float3(0, 0, 1);\n\t[loop] for (int i = 0; i < bodyCount; ++i) {\n\t\tfloat4x4 body = bodyAt(i);\n\t\tfloat4 center = body[0];\n\t\tfloat4 ax = body[1], ay = body[2], az = body[3];\n\t\tfloat3 halfSize = max(float3(ax.w, ay.w, az.w), 0.001);\n\t\tfloat3 origin = -float3(dot(center.xyz, ax.xyz), dot(center.xyz, ay.xyz), dot(center.xyz, az.xyz));\n\t\tfloat3 direction = float3(dot(ray, ax.xyz), dot(ray, ay.xyz), dot(ray, az.xyz));\n\t\tfloat enter, leave;\n\t\tfloat3 localNormal;\n\t\tif (center.w > 0.5) {\n\t\t\tfloat3 o = origin / halfSize, d = direction / halfSize;\n\t\t\tfloat a = dot(d, d), b = dot(o, d), c = dot(o, o) - 1;\n\t\t\tfloat discriminant = b * b - a * c;\n\t\t\tif (discriminant < 0) continue;\n\t\t\tfloat root = sqrt(discriminant);\n\t\t\tenter = (-b - root) / a; leave = (-b + root) / a;\n\t\t\tlocalNormal = (origin + direction * max(enter, 0)) / (halfSize * halfSize);\n\t\t} else {\n\t\t\tfloat3 safeDirection = float3(direction.x < 0 ? -1 : 1,\n\t\t\t\tdirection.y < 0 ? -1 : 1, direction.z < 0 ? -1 : 1) * max(abs(direction), 0.000001);\n\t\t\tfloat3 a = (-halfSize - origin) / safeDirection, b = (halfSize - origin) / safeDirection;\n\t\t\tfloat3 low = min(a, b), high = max(a, b);\n\t\t\tenter = max(max(low.x, low.y), low.z); leave = min(min(high.x, high.y), high.z);\n\t\t\tlocalNormal = (low.x >= low.y && low.x >= low.z) ? float3(-sign(direction.x), 0, 0)\n\t\t\t\t: ((low.y >= low.z) ? float3(0, -sign(direction.y), 0) : float3(0, 0, -sign(direction.z)));\n\t\t}\n\t\tfloat hit = max(enter, nearPlane / max(-ray.z, 0.000001));\n\t\tif (leave < hit || hit >= closest) continue;\n\t\tclosest = hit;\n\t\tnormal = normalize(ax.xyz * localNormal.x + ay.xyz * localNormal.y + az.xyz * localNormal.z);\n\t}\n\tif (closest >= 1e19) discard;\n\tfloat rim = pow(1 - saturate(abs(dot(normal, ray))), 2);\n\tfloat animation = 1;\n\tif (effect == 1) animation = 0.65 + 0.35 * sin(time * speed * 2.5);\n\tif (effect == 2) animation = 0.65 + 0.35 * sin(pixel.y * 0.12 - time * speed * 6);\n\tfloat glow = intensity * (rim * 0.8 + animation * 0.35);\n\tfloat rimMix = saturate(rim * intensity);\n\tfloat alpha = lerp(opacity, rimOpacity, rimMix);\n\treturn float4(saturate(lerp(tint * (0.7 + glow) + rimTint * animation * intensity * 0.2, rimTint, rimMix)), alpha);\n}\n'
 local function shaderFailed(issue)shaderStatus.State=if shaderStatus.State==
 'Supported'then'Failed'else'Unsupported'shaderStatus.Reason=tostring(issue)end
 function ESP.GetShaderStatus()return table.clone(shaderStatus)end function ESP.
@@ -203,38 +207,39 @@ pcall(function()object=Drawing.new('Shader')object.Visible=false object.Position
 ,object.Size=Vector2.new(0,0),Vector2.new(1,1)if type(object.Create)~='function'
 or type(object.Set)~='function'or type(object.Remove or object.Destroy)~=
 'function'then error('Shader methods are unavailable',0)end object.Vertex,object
-.Pixel=SHADER_VERTEX,SHADER_PIXEL object:Create()object:Set('bodies',table.
-create(SHADER_PART_LIMIT*16,0))object:Set('bodyCount',0)end)if not ok then if
-object then pcall(removeDrawing,object)end shaderFailed(issue)return nil,
-shaderStatus.Reason end shaderStatus.State,shaderStatus.Reason='Supported',''
-return setmetatable({Object=object,_values={},_bodies={},Deleted=false},
-ShaderSurface)end function ShaderSurface:_set(name,value)if type(value)=='table'
-then local previous=self._values[name]local same=previous~=nil and#previous==#
-value if same then for i,field in ipairs(value)do if previous[i]~=field then
-same=false break end end end if not same then self.Object:Set(name,value)self.
-_values[name]=table.clone(value)end return end if self._values[name]~=value then
-self.Object:Set(name,value)self._values[name]=value end end function
-ShaderSurface:Hide()if self.Deleted then return end local ok,issue=pcall(
-function()self.Object.Visible=false end)if not ok then shaderFailed(issue)self:
-Destroy()end end function ShaderSurface:Destroy()if self.Deleted then return end
-self.Deleted=true pcall(function()self.Object.Visible=false end)local ok,issue=
-pcall(removeDrawing,self.Object)if not ok then shaderFailed(issue)end table.
-clear(self._values)table.clear(self._bodies)end function ShaderSurface:Draw(
-bodies,count,projection,position,size,options,nearPlane)if self.Deleted or
-shaderStatus.State~='Supported'then self:Hide()return false end local ok,issue=
-pcall(function()if not finite(count)or count%1~=0 or count<0 or count>
-SHADER_PART_LIMIT or not finite(size.X)or not finite(size.Y)or size.X<=0 or size
-.Y<=0 or not finite(position.X)or not finite(position.Y)then error(
-'Invalid Shader frame',0)end if type(projection)~='table'or#projection~=4 then
-error('Invalid Shader projection',0)end for _,field in ipairs(projection)do if
-not finite(field)then error('Invalid Shader projection',0)end end if projection[
-3]<=0 or projection[4]<=0 then error('Invalid Shader focal length',0)end if
-count==0 then self.Object.Visible=false return end local changed=#self._bodies~=
-count*16 for i=1,count*16 do local value=bodies[i]if not finite(value)then
-error('Invalid Shader body',0)end if self._bodies[i]~=value then changed=true
-self._bodies[i]=value end end if changed then for i=#self._bodies,count*16+1,-1
-do self._bodies[i]=nil end self.Object:Set('bodies',self._bodies)end self:_set(
-'bodyCount',count)self:_set('projection',projection)self:_set('tint',options.
+.Pixel=SHADER_VERTEX,SHADER_PIXEL object:Create()object:Set('body0',table.
+create(16,0))object:Set('bodyCount',0)end)if not ok then if object then pcall(
+removeDrawing,object)end shaderFailed(issue)return nil,shaderStatus.Reason end
+shaderStatus.State,shaderStatus.Reason='Supported',''return setmetatable({Object
+=object,_values={},_bodies={},Deleted=false},ShaderSurface)end function
+ShaderSurface:_set(name,value)if type(value)=='table'then local previous=self.
+_values[name]local same=previous~=nil and#previous==#value if same then for i,
+field in ipairs(value)do if previous[i]~=field then same=false break end end end
+if not same then self.Object:Set(name,value)self._values[name]=table.clone(value
+)end return end if self._values[name]~=value then self.Object:Set(name,value)
+self._values[name]=value end end function ShaderSurface:Hide()if self.Deleted
+then return end local ok,issue=pcall(function()self.Object.Visible=false end)if
+not ok then shaderFailed(issue)self:Destroy()end end function ShaderSurface:
+Destroy()if self.Deleted then return end self.Deleted=true pcall(function()self.
+Object.Visible=false end)local ok,issue=pcall(removeDrawing,self.Object)if not
+ok then shaderFailed(issue)end table.clear(self._values)table.clear(self._bodies
+)end function ShaderSurface:Draw(bodies,count,projection,position,size,options,
+nearPlane)if self.Deleted or shaderStatus.State~='Supported'then self:Hide()
+return false end local ok,issue=pcall(function()if not finite(count)or count%1~=
+0 or count<0 or count>SHADER_PART_LIMIT or not finite(size.X)or not finite(size.
+Y)or size.X<=0 or size.Y<=0 or not finite(position.X)or not finite(position.Y)
+then error('Invalid Shader frame',0)end if type(projection)~='table'or#
+projection~=4 then error('Invalid Shader projection',0)end for _,field in
+ipairs(projection)do if not finite(field)then error('Invalid Shader projection',
+0)end end if projection[3]<=0 or projection[4]<=0 then error(
+'Invalid Shader focal length',0)end if count==0 then self.Object.Visible=false
+return end for body=0,count-1 do local buffer=self._bodies[body+1]local changed=
+buffer==nil if not buffer then buffer={}self._bodies[body+1]=buffer end for
+field=1,16 do local value=bodies[body*16+field]if not finite(value)then error(
+'Invalid Shader body',0)end if buffer[field]~=value then changed=true buffer[
+field]=value end end if changed then self.Object:Set('body'..body,buffer)end end
+self:_set('bodyCount',count)self:_set('projection',projection)self:_set(
+'drawRect',{position.X,position.Y,size.X,size.Y})self:_set('tint',options.
 ChamsColor)self:_set('opacity',(1-options.ChamsTransparency)*(1-options.
 Transparency))self:_set('rimTint',options.ChamsOutlineColor)self:_set(
 'rimOpacity',(1-options.ChamsOutlineTransparency)*(1-options.Transparency))self:
@@ -247,58 +252,75 @@ self.Object.Visible=true end end)if not ok then shaderFailed(issue)self:Destroy(
 )return false end return true end function Renderer:_shaderNotice()if self.
 _shaderNotified then return end self._shaderNotified=true local callback=self.
 _options.OnShaderStatus if callback then pcall(callback,ESP.GetShaderStatus())
-end end function Renderer:_requestShader()if self._options.ChamsStyle~='Shader'
-or not self._options.ItemsSet.Chams then return end if shaderStatus.State==
-'Unknown'then local probe=ESP.CreateShaderSurface()if probe then probe:Destroy()
-end end if shaderStatus.State~='Supported'then self:_shaderNotice()end end
-function Entry:_releaseShader()if self._shaderSurface then self._shaderSurface:
-Destroy()self._shaderSurface=nil self._owner._stats.ShaderObjects-=1 end self.
-_shaderBodies=nil end function Entry:_shader(rootFrame)local owner,options=self.
-_owner,self._owner._options if shaderStatus.State~='Supported'then self:
-_releaseShader()owner:_shaderNotice()return false end local ok,drawn=pcall(
-function()if not self._shaderSurface then self._shaderSurface=ESP.
-CreateShaderSurface()if not self._shaderSurface then return false end owner.
-_stats.ShaderObjects+=1 end local data,count=self._shaderBodies or{},0 self.
-_shaderBodies=data local transform=owner._cameraFrame:ToObjectSpace(rootFrame)
-local root=self._root.CFrame local left,top,right,bottom=owner._width,owner.
-_height,0,0 for _,part in ipairs(self._parts)do if not self:_bodyPartValid(part)
-or part.Name=='HumanoidRootPart'or part.Transparency==1 then continue end if
-count>=SHADER_PART_LIMIT then error('Shader body limit exceeded',0)end local
-frame=transform*root:ToObjectSpace(part.CFrame)local x,y,z,xx,yx,zx,xy,yy,zy,xz,
-yz,zz=frame:GetComponents()local size,index=part.Size,count*16 local radius=size
-.Magnitude*0.5 local farDepth=-z+radius if farDepth<=owner._near then continue
-end local nearDepth=math.max(owner._near,-z-radius)left=math.min(left,owner._cx+
-math.min((x-radius)/nearDepth,(x-radius)/farDepth)*owner._fx)right=math.max(
-right,owner._cx+math.max((x+radius)/nearDepth,(x+radius)/farDepth)*owner._fx)top
-=math.min(top,owner._cy-math.max((y+radius)/nearDepth,(y+radius)/farDepth)*owner
-._fy)bottom=math.max(bottom,owner._cy-math.min((y-radius)/nearDepth,(y-radius)/
-farDepth)*owner._fy)data[index+1],data[index+2],data[index+3],data[index+4]=x,y,
-z,if part.Name=='Head'then 1 else 0 data[index+5],data[index+6],data[index+7],
-data[index+8]=xx,xy,xz,size.X*0.5 data[index+9],data[index+10],data[index+11],
-data[index+12]=yx,yy,yz,size.Y*0.5 data[index+13],data[index+14],data[index+15],
-data[index+16]=zx,zy,zz,size.Z*0.5 count+=1 end if count==0 then self.
-_shaderSurface:Hide()return true end left,top=math.max(0,math.floor(left)),math.
-max(0,math.floor(top))right,bottom=math.min(owner._width,math.ceil(right)),math.
-min(owner._height,math.ceil(bottom))if right<=left or bottom<=top then self.
-_shaderSurface:Hide()return true end return self._shaderSurface:Draw(data,count,
-{owner._cx,owner._cy,owner._fx,owner._fy},Vector2.new(left,top),Vector2.new(
-right-left,bottom-top),options,owner._near)end)if ok and drawn then self.
-_shaderFrame=owner._frame self:_releaseChams()return true end if not ok then
+end end function Renderer:_requestShader()if self._options.ChamsStyle=='Shader'
+and self._options.ItemsSet.Chams and(shaderStatus.State=='Unsupported'or
+shaderStatus.State=='Failed')then self:_shaderNotice()end end function Renderer:
+_acquireShader()local pool=self._shaderPool local surface=table.remove(pool)if
+surface then self._stats.PooledShaders-=1 return surface end if self.
+_shaderCompileFrame==self._frame then return nil end self._shaderCompileFrame=
+self._frame return ESP.CreateShaderSurface()end function Renderer:_recycleShader
+(surface)surface:Hide()if not surface.Deleted and shaderStatus.State==
+'Supported'and#self._shaderPool<64 and not self.Deleted then table.insert(self.
+_shaderPool,surface)self._stats.PooledShaders+=1 else surface:Destroy()end end
+function Renderer:_clearShaderPool()for _,surface in ipairs(self._shaderPool)do
+surface:Destroy()end table.clear(self._shaderPool)self._stats.PooledShaders=0
+end function Renderer:_warmShader()if self._options.ChamsStyle~='Shader'or not
+self._options.ItemsSet.Chams or shaderStatus.State~='Unknown'then return end
+local surface=self:_acquireShader()if surface then self:_recycleShader(surface)
+else self:_requestShader()end end function Entry:_releaseShader()if self.
+_shaderSurface then self._owner:_recycleShader(self._shaderSurface)self.
+_shaderSurface=nil self._owner._stats.ShaderObjects-=1 end self._shaderBodies=
+nil end function Entry:_shader(rootFrame)local owner,options=self._owner,self.
+_owner._options if shaderStatus.State=='Unknown'then return false end if
+shaderStatus.State~='Supported'then self:_releaseShader()owner:_shaderNotice()
+return false end local ok,drawn=pcall(function()if not self._shaderSurface then
+self._shaderSurface=owner:_acquireShader()if not self._shaderSurface then if
+shaderStatus.State=='Supported'then owner._stats.ShaderPending+=1 end return
+false end owner._stats.ShaderObjects+=1 end local data,count=self._shaderBodies
+or{},0 self._shaderBodies=data local transform=owner._cameraFrame:ToObjectSpace(
+rootFrame)local root=self._root.CFrame local left,top,right,bottom=owner._width,
+owner._height,0,0 for _,part in ipairs(self._parts)do if not self:
+_bodyPartValid(part)or part.Name=='HumanoidRootPart'or part.Transparency==1 then
+continue end if count>=SHADER_PART_LIMIT then error('Shader body limit exceeded'
+,0)end local frame=transform*root:ToObjectSpace(part.CFrame)local x,y,z,xx,yx,zx
+,xy,yy,zy,xz,yz,zz=frame:GetComponents()local size,index=part.Size,count*16
+local radius=size.Magnitude*0.5 local farDepth=-z+radius if farDepth<=owner.
+_near then continue end local nearDepth=math.max(owner._near,-z-radius)left=math
+.min(left,owner._cx+math.min((x-radius)/nearDepth,(x-radius)/farDepth)*owner._fx
+)right=math.max(right,owner._cx+math.max((x+radius)/nearDepth,(x+radius)/
+farDepth)*owner._fx)top=math.min(top,owner._cy-math.max((y+radius)/nearDepth,(y+
+radius)/farDepth)*owner._fy)bottom=math.max(bottom,owner._cy-math.min((y-radius)
+/nearDepth,(y-radius)/farDepth)*owner._fy)data[index+1],data[index+2],data[index
++3],data[index+4]=x,y,z,if part.Name=='Head'then 1 else 0 data[index+5],data[
+index+6],data[index+7],data[index+8]=xx,xy,xz,size.X*0.5 data[index+9],data[
+index+10],data[index+11],data[index+12]=yx,yy,yz,size.Y*0.5 data[index+13],data[
+index+14],data[index+15],data[index+16]=zx,zy,zz,size.Z*0.5 count+=1 end if
+count==0 then self._shaderSurface:Hide()return true end left,top=math.max(0,math
+.floor(left)),math.max(0,math.floor(top))right,bottom=math.min(owner._width,math
+.ceil(right)),math.min(owner._height,math.ceil(bottom))if right<=left or bottom
+<=top then self._shaderSurface:Hide()return true end local origin=owner.
+_viewportOrigin or Vector2.new(0,0)return self._shaderSurface:Draw(data,count,{
+owner._cx+origin.X,owner._cy+origin.Y,owner._fx,owner._fy},Vector2.new(left,top)
++origin,Vector2.new(right-left,bottom-top),options,owner._near)end)if ok and
+drawn then self._shaderFrame=owner._frame self:_releaseChams()return true end if
+ok and shaderStatus.State=='Supported'then return false end if not ok then
 shaderFailed(drawn)end for _,entry in ipairs(owner._entries)do entry:
 _releaseShader()end owner:_shaderNotice()return false end function Renderer:
 _purgeFailedShader()if shaderStatus.State~='Failed'and shaderStatus.State~=
 'Unsupported'then return end if self._shaderFailureSeen==shaderStatus.State then
-return end self._shaderFailureSeen=shaderStatus.State for _,entry in ipairs(self
-._entries)do entry:_releaseShader()end if self._options.ChamsStyle=='Shader'and
-self._options.ItemsSet.Chams then self:_shaderNotice()end end function Renderer:
-_error(issue)self._stats.Errors+=1 self._stats.LastError=tostring(issue)end
-function Renderer:_set(record,key,value)if record.Values[key]~=value then record
-.Object[key]=value record.Values[key]=value self._stats.PropertyWrites+=1 end
-end function Entry:_object(key,kind)local record=self._objects[key]if record
-then return record end local owner=self._owner local object=owner._drawing.new(
-kind)record={Object=object,Values={},Frame=-1}self._objects[key]=record owner.
-_stats.DrawingObjects+=1 owner._stats.CreatedDrawings+=1 owner:_set(record,
-'Visible',false)owner:_set(record,'ZIndex',if kind=='Text'then 4 else 2)if kind
+return end self._shaderFailureSeen=shaderStatus.State self:_clearShaderPool()for
+_,entry in ipairs(self._entries)do entry:_releaseShader()end if self._options.
+ChamsStyle=='Shader'and self._options.ItemsSet.Chams then self:_shaderNotice()
+end end function Renderer:_error(issue)self._stats.Errors+=1 self._stats.
+LastError=tostring(issue)end function Renderer:_set(record,key,value)if record.
+Screen and self._viewport and(key=='Position'or key=='From'or key=='To')then
+value=value+self._viewportOrigin end if record.Values[key]~=value then record.
+Object[key]=value record.Values[key]=value self._stats.PropertyWrites+=1 end end
+function Entry:_object(key,kind)local record=self._objects[key]if record then
+return record end local owner=self._owner local object=owner._drawing.new(kind)
+record={Object=object,Values={},Frame=-1,Screen=true}self._objects[key]=record
+owner._stats.DrawingObjects+=1 owner._stats.CreatedDrawings+=1 owner:_set(record
+,'Visible',false)owner:_set(record,'ZIndex',if kind=='Text'then 4 else 2)if kind
 =='Text'then owner:_set(record,'Center',true)owner:_set(record,'Outline',true)
 owner:_set(record,'OutlineColor',Color3.new(0,0,0))end return record end
 function Entry:_show(record,color,opacity)local owner=self._owner self._active[
@@ -517,52 +539,53 @@ record,'Visible',false)end end if not options.ItemsSet.Chams or options.
 ChamsStyle~=previous.ChamsStyle then entry:_releaseChams()entry:_releaseShader()
 end if entry._arrowLabel and not options.ItemsSet.Arrow then self:_set(entry.
 _arrowLabel,'Visible',false)end if#options.Items==0 then entry:_hide()end end
-end return true end function Renderer:_camera()local camera=self._workspace.
-CurrentCamera if not camera then return false end local viewport,frame=camera.
-ViewportSize,camera.CFrame if not finite(viewport.X)or not finite(viewport.Y)or
-viewport.X<2 or viewport.Y<2 then return false end self._width,self._height,self
-._cameraFrame=viewport.X,viewport.Y,frame self._cx,self._cy=viewport.X*0.5,
-viewport.Y*0.5 local calibration=camera:WorldToViewportPoint(frame:
-PointToWorldSpace(Vector3.new(1,1,-1)))self._fx,self._fy=calibration.X-self._cx,
-self._cy-calibration.Y if not finite(self._fx)or not finite(self._fy)or self._fx
-<=0 or self._fy<=0 then return false end self._planeX=math.sqrt(self._fx*self.
-_fx+self._cx*self._cx)self._planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy
-)local ok,near=pcall(function()return math.abs(camera.NearPlaneZ)end)self._near=
-if ok and finite(near)then math.max(0.01,near)else 0.1 return true end function
-Renderer:_project(x,y,depth)return self._cx+x*self._fx/depth,self._cy-y*self._fy
-/depth end function Entry:_projectBounds(rootFrame,relative)local owner=self.
-_owner relative=relative or owner._cameraFrame:ToObjectSpace(rootFrame)local
-minX,minY,maxX,maxY=math.huge,math.huge,-math.huge,-math.huge local clipped=
-false for index=1,8 do local point=relative:PointToWorldSpace(self._corners[
-index])if not vectorFinite(point)then return nil end self._cameraCorners[index]=
-point if-point.Z>=owner._near then local x,y=owner:_project(point.X,point.Y,-
-point.Z)minX,minY,maxX,maxY=math.min(minX,x),math.min(minY,y),math.max(maxX,x),
-math.max(maxY,y)else clipped=true end end if clipped then for _,edge in ipairs(
-EDGES)do local a,b=self._cameraCorners[edge[1] ],self._cameraCorners[edge[2] ]
-local da,db=-a.Z,-b.Z if(da<owner._near)~=(db<owner._near)then local t=(owner.
-_near-da)/(db-da)local x,y=owner:_project(a.X+(b.X-a.X)*t,a.Y+(b.Y-a.Y)*t,owner.
-_near)minX,minY,maxX,maxY=math.min(minX,x),math.min(minY,y),math.max(maxX,x),
-math.max(maxY,y)end end end if minX==math.huge or maxX<0 or maxY<0 or minX>owner
-._width or minY>owner._height then return nil end return math.clamp(minX,0,owner
-._width),math.clamp(minY,0,owner._height),math.clamp(maxX,0,owner._width),math.
-clamp(maxY,0,owner._height)end function Entry:_arrow(point,color)local owner,
-options=self._owner,self._owner._options if not options.ItemsSet.Arrow then
-return end local dx,dy=point.X*owner._fx,-point.Y*owner._fy local length=math.
-sqrt(dx*dx+dy*dy)if length<0.000001 then dx,dy,length=0,1,1 end dx,dy=dx/length,
-dy/length local distance=math.min(owner._width,owner._height)*0.5*options.
-ArrowRadius/100 local x,y=owner._cx+dx*distance,owner._cy+dy*distance if not
-owner._arrowGui then owner._arrowGui=Instance.new('ScreenGui')owner._arrowGui.
-Name=game:GetService('HttpService'):GenerateGUID(false)owner._arrowGui.
-IgnoreGuiInset=true owner._arrowGui.ResetOnSpawn=false owner._arrowGui.
-DisplayOrder=2147483646 owner._arrowGui.Parent=gethui()owner._arrowOrigin=
-Instance.new('Frame')owner._arrowOrigin.Name='ArrowOrigin'owner._arrowOrigin.
-BackgroundTransparency=1 owner._arrowOrigin.Size=UDim2.fromScale(1,1)owner.
-_arrowOrigin.Position=UDim2.fromOffset(0,0)owner._arrowOrigin.Parent=owner.
-_arrowGui end if not self._arrowLabel then self._arrowLabel={Object=Instance.
-new('TextLabel'),Values={},Frame=-1}local arrow=self._arrowLabel.Object arrow.
-Name,arrow.Text,arrow.BackgroundTransparency='OffscreenArrow','\u{25b2}',1 arrow
-.TextStrokeTransparency,arrow.AnchorPoint=0,Vector2.new(0.5,0.5)arrow.TextScaled
-,arrow.Font=true,Enum.Font.GothamBold arrow.Parent=owner._arrowOrigin owner.
+end return true end function Renderer:_camera()if self._viewport then return
+self:_viewportCamera()end local camera=self._workspace.CurrentCamera if not
+camera then return false end local viewport,frame=camera.ViewportSize,camera.
+CFrame if not finite(viewport.X)or not finite(viewport.Y)or viewport.X<2 or
+viewport.Y<2 then return false end self._width,self._height,self._cameraFrame=
+viewport.X,viewport.Y,frame self._cx,self._cy=viewport.X*0.5,viewport.Y*0.5
+local calibration=camera:WorldToViewportPoint(frame:PointToWorldSpace(Vector3.
+new(1,1,-1)))self._fx,self._fy=calibration.X-self._cx,self._cy-calibration.Y if
+not finite(self._fx)or not finite(self._fy)or self._fx<=0 or self._fy<=0 then
+return false end self._planeX=math.sqrt(self._fx*self._fx+self._cx*self._cx)self
+._planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy)local ok,near=pcall(
+function()return math.abs(camera.NearPlaneZ)end)self._near=if ok and finite(near
+)then math.max(0.01,near)else 0.1 return true end function Renderer:_project(x,y
+,depth)return self._cx+x*self._fx/depth,self._cy-y*self._fy/depth end function
+Entry:_projectBounds(rootFrame,relative)local owner=self._owner relative=
+relative or owner._cameraFrame:ToObjectSpace(rootFrame)local minX,minY,maxX,maxY
+=math.huge,math.huge,-math.huge,-math.huge local clipped=false for index=1,8 do
+local point=relative:PointToWorldSpace(self._corners[index])if not vectorFinite(
+point)then return nil end self._cameraCorners[index]=point if-point.Z>=owner.
+_near then local x,y=owner:_project(point.X,point.Y,-point.Z)minX,minY,maxX,maxY
+=math.min(minX,x),math.min(minY,y),math.max(maxX,x),math.max(maxY,y)else clipped
+=true end end if clipped then for _,edge in ipairs(EDGES)do local a,b=self.
+_cameraCorners[edge[1] ],self._cameraCorners[edge[2] ]local da,db=-a.Z,-b.Z if(
+da<owner._near)~=(db<owner._near)then local t=(owner._near-da)/(db-da)local x,y=
+owner:_project(a.X+(b.X-a.X)*t,a.Y+(b.Y-a.Y)*t,owner._near)minX,minY,maxX,maxY=
+math.min(minX,x),math.min(minY,y),math.max(maxX,x),math.max(maxY,y)end end end
+if minX==math.huge or maxX<0 or maxY<0 or minX>owner._width or minY>owner.
+_height then return nil end return math.clamp(minX,0,owner._width),math.clamp(
+minY,0,owner._height),math.clamp(maxX,0,owner._width),math.clamp(maxY,0,owner.
+_height)end function Entry:_arrow(point,color)local owner,options=self._owner,
+self._owner._options if not options.ItemsSet.Arrow then return end local dx,dy=
+point.X*owner._fx,-point.Y*owner._fy local length=math.sqrt(dx*dx+dy*dy)if
+length<0.000001 then dx,dy,length=0,1,1 end dx,dy=dx/length,dy/length local
+distance=math.min(owner._width,owner._height)*0.5*options.ArrowRadius/100 local
+x,y=owner._cx+dx*distance,owner._cy+dy*distance if not owner._arrowGui then
+owner._arrowGui=Instance.new('ScreenGui')owner._arrowGui.Name=game:GetService(
+'HttpService'):GenerateGUID(false)owner._arrowGui.IgnoreGuiInset=true owner.
+_arrowGui.ResetOnSpawn=false owner._arrowGui.DisplayOrder=2147483646 owner.
+_arrowGui.Parent=gethui()owner._arrowOrigin=Instance.new('Frame')owner.
+_arrowOrigin.Name='ArrowOrigin'owner._arrowOrigin.BackgroundTransparency=1 owner
+._arrowOrigin.Size=UDim2.fromScale(1,1)owner._arrowOrigin.Position=UDim2.
+fromOffset(0,0)owner._arrowOrigin.Parent=owner._arrowGui end if not self.
+_arrowLabel then self._arrowLabel={Object=Instance.new('TextLabel'),Values={},
+Frame=-1}local arrow=self._arrowLabel.Object arrow.Name,arrow.Text,arrow.
+BackgroundTransparency='OffscreenArrow','\u{25b2}',1 arrow.
+TextStrokeTransparency,arrow.AnchorPoint=0,Vector2.new(0.5,0.5)arrow.TextScaled,
+arrow.Font=true,Enum.Font.GothamBold arrow.Parent=owner._arrowOrigin owner.
 _stats.ArrowObjects+=1 end local arrow=self._arrowLabel local origin=owner.
 _arrowOrigin.AbsolutePosition owner:_set(arrow,'Position',UDim2.fromOffset(x-
 origin.X,y-origin.Y))owner:_set(arrow,'Size',UDim2.fromOffset(options.ArrowSize*
@@ -671,13 +694,16 @@ self._labelSizes.Health=if side=='Left'or side=='Right'then Vector2.new(3,bottom
 -top)else Vector2.new(right-left,3)else self:_measure('Health',if health then
 self._healthText else'',options.TextSize)end local box=self._box box.Left,box.
 Top,box.Right,box.Bottom=left,top,right,bottom ESP.LayoutLabels(box,self.
-_labelSizes,options.Layout,self._labelRects,options.LayoutOrder)for _,name in
-ipairs(LABELS)do local rect=self._labelRects[name]if not rect.Visible then
-continue end if name=='Health'and options.HealthMode=='Bar'then local gain=if
-options.HealthSmoothing==0 then 1 else 1-math.exp(-options.HealthSmoothing*dt)
-self._displayHealth=if self._displayHealth==nil then self._healthRatio else self
-._displayHealth+(self._healthRatio-self._displayHealth)*gain local ratio=math.
-clamp(self._displayHealth,0,1)local x,y=rect.X,rect.Y local alpha=1-options.
+_labelSizes,options.Layout,self._labelRects,options.LayoutOrder)if self.
+_labelDrag then local rect=self._labelRects[self._labelDrag.Name]if rect then
+rect.X=self._labelDrag.Position.X-rect.Width/2 rect.Y=self._labelDrag.Position.Y
+-rect.Height/2 end end for _,name in ipairs(LABELS)do local rect=self.
+_labelRects[name]if not rect.Visible then continue end if name=='Health'and
+options.HealthMode=='Bar'then local gain=if options.HealthSmoothing==0 then 1
+else 1-math.exp(-options.HealthSmoothing*dt)self._displayHealth=if self.
+_displayHealth==nil then self._healthRatio else self._displayHealth+(self.
+_healthRatio-self._displayHealth)*gain local ratio=math.clamp(self.
+_displayHealth,0,1)local x,y=rect.X,rect.Y local alpha=1-options.
 HealthTransparency self:_square('Health:back',x,y,rect.Width,rect.Height,Color3.
 new(0,0,0),true,alpha)if rect.Width==3 then self:_square('Health:bar',x+1,y+rect
 .Height*(1-ratio),1,rect.Height*ratio,options.HealthColor,true,alpha)else self:
@@ -733,20 +759,21 @@ start=='Left'or start=='TopLeft'or start=='BottomLeft'then x=0 elseif start==
 start=='Mouse'then local mouse=owner._input:GetMouseLocation()x,y=mouse.X,mouse.
 Y end self:_line('Tracer:line',x,y,middle,bottom,options.TracerColor,nil,1-
 options.TracerTransparency)end self:_finish()end function Renderer:_step(dt)if
-self.Deleted then return end self:_purgeFailedShader()if#self._entries==0 or#
-self._options.Items==0 then self._stats.VisibleEntries,self._stats.LastMs=0,0
-return end local started=os.clock()self._frame+=1 self._stats.VisibleEntries=0
-local ok,available=pcall(self._camera,self)if not ok then self:_error(available)
-end local now=os.clock()local delta=if finite(dt)then math.clamp(dt,0,1)else 0
-for index=#self._entries,1,-1 do local entry=self._entries[index]if entry and
-not entry.Deleted then if ok and available then local drawn,issue=pcall(entry.
-_draw,entry,now,delta)if not drawn then self:_error(issue)pcall(entry._hide,
-entry)end else pcall(entry._hide,entry)end end end local elapsed=(os.clock()-
-started)*1000 self._sampleIndex=self._sampleIndex%120+1 self._samples[self.
-_sampleIndex]=elapsed self._stats.LastMs=elapsed end function Renderer:GetStats(
-)local result=table.clone(self._stats)result.ShaderState=shaderStatus.State
-result.EffectiveChamsStyle=if self._options.ChamsStyle=='Shader'and shaderStatus
-.State=='Supported'then'Shader'else'Standard'local samples,sum=table.clone(self.
+self.Deleted or self._previewHidden then return end self._frame+=1 self._stats.
+ShaderPending=0 self:_warmShader()self:_purgeFailedShader()if#self._entries==0
+or#self._options.Items==0 then self._stats.VisibleEntries,self._stats.LastMs=0,0
+return end local started=os.clock()self._stats.VisibleEntries=0 local ok,
+available=pcall(self._camera,self)if not ok then self:_error(available)end local
+now=os.clock()local delta=if finite(dt)then math.clamp(dt,0,1)else 0 for index=#
+self._entries,1,-1 do local entry=self._entries[index]if entry and not entry.
+Deleted then if ok and available then local drawn,issue=pcall(entry._draw,entry,
+now,delta)if not drawn then self:_error(issue)pcall(entry._hide,entry)end else
+pcall(entry._hide,entry)end end end local elapsed=(os.clock()-started)*1000 self
+._sampleIndex=self._sampleIndex%120+1 self._samples[self._sampleIndex]=elapsed
+self._stats.LastMs=elapsed end function Renderer:GetStats()local result=table.
+clone(self._stats)result.ShaderState=shaderStatus.State result.
+EffectiveChamsStyle=if self._options.ChamsStyle=='Shader'and shaderStatus.State
+=='Supported'then'Shader'else'Standard'local samples,sum=table.clone(self.
 _samples),0 for _,value in ipairs(samples)do sum+=value end table.sort(samples)
 result.MeanMs=if#samples>0 then sum/#samples else 0 result.P95Ms=samples[math.
 max(1,math.ceil(#samples*0.95))]or 0 result.Samples=#samples result.Bindings=if
@@ -757,30 +784,59 @@ options.Colors)options.Layout=copyLayout(options.Layout)options.LayoutOrder=
 table.clone(options.LayoutOrder)for _,key in ipairs({'Targets','Items',
 'TracerTargets'})do options[key]=table.clone(options[key])options[key..'Set']=
 table.clone(options[key..'Set'])end return options end function Renderer:Clear()
-for index=#self._entries,1,-1 do self._entries[index]:Destroy()end if self.
-_folder then self._folder:Destroy()self._folder=nil end if self._arrowGui then
-self._arrowGui:Destroy()self._arrowGui=nil self._arrowOrigin=nil end self._stats
-.VisibleEntries=0 end function Renderer:Destroy()if self.Deleted then return end
-self.Deleted=true self._runService:UnbindFromRenderStep(self._binding)self:
-Clear()table.clear(self._samples)end function ESP.new(options)local settings,
-issue=copyOptions(defaultOptions(),options or{})if not settings then return nil,
-issue end if type(Drawing)~='table'or type(Drawing.new)~='function'then return
-nil,'Drawing API is required'end local probes={}local supported,failure=pcall(
-function()for _,kind in ipairs({'Line','Square','Text'})do local probe=Drawing.
-new(kind)table.insert(probes,probe)probe.Visible=false probe.Transparency=1 if
-type(probe.Remove or probe.Destroy)~='function'then error(
-'Drawing removal is unavailable',0)end end end)for _,probe in ipairs(probes)do
-pcall(removeDrawing,probe)end if not supported then return nil,
+for index=#self._entries,1,-1 do self._entries[index]:Destroy()end self:
+_clearShaderPool()if self._folder then self._folder:Destroy()self._folder=nil
+end if self._arrowGui then self._arrowGui:Destroy()self._arrowGui=nil self.
+_arrowOrigin=nil end self._stats.VisibleEntries=0 end function Renderer:Destroy(
+)if self.Deleted then return end self.Deleted=true self._runService:
+UnbindFromRenderStep(self._binding)self:Clear()table.clear(self._samples)end
+function ESP.newViewport(options,viewport,camera,world)if typeof(viewport)~=
+'Instance'or not viewport:IsA('ViewportFrame')or typeof(camera)~='Instance'or
+not camera:IsA('Camera')or typeof(world)~='Instance'or not world:IsA(
+'WorldModel')then return nil,'Invalid preview scene'end local renderer,issue=ESP
+.new(options)if not renderer then return nil,issue end renderer._viewport,
+renderer._previewCamera,renderer._workspace=viewport,camera,world renderer.
+_viewportOrigin=viewport.AbsolutePosition return renderer end function Renderer:
+_viewportCamera()local viewport=self._viewport local size,position=viewport.
+AbsoluteSize,viewport.AbsolutePosition local node=viewport while node do if node
+:IsA('GuiObject')and not node.Visible then return false end if node:IsA(
+'GuiObject')and node.ClipsDescendants then local start,bounds=node.
+AbsolutePosition,node.AbsoluteSize if position.X<start.X-1 or position.Y<start.Y
+-1 or position.X+size.X>start.X+bounds.X+1 or position.Y+size.Y>start.Y+bounds.Y
++1 then return false end end if node:IsA('ScreenGui')and not node.Enabled then
+return false end node=node.Parent end if size.X<2 or size.Y<2 then return false
+end self._viewportOrigin=position self._width,self._height=size.X,size.Y self.
+_cameraFrame=self._previewCamera.CFrame self._cx,self._cy=size.X*0.5,size.Y*0.5
+self._fy=size.Y/(2*math.tan(math.rad(self._previewCamera.FieldOfView)*0.5))self.
+_fx=self._fy self._planeX=math.sqrt(self._fx*self._fx+self._cx*self._cx)self.
+_planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy)self._near=0.1 return true
+end function Renderer:SetPreviewVisible(visible)if not self._viewport or self.
+Deleted then return end self._previewHidden=not visible if not visible then self
+._stats.VisibleEntries=0 for _,entry in ipairs(self._entries)do entry:_hide()end
+end end function Entry:SetLabelPosition(name,position)if position==nil then self
+._labelDrag=nil return true end if typeof(position)~='Vector2'or not table.find(
+LABELS,name)or not finite(position.X)or not finite(position.Y)then return false
+end self._labelDrag={Name=name,Position=position}return true end function Entry:
+GetLabelRects()local result={}for name,rect in pairs(self._labelRects)do result[
+name]=table.clone(rect)end return result,table.clone(self._box)end function ESP.
+new(options)local settings,issue=copyOptions(defaultOptions(),options or{})if
+not settings then return nil,issue end if type(Drawing)~='table'or type(Drawing.
+new)~='function'then return nil,'Drawing API is required'end local probes={}
+local supported,failure=pcall(function()for _,kind in ipairs({'Line','Square',
+'Text'})do local probe=Drawing.new(kind)table.insert(probes,probe)probe.Visible=
+false probe.Transparency=1 if type(probe.Remove or probe.Destroy)~='function'
+then error('Drawing removal is unavailable',0)end end end)for _,probe in ipairs(
+probes)do pcall(removeDrawing,probe)end if not supported then return nil,
 'Drawing initialization failed: '..tostring(failure)end local self=setmetatable(
 {_options=settings,_entries={},_models={},_samples={},_sampleIndex=0,
-_styleVersion=0,_frame=0,_drawing=Drawing,_workspace=game:GetService('Workspace'
-),_runService=game:GetService('RunService'),_input=game:GetService(
-'UserInputService'),_binding='MoonESP_'..game:GetService('HttpService'):
-GenerateGUID(false),Deleted=false,_stats={Entries=0,VisibleEntries=0,
-DrawingObjects=0,ChamsObjects=0,ShaderObjects=0,ArrowObjects=0,Connections=0,
-CreatedDrawings=0,RemovedDrawings=0,PropertyWrites=0,Errors=0,LastMs=0,LastError
-=''}},Renderer)local bound,bindIssue=pcall(function()self._runService:
-BindToRenderStep(self._binding,settings.RenderPriority,function(dt)self:_step(dt
-)end)end)if not bound then self.Deleted=true return nil,
-'Render binding failed: '..tostring(bindIssue)end self:_requestShader()return
-self end return ESP
+_styleVersion=0,_frame=0,_shaderPool={},_drawing=Drawing,_workspace=game:
+GetService('Workspace'),_runService=game:GetService('RunService'),_input=game:
+GetService('UserInputService'),_binding='MoonESP_'..game:GetService(
+'HttpService'):GenerateGUID(false),Deleted=false,_stats={Entries=0,
+VisibleEntries=0,DrawingObjects=0,ChamsObjects=0,ShaderObjects=0,PooledShaders=0
+,ShaderPending=0,ArrowObjects=0,Connections=0,CreatedDrawings=0,RemovedDrawings=
+0,PropertyWrites=0,Errors=0,LastMs=0,LastError=''}},Renderer)local bound,
+bindIssue=pcall(function()self._runService:BindToRenderStep(self._binding,
+settings.RenderPriority,function(dt)self:_step(dt)end)end)if not bound then self
+.Deleted=true return nil,'Render binding failed: '..tostring(bindIssue)end self:
+_requestShader()return self end return ESP
