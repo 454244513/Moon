@@ -116,141 +116,196 @@ return humanoid.Health,humanoid.MaxHealth end return nil end function ESP.
 GetWeapon(player)if not validPlayer(player)or not player.Character then return
 nil end local tool=player.Character:FindFirstChildOfClass('Tool')return if tool
 then tool.Name else nil end local nativeHealth,nativeWeapon,nativeTeam=ESP.
-GetHealth,ESP.GetWeapon,ESP.TeamCheck function Entry:_disconnectState()for _,
-connection in ipairs(self._stateConnections or{})do connection:Disconnect()self.
-_owner._stats.Connections-=1 end self._stateConnections={}end function Entry:
-_watchState()self:_disconnectState()local watched={}local function watch(object,
-property,rebuild)if not object then return end local keys=watched[object]if not
-keys then keys={}watched[object]=keys end if keys[property]then return end keys[
-property]=true local connection=object:GetPropertyChangedSignal(property):
-Connect(function()self._stateDirty=true if rebuild then self._watchDirty=true
-end end)table.insert(self._stateConnections,connection)self._owner._stats.
-Connections+=1 end local function character(model)if not model then return end
-local function changed(descendant)if descendant:IsA('Humanoid')or descendant:
-IsA('Tool')then self._stateDirty,self._watchDirty=true,true end end if model~=
-self.Model then for _,signal in ipairs({model.DescendantAdded,model.
-DescendantRemoving})do table.insert(self._stateConnections,signal:Connect(
-changed))self._owner._stats.Connections+=1 end end local humanoid=if model==self
-.Model and not self.Player then self._humanoid else model:FindFirstChildOfClass(
-'Humanoid')watch(humanoid,'Health')watch(humanoid,'MaxHealth')watch(model:
-FindFirstChildOfClass('Tool'),'Name')end watch(self.Model,'Name')if self.Player
-then watch(self.Player,'Character',true)watch(self.Player,'DisplayName')watch(
-self.Player,'Team')watch(self.Player,'Neutral')local localPlayer=game:
-GetService('Players').LocalPlayer watch(localPlayer,'Team')watch(localPlayer,
-'Neutral')character(self.Player.Character)else character(self.Model)end self.
-_watchDirty=false end local function removeDrawing(object)local remove=object.
-Remove or object.Destroy if type(remove)=='function'then remove(object)end end
-function Renderer:_error(issue)self._stats.Errors+=1 self._stats.LastError=
-tostring(issue)end function Renderer:_set(record,key,value)if record.Values[key]
-~=value then record.Object[key]=value record.Values[key]=value self._stats.
-PropertyWrites+=1 end end function Entry:_object(key,kind)local record=self.
-_objects[key]if record then return record end local owner=self._owner local
-object=owner._drawing.new(kind)record={Object=object,Values={},Frame=-1}self.
-_objects[key]=record owner._stats.DrawingObjects+=1 owner._stats.CreatedDrawings
-+=1 owner:_set(record,'Visible',false)owner:_set(record,'ZIndex',if kind=='Text'
-then 4 else 2)if kind=='Text'then owner:_set(record,'Center',true)owner:_set(
-record,'Outline',true)owner:_set(record,'OutlineColor',Color3.new(0,0,0))end
-return record end function Entry:_show(record,color,opacity)local owner=self.
-_owner self._active[record]=true record.Frame=owner._frame owner:_set(record,
-'Color',color)owner:_set(record,'Transparency',(1-owner._options.Transparency)*(
-opacity or 1))owner:_set(record,'Visible',true)end function Entry:_line(key,x0,
-y0,x1,y1,color,thickness,opacity)local owner=self._owner local width,height=
-owner._width,owner._height local dx,dy=x1-x0,y1-y0 local low,high=0,1 for axis=1
-,4 do local p,q if axis==1 then p,q=-dx,x0 elseif axis==2 then p,q=dx,width-x0
-elseif axis==3 then p,q=-dy,y0 else p,q=dy,height-y0 end if p==0 then if q<0
-then return end else local ratio=q/p if p<0 then low=math.max(low,ratio)else
-high=math.min(high,ratio)end if low>high then return end end end local line=self
-:_object(key,'Line')owner:_set(line,'From',Vector2.new(x0+dx*low,y0+dy*low))
-owner:_set(line,'To',Vector2.new(x0+dx*high,y0+dy*high))owner:_set(line,
-'Thickness',thickness or owner._options.Thickness)self:_show(line,color,opacity)
-end function Entry:_square(key,x,y,width,height,color,filled,opacity,thickness)
-if width<=0 or height<=0 then return end local owner=self._owner local square=
-self:_object(key,'Square')owner:_set(square,'Position',Vector2.new(x,y))owner:
-_set(square,'Size',Vector2.new(width,height))owner:_set(square,'Filled',filled)
-owner:_set(square,'Thickness',thickness or owner._options.Thickness)self:_show(
-square,color,opacity)end function Entry:_text(key,value,x,y,color,size,opacity)
-if value==''then return end local owner=self._owner local label=self:_object(key
-,'Text')owner:_set(label,'Position',Vector2.new(x,y))self:_show(label,color,
-opacity)end function Entry:_finish()local owner=self._owner for record in pairs(
-self._active)do if record.Frame~=owner._frame then owner:_set(record,'Visible',
-false)self._active[record]=nil end end end function Entry:_hide()for record in
-pairs(self._active)do self._owner:_set(record,'Visible',false)end table.clear(
-self._active)end function Entry:_releaseChams()for part,layers in pairs(self.
-_chamParts or{})do for _,record in ipairs(layers)do record.Object:Destroy()self.
-_active[record]=nil self._owner._stats.ChamsObjects-=1 end self._chamParts[part]
-=nil end end function Entry:_releaseGraphics()local owner=self._owner for key,
-record in pairs(self._objects)do local ok,issue=pcall(removeDrawing,record.
-Object)if not ok then owner:_error(issue)end owner._stats.DrawingObjects-=1
-owner._stats.RemovedDrawings+=1 self._objects[key]=nil end self:_releaseChams()
-if self._arrowLabel then self._arrowLabel.Object:Destroy()self._arrowLabel=nil
-owner._stats.ArrowObjects-=1 end table.clear(self._active)end function Entry:
-_disconnect()self:_disconnectState()for _,connection in ipairs(self._connections
-)do connection:Disconnect()self._owner._stats.Connections-=1 end table.clear(
-self._connections)end function Entry:_connect(signal,callback)local connection=
-signal:Connect(callback)table.insert(self._connections,connection)self._owner.
-_stats.Connections+=1 end local function bodyPart(part,model)local ancestor=part
-.Parent while ancestor and ancestor~=model do if ancestor:IsA('Accessory')or
-ancestor:IsA('Tool')then return false end ancestor=ancestor.Parent end return
-true end local function skeletonJoint(joint)return joint:IsA('Motor6D')or joint:
-IsA('AnimationConstraint')end local function skeletonParts(joint)if joint:IsA(
+GetHealth,ESP.GetWeapon,ESP.TeamCheck function ESP.PaintBox(options,box,corners,
+painter,context)local left,top,right,bottom=box.Left,box.Top,box.Right,box.
+Bottom local width,height=right-left,bottom-top if width<=0 or height<=0 then
+return end local color,opacity=options.BoxColor,1-options.BoxTransparency local
+thickness,style=options.Thickness,options.BoxStyle local black=Color3.new(0,0,0)
+if options.BoxFilled then local fillOpacity=1-options.FillTransparency if style
+=='Rounded'then local radius=math.min(8,width/4,height/4)painter.Square(context,
+'Box:fill',left,top+radius,width,height-radius*2,options.FillColor,true,
+fillOpacity,1,1)for row=0,math.ceil(radius)-1 do local band=math.min(1,radius-
+row)local dy=radius-row-band*0.5 local inset=radius-math.sqrt(math.max(0,radius*
+radius-dy*dy))painter.Square(context,'Box:fill:top'..row,left+inset,top+row,
+width-inset*2,band,options.FillColor,true,fillOpacity,1,1)painter.Square(context
+,'Box:fill:bottom'..row,left+inset,bottom-row-band,width-inset*2,band,options.
+FillColor,true,fillOpacity,1,1)end else painter.Square(context,'Box:fill',left,
+top,width,height,options.FillColor,true,fillOpacity,1,1)end end if style=='Full'
+or style=='Glow'then if style=='Glow'then for layer=4,1,-1 do painter.Square(
+context,'Box:glow'..layer,left,top,width,height,color,false,opacity*(5-layer)*
+0.035,thickness+layer*2,1)end end painter.Square(context,'Box:outline',left,top,
+width,height,black,false,opacity,thickness+2,2)painter.Square(context,'Box:main'
+,left,top,width,height,color,false,opacity,thickness,3)return end for pass=1,2
+do local outline=pass==1 local tint,weight,layer=if outline then black else
+color,thickness+(if outline then 2 else 0),pass+1 local prefix=if outline then
+'Box:outline:'else'Box:'if style=='3D'then if corners then for index,edge in
+ipairs(EDGES)do painter.Edge(context,prefix..'edge'..index,corners[edge[1] ],
+corners[edge[2] ],tint,weight,opacity,layer)end end elseif style=='Cormers'then
+local horizontal,vertical=math.min(width*0.25,height*0.25),math.min(height*0.25,
+width*0.5)for index=0,3 do local x,y=if index%2==0 then left else right,if index
+<2 then top else bottom local dx,dy=if index%2==0 then horizontal else-
+horizontal,if index<2 then vertical else-vertical painter.Line(context,prefix..
+'cornerX'..index,x,y,x+dx,y,tint,weight,opacity,layer)painter.Line(context,
+prefix..'cornerY'..index,x,y,x,y+dy,tint,weight,opacity,layer)end elseif style==
+'Rounded'then local radius=math.min(8,width/4,height/4)painter.Line(context,
+prefix..'top',left+radius,top,right-radius,top,tint,weight,opacity,layer)painter
+.Line(context,prefix..'bottom',left+radius,bottom,right-radius,bottom,tint,
+weight,opacity,layer)painter.Line(context,prefix..'left',left,top+radius,left,
+bottom-radius,tint,weight,opacity,layer)painter.Line(context,prefix..'right',
+right,top+radius,right,bottom-radius,tint,weight,opacity,layer)for corner=0,3 do
+local cx=if corner==0 or corner==3 then right-radius else left+radius local cy=
+if corner<2 then bottom-radius else top+radius for segment=0,5 do local a=(
+corner*6+segment)*math.pi/12 local b=a+math.pi/12 painter.Line(context,prefix..
+'arc'..(corner*6+segment),cx+math.cos(a)*radius,cy+math.sin(a)*radius,cx+math.
+cos(b)*radius,cy+math.sin(b)*radius,tint,weight,opacity,layer)end end end end
+end function Entry:_disconnectState()for _,connection in ipairs(self.
+_stateConnections or{})do connection:Disconnect()self._owner._stats.Connections
+-=1 end self._stateConnections={}end function Entry:_watchState()self:
+_disconnectState()local watched={}local function watch(object,property,rebuild)
+if not object then return end local keys=watched[object]if not keys then keys={}
+watched[object]=keys end if keys[property]then return end keys[property]=true
+local connection=object:GetPropertyChangedSignal(property):Connect(function()
+self._stateDirty=true if rebuild then self._watchDirty=true end end)table.
+insert(self._stateConnections,connection)self._owner._stats.Connections+=1 end
+local function character(model)if not model then return end local function 
+changed(descendant)if descendant:IsA('Humanoid')or descendant:IsA('Tool')then
+self._stateDirty,self._watchDirty=true,true end end if model~=self.Model then
+for _,signal in ipairs({model.DescendantAdded,model.DescendantRemoving})do table
+.insert(self._stateConnections,signal:Connect(changed))self._owner._stats.
+Connections+=1 end end local humanoid=if model==self.Model and not self.Player
+then self._humanoid else model:FindFirstChildOfClass('Humanoid')watch(humanoid,
+'Health')watch(humanoid,'MaxHealth')watch(model:FindFirstChildOfClass('Tool'),
+'Name')end watch(self.Model,'Name')if self.Player then watch(self.Player,
+'Character',true)watch(self.Player,'DisplayName')watch(self.Player,'Team')watch(
+self.Player,'Neutral')local localPlayer=game:GetService('Players').LocalPlayer
+watch(localPlayer,'Team')watch(localPlayer,'Neutral')character(self.Player.
+Character)else character(self.Model)end self._watchDirty=false end local 
+function removeDrawing(object)local remove=object.Remove or object.Destroy if
+type(remove)=='function'then remove(object)end end function Renderer:_error(
+issue)self._stats.Errors+=1 self._stats.LastError=tostring(issue)end function
+Renderer:_set(record,key,value)if record.Values[key]~=value then record.Object[
+key]=value record.Values[key]=value self._stats.PropertyWrites+=1 end end
+function Entry:_object(key,kind)local record=self._objects[key]if record then
+return record end local owner=self._owner local object=owner._drawing.new(kind)
+record={Object=object,Values={},Frame=-1}self._objects[key]=record owner._stats.
+DrawingObjects+=1 owner._stats.CreatedDrawings+=1 owner:_set(record,'Visible',
+false)owner:_set(record,'ZIndex',if kind=='Text'then 4 else 2)if kind=='Text'
+then owner:_set(record,'Center',true)owner:_set(record,'Outline',true)owner:
+_set(record,'OutlineColor',Color3.new(0,0,0))end return record end function
+Entry:_show(record,color,opacity)local owner=self._owner self._active[record]=
+true record.Frame=owner._frame owner:_set(record,'Color',color)owner:_set(record
+,'Transparency',(1-owner._options.Transparency)*(opacity or 1))owner:_set(record
+,'Visible',true)end function Entry:_line(key,x0,y0,x1,y1,color,thickness,opacity
+)local owner=self._owner local width,height=owner._width,owner._height local dx,
+dy=x1-x0,y1-y0 local low,high=0,1 for axis=1,4 do local p,q if axis==1 then p,q=
+-dx,x0 elseif axis==2 then p,q=dx,width-x0 elseif axis==3 then p,q=-dy,y0 else p
+,q=dy,height-y0 end if p==0 then if q<0 then return end else local ratio=q/p if
+p<0 then low=math.max(low,ratio)else high=math.min(high,ratio)end if low>high
+then return end end end local line=self:_object(key,'Line')owner:_set(line,
+'From',Vector2.new(x0+dx*low,y0+dy*low))owner:_set(line,'To',Vector2.new(x0+dx*
+high,y0+dy*high))owner:_set(line,'Thickness',thickness or owner._options.
+Thickness)self:_show(line,color,opacity)end function Entry:_square(key,x,y,width
+,height,color,filled,opacity,thickness)if width<=0 or height<=0 then return end
+local owner=self._owner local square=self:_object(key,'Square')owner:_set(square
+,'Position',Vector2.new(x,y))owner:_set(square,'Size',Vector2.new(width,height))
+owner:_set(square,'Filled',filled)owner:_set(square,'Thickness',thickness or
+owner._options.Thickness)self:_show(square,color,opacity)end function Entry:
+_text(key,value,x,y,color,size,opacity)if value==''then return end local owner=
+self._owner local label=self:_object(key,'Text')owner:_set(label,'Position',
+Vector2.new(x,y))self:_show(label,color,opacity)end function Entry:_finish()
+local owner=self._owner for record in pairs(self._active)do if record.Frame~=
+owner._frame then owner:_set(record,'Visible',false)self._active[record]=nil end
+end end function Entry:_hide()for record in pairs(self._active)do self._owner:
+_set(record,'Visible',false)end table.clear(self._active)end function Entry:
+_releaseChams()for part,layers in pairs(self._chamParts or{})do for _,record in
+ipairs(layers)do record.Object:Destroy()self._active[record]=nil self._owner.
+_stats.ChamsObjects-=1 end self._chamParts[part]=nil end end function Entry:
+_releaseGraphics()local owner=self._owner for key,record in pairs(self._objects)
+do local ok,issue=pcall(removeDrawing,record.Object)if not ok then owner:_error(
+issue)end owner._stats.DrawingObjects-=1 owner._stats.RemovedDrawings+=1 self.
+_objects[key]=nil end self:_releaseChams()if self._arrowLabel then self.
+_arrowLabel.Object:Destroy()self._arrowLabel=nil owner._stats.ArrowObjects-=1
+end table.clear(self._active)end function Entry:_disconnect()self:
+_disconnectState()for _,connection in ipairs(self._connections)do connection:
+Disconnect()self._owner._stats.Connections-=1 end table.clear(self._connections)
+end function Entry:_connect(signal,callback)local connection=signal:Connect(
+callback)table.insert(self._connections,connection)self._owner._stats.
+Connections+=1 end local function bodyPart(part,model)local ancestor=part.Parent
+while ancestor and ancestor~=model do if ancestor:IsA('Accessory')or ancestor:
+IsA('Tool')then return false end ancestor=ancestor.Parent end return true end
+local function skeletonJoint(joint)return joint:IsA('Motor6D')or joint:IsA(
+'AnimationConstraint')end local function skeletonParts(joint)if joint:IsA(
 'AnimationConstraint')then local a,b=joint.Attachment0,joint.Attachment1 return
 a and a.Parent,b and b.Parent end return joint.Part0,joint.Part1 end function
-Entry:_structure()local model=self.Model table.clear(self._parts)table.clear(
-self._partSet)table.clear(self._bones)table.clear(self._partSizes)self._humanoid
-,self._tool=nil,nil if model:IsA('BasePart')then self._root=model self._parts[1]
-,self._partSet[model]=model,true else local descendants=model:GetDescendants()
-for _,descendant in ipairs(descendants)do if descendant:IsA('BasePart')and
-bodyPart(descendant,model)then table.insert(self._parts,descendant)self._partSet
-[descendant]=true elseif descendant:IsA('Humanoid')and not self._humanoid then
-self._humanoid=descendant elseif descendant:IsA('Tool')and descendant.Parent==
-model then self._tool=descendant end end self._root=model:FindFirstChild(
-'HumanoidRootPart')or model.PrimaryPart or model:FindFirstChild('Hips')or model:
-FindFirstChild('UpperTorso')or model:FindFirstChild('Torso')or model:
-FindFirstChild('Chest')or self._parts[1]if self._root and not self._partSet[self
-._root]then self._root=self._parts[1]end for _,descendant in ipairs(descendants)
-do if skeletonJoint(descendant)then local a,b=skeletonParts(descendant)if self.
-_partSet[a]and self._partSet[b]then table.insert(self._bones,{A=a,B=b,Key=
-'Skeleton:'..(#self._bones+1)})end end end end for part,layers in pairs(self.
-_chamParts or{})do if not self._partSet[part]then for _,record in ipairs(layers)
-do record.Object:Destroy()self._active[record]=nil self._owner._stats.
-ChamsObjects-=1 end self._chamParts[part]=nil end end self._limitsDirty=true
-self._boundsAt=-math.huge self._dirty=false self._poseAt=-math.huge end function
-Entry:_bodyPartValid(part)if not part.Parent then return false end if not self.
-_humanoid then return true end local position,origin,size=part.Position,self.
-_root.Position,part.Size local dx,dy,dz=position.X-origin.X,position.Y-origin.Y,
-position.Z-origin.Z return vectorFinite(position)and size.X*size.X+size.Y*size.Y
-+size.Z*size.Z<=self._bodySizeLimit*self._bodySizeLimit and dx*dx+dy*dy+dz*dz<=
-self._bodyReach*self._bodyReach end function Entry:_bounds()local root=self.
-_root if not root or not root.Parent then return false end local rootFrame=root.
-CFrame local sizesChanged=self._limitsDirty for _,part in ipairs(self._parts)do
-local size=part.Size if self._partSizes[part]~=size then self._partSizes[part]=
-size sizesChanged=true end end if self._humanoid and sizesChanged then local
-dimensions=self._dimensions or{}self._dimensions=dimensions table.clear(
-dimensions)for _,part in ipairs(self._parts)do if part.Parent and vectorFinite(
-part.Size)then table.insert(dimensions,part.Size.Magnitude)end end table.sort(
-dimensions)local median=dimensions[math.max(1,math.ceil(#dimensions/2))]or root.
-Size.Magnitude self._bodyReach=math.max(root.Size.Magnitude*3,median*4)self.
-_bodySizeLimit=math.max(root.Size.Magnitude*2,median*4)end self._limitsDirty=
-false local minX,minY,minZ=math.huge,math.huge,math.huge local maxX,maxY,maxZ=-
-math.huge,-math.huge,-math.huge for _,part in ipairs(self._parts)do if self:
-_bodyPartValid(part)then local x,y,z,r00,r01,r02,r10,r11,r12,r20,r21,r22=
-rootFrame:ToObjectSpace(part.CFrame):GetComponents()local half=self._partSizes[
-part]*0.5 local hx=math.abs(r00)*half.X+math.abs(r01)*half.Y+math.abs(r02)*half.
-Z local hy=math.abs(r10)*half.X+math.abs(r11)*half.Y+math.abs(r12)*half.Z local
-hz=math.abs(r20)*half.X+math.abs(r21)*half.Y+math.abs(r22)*half.Z if not finite(
-x+y+z+hx+hy+hz)then return false end minX,minY,minZ=math.min(minX,x-hx),math.
-min(minY,y-hy),math.min(minZ,z-hz)maxX,maxY,maxZ=math.max(maxX,x+hx),math.max(
-maxY,y+hy),math.max(maxZ,z+hz)end end if minX==math.huge then return false end
-self._center=Vector3.new((minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2)self._radius=
-Vector3.new(maxX-minX,maxY-minY,maxZ-minZ).Magnitude/2 for index,sign in ipairs(
-CORNERS)do self._corners[index]=Vector3.new(if sign[1]<0 then minX else maxX,if
-sign[2]<0 then minY else maxY,if sign[3]<0 then minZ else maxZ)end return
-finite(self._radius)end function Entry:_refresh(now)if self._dirty then self:
-_structure()end if self._watchDirty then self:_watchState()end if self.
-_toolDirty then self._tool=if self.Model:IsA('Model')then self.Model:
-FindFirstChildOfClass('Tool')else nil self._toolDirty=false end local data if
-self.GetData then data=self.GetData(self.Model,self)if self.Deleted then return
-end if data~=nil and type(data)~='table'then error(
+Entry:_r6Skeleton(descendants)local torso=self.Model:FindFirstChild('Torso')
+local head=self.Model:FindFirstChild('Head')if not self._humanoid or not self.
+_partSet[torso]or not self._partSet[head]then return end local limbs,joints={},{
+}for _,name in ipairs({'Left Arm','Right Arm','Left Leg','Right Leg'})do local
+limb=self.Model:FindFirstChild(name)if not self._partSet[limb]then return end
+for _,joint in ipairs(descendants)do if joint:IsA('Motor6D')and((joint.Part0==
+torso and joint.Part1==limb)or(joint.Part1==torso and joint.Part0==limb))then
+joints[limb]=joint break end end if not joints[limb]then return end table.
+insert(limbs,limb)end table.clear(self._bones)local function bone(a,b,fromMode,
+toMode,joint)table.insert(self._bones,{A=a,B=b,FromMode=fromMode,ToMode=toMode,
+Joint=joint,Key='Skeleton:'..(#self._bones+1)})end bone(torso,torso,'Top',
+'Bottom')bone(torso,head,'Top',nil)for _,limb in ipairs(limbs)do bone(torso,limb
+,'CenterJoint','Joint',joints[limb])bone(limb,limb,'Joint','Bottom',joints[limb]
+)end end function Entry:_structure()local model=self.Model table.clear(self.
+_parts)table.clear(self._partSet)table.clear(self._bones)table.clear(self.
+_partSizes)self._humanoid,self._tool=nil,nil if model:IsA('BasePart')then self.
+_root=model self._parts[1],self._partSet[model]=model,true else local
+descendants=model:GetDescendants()for _,descendant in ipairs(descendants)do if
+descendant:IsA('BasePart')and bodyPart(descendant,model)then table.insert(self.
+_parts,descendant)self._partSet[descendant]=true elseif descendant:IsA(
+'Humanoid')and not self._humanoid then self._humanoid=descendant elseif
+descendant:IsA('Tool')and descendant.Parent==model then self._tool=descendant
+end end self._root=model:FindFirstChild('HumanoidRootPart')or model.PrimaryPart
+or model:FindFirstChild('Hips')or model:FindFirstChild('UpperTorso')or model:
+FindFirstChild('Torso')or model:FindFirstChild('Chest')or self._parts[1]if self.
+_root and not self._partSet[self._root]then self._root=self._parts[1]end for _,
+descendant in ipairs(descendants)do if skeletonJoint(descendant)then local a,b=
+skeletonParts(descendant)if self._partSet[a]and self._partSet[b]then table.
+insert(self._bones,{A=a,B=b,Key='Skeleton:'..(#self._bones+1)})end end end self:
+_r6Skeleton(descendants)end for part,layers in pairs(self._chamParts or{})do if
+not self._partSet[part]then for _,record in ipairs(layers)do record.Object:
+Destroy()self._active[record]=nil self._owner._stats.ChamsObjects-=1 end self.
+_chamParts[part]=nil end end self._limitsDirty=true self._boundsAt=-math.huge
+self._dirty=false self._poseAt=-math.huge end function Entry:_bodyPartValid(part
+)if not part.Parent then return false end if not self._humanoid then return true
+end local position,origin,size=part.Position,self._root.Position,part.Size local
+dx,dy,dz=position.X-origin.X,position.Y-origin.Y,position.Z-origin.Z return
+vectorFinite(position)and size.X*size.X+size.Y*size.Y+size.Z*size.Z<=self.
+_bodySizeLimit*self._bodySizeLimit and dx*dx+dy*dy+dz*dz<=self._bodyReach*self.
+_bodyReach end function Entry:_bounds()local root=self._root if not root or not
+root.Parent then return false end local rootFrame=root.CFrame local sizesChanged
+=self._limitsDirty for _,part in ipairs(self._parts)do local size=part.Size if
+self._partSizes[part]~=size then self._partSizes[part]=size sizesChanged=true
+end end if self._humanoid and sizesChanged then local dimensions=self.
+_dimensions or{}self._dimensions=dimensions table.clear(dimensions)for _,part in
+ipairs(self._parts)do if part.Parent and vectorFinite(part.Size)then table.
+insert(dimensions,part.Size.Magnitude)end end table.sort(dimensions)local median
+=dimensions[math.max(1,math.ceil(#dimensions/2))]or root.Size.Magnitude self.
+_bodyReach=math.max(root.Size.Magnitude*3,median*4)self._bodySizeLimit=math.max(
+root.Size.Magnitude*2,median*4)end self._limitsDirty=false local minX,minY,minZ=
+math.huge,math.huge,math.huge local maxX,maxY,maxZ=-math.huge,-math.huge,-math.
+huge for _,part in ipairs(self._parts)do if self:_bodyPartValid(part)then local
+x,y,z,r00,r01,r02,r10,r11,r12,r20,r21,r22=rootFrame:ToObjectSpace(part.CFrame):
+GetComponents()local half=self._partSizes[part]*0.5 local hx=math.abs(r00)*half.
+X+math.abs(r01)*half.Y+math.abs(r02)*half.Z local hy=math.abs(r10)*half.X+math.
+abs(r11)*half.Y+math.abs(r12)*half.Z local hz=math.abs(r20)*half.X+math.abs(r21)
+*half.Y+math.abs(r22)*half.Z if not finite(x+y+z+hx+hy+hz)then return false end
+minX,minY,minZ=math.min(minX,x-hx),math.min(minY,y-hy),math.min(minZ,z-hz)maxX,
+maxY,maxZ=math.max(maxX,x+hx),math.max(maxY,y+hy),math.max(maxZ,z+hz)end end if
+minX==math.huge then return false end self._center=Vector3.new((minX+maxX)/2,(
+minY+maxY)/2,(minZ+maxZ)/2)self._radius=Vector3.new(maxX-minX,maxY-minY,maxZ-
+minZ).Magnitude/2 for index,sign in ipairs(CORNERS)do self._corners[index]=
+Vector3.new(if sign[1]<0 then minX else maxX,if sign[2]<0 then minY else maxY,if
+sign[3]<0 then minZ else maxZ)end return finite(self._radius)end function Entry:
+_refresh(now)if self._dirty then self:_structure()end if self._watchDirty then
+self:_watchState()end if self._toolDirty then self._tool=if self.Model:IsA(
+'Model')then self.Model:FindFirstChildOfClass('Tool')else nil self._toolDirty=
+false end local data if self.GetData then data=self.GetData(self.Model,self)if
+self.Deleted then return end if data~=nil and type(data)~='table'then error(
 'GetData must return a table or nil',0)end end local humanoid=self._humanoid
 local health,maximum,weapon if self.Player then health,maximum=ESP.GetHealth(
 self.Player)weapon=ESP.GetWeapon(self.Player)self._teammate=ESP.TeamCheck(self.
@@ -403,94 +458,84 @@ origin.X,y-origin.Y))owner:_set(arrow,'Size',UDim2.fromOffset(options.ArrowSize*
 90)owner:_set(arrow,'TextColor3',options.ArrowColor)owner:_set(arrow,
 'TextTransparency',1-(1-options.ArrowTransparency)*(1-options.Transparency))
 owner:_set(arrow,'Visible',true)self._active[arrow]=true arrow.Frame=owner.
-_frame end function Entry:_skeleton(rootFrame,distance,now,color)local owner=
-self._owner local rate=if distance<300 then 60 else(if distance<1000 then 30
+_frame end local function skeletonPoint(part,mode,joint)if mode=='Top'then
+return part.CFrame:PointToWorldSpace(Vector3.new(0,part.Size.Y*0.5,0))end if
+mode=='Bottom'then return part.CFrame:PointToWorldSpace(Vector3.new(0,-part.Size
+.Y*0.5,0))end if joint then local frame=if joint.Part0==part then joint.C0 else
+joint.C1 if typeof(frame)=='CFrame'then local offset=frame.Position if mode==
+'CenterJoint'then offset=Vector3.new(0,offset.Y,offset.Z)end return part.CFrame:
+PointToWorldSpace(offset)end end return part.Position end function Entry:
+_skeleton(rootFrame,distance,now,color)local owner,options=self._owner,self.
+_owner._options local rate=if distance<300 then 60 else(if distance<1000 then 30
 else 15)if now>=self._poseAt then for _,bone in ipairs(self._bones)do if self:
 _bodyPartValid(bone.A)and self:_bodyPartValid(bone.B)then bone.From=self._root.
-CFrame:PointToObjectSpace(bone.A.Position)bone.To=self._root.CFrame:
-PointToObjectSpace(bone.B.Position)else bone.From,bone.To=nil,nil end end self.
-_poseAt=now+1/rate end for _,bone in ipairs(self._bones)do if bone.From and bone
-.To and self:_bodyPartValid(bone.A)and self:_bodyPartValid(bone.B)then local a=
-owner._cameraFrame:PointToObjectSpace(rootFrame:PointToWorldSpace(bone.From))
-local b=owner._cameraFrame:PointToObjectSpace(rootFrame:PointToWorldSpace(bone.
-To))if not vectorFinite(a)or not vectorFinite(b)then continue end local ax,ay,da
-,bx,by,db=a.X,a.Y,-a.Z,b.X,b.Y,-b.Z if da<owner._near and db<owner._near then
-continue end if da<owner._near then local t=(owner._near-da)/(db-da)ax,ay,da=ax+
-(bx-ax)*t,ay+(by-ay)*t,owner._near elseif db<owner._near then local t=(owner.
-_near-db)/(da-db)bx,by,db=bx+(ax-bx)*t,by+(ay-by)*t,owner._near end local x0,y0=
-owner:_project(ax,ay,da)local x1,y1=owner:_project(bx,by,db)self:_line(bone.Key,
-x0,y0,x1,y1,owner._options.SkeletonColor,nil,1-owner._options.
-SkeletonTransparency)end end end function Entry:_chams(rootFrame)local owner,
-options=self._owner,self._owner._options local root=self._root.CFrame local
-native=rootFrame==root if not owner._folder then owner._folder=Instance.new(
-'Folder')owner._folder.Name=owner._binding owner._folder.Parent=owner._workspace
-end self._chamParts=self._chamParts or{}for _,part in ipairs(self._parts)do if
-not self:_bodyPartValid(part)or part.Name=='HumanoidRootPart'or part.
-Transparency==1 then continue end local layers=self._chamParts[part]local head=
-part.Name=='Head'if layers and layers.Head~=head then for _,record in ipairs(
-layers)do record.Object:Destroy()self._active[record]=nil owner._stats.
-ChamsObjects-=1 end layers=nil end if not layers then layers={Head=head}self.
-_chamParts[part]=layers for i=1,2 do local object=Instance.new(if part.Name==
-'Head'then'CylinderHandleAdornment'else'BoxHandleAdornment')local record={Object
-=object,Values={},Frame=-1}table.insert(layers,record)owner._stats.ChamsObjects
-+=1 object.Visible=false object.AdornCullingMode=Enum.AdornCullingMode.Never
-owner:_set(record,'Adornee',part)owner:_set(record,'ZIndex',if i==1 then-1 else
-1)object.Parent=owner._folder end end local size=part.Size local geometryChanged
-=layers.Size~=size local styleChanged=layers.StyleVersion~=owner._styleVersion
-local transformChanged=not native or layers.Native~=true local offset if
-transformChanged then offset=if native then IDENTITY_FRAME else part.CFrame:
-ToObjectSpace(rootFrame*root:ToObjectSpace(part.CFrame))if head then offset=
-offset*HEAD_FRAME end end for i,record in ipairs(layers)do local outline=i==1 if
-styleChanged then owner:_set(record,'AlwaysOnTop',not outline or options.
-ChamsGlow)owner:_set(record,'Color3',if outline then options.ChamsOutlineColor
-else options.ChamsColor)local alpha=if outline then options.
-ChamsOutlineTransparency/(if options.ChamsGlow then options.ChamsGlowSize else 1
-)else options.ChamsTransparency owner:_set(record,'Transparency',1-(1-alpha)*(1-
-options.Transparency))end if geometryChanged then if head then local width=math.
-min(size.X,size.Z)local padding=if outline then width*0.05 else 0 owner:_set(
-record,'Height',math.max(0.01,size.Y+padding*2))owner:_set(record,'Radius',math.
-max(0.01,width*0.5+padding))else local inset=if outline then 0.1 else-0.1 owner:
-_set(record,'Size',Vector3.new(math.max(0.01,size.X+inset),math.max(0.01,size.Y+
-inset),math.max(0.01,size.Z+inset)))end end if transformChanged then owner:_set(
-record,'CFrame',offset)end owner:_set(record,'Visible',true)record.Frame=owner.
-_frame self._active[record]=true end layers.Size,layers.StyleVersion,layers.
-Native=size,owner._styleVersion,native end end function Entry:_worldLine(key,a,b
-,color,opacity)local owner=self._owner local ax,ay,da,bx,by,db=a.X,a.Y,-a.Z,b.X,
-b.Y,-b.Z if da<owner._near and db<owner._near then return end if da<owner._near
-then local t=(owner._near-da)/(db-da)ax,ay,da=ax+(bx-ax)*t,ay+(by-ay)*t,owner.
-_near elseif db<owner._near then local t=(owner._near-db)/(da-db)bx,by,db=bx+(ax
--bx)*t,by+(ay-by)*t,owner._near end local x0,y0=owner:_project(ax,ay,da)local x1
-,y1=owner:_project(bx,by,db)self:_line(key,x0,y0,x1,y1,color,nil,opacity)end
-function Entry:_boxDraw(left,top,right,bottom)local options=self._owner._options
-local width,height,color=right-left,bottom-top,options.BoxColor local opacity,
-style=1-options.BoxTransparency,options.BoxStyle if options.BoxFilled then self:
-_square('Box:fill',left,top,width,height,options.FillColor,true,1-options.
-FillTransparency)self._owner:_set(self._objects['Box:fill'],'ZIndex',1)end if
-style=='3D'then for index,edge in ipairs(EDGES)do self:_worldLine('Box:edge'..
-index,self._cameraCorners[edge[1] ],self._cameraCorners[edge[2] ],color,opacity)
-end elseif style=='Cormers'then local span=math.min(width,height)*0.25 for index
-=0,3 do local x,y=if index%2==0 then left else right,if index<2 then top else
-bottom local dx,dy=if index%2==0 then span else-span,if index<2 then span else-
-span self:_line('Box:cornerX'..index,x,y,x+dx,y,color,nil,opacity)self:_line(
-'Box:cornerY'..index,x,y,x,y+dy,color,nil,opacity)end elseif style=='Rounded'
-then local radius=math.min(8,width/4,height/4)self:_line('Box:top',left+radius,
-top,right-radius,top,color,nil,opacity)self:_line('Box:bottom',left+radius,
-bottom,right-radius,bottom,color,nil,opacity)self:_line('Box:left',left,top+
-radius,left,bottom-radius,color,nil,opacity)self:_line('Box:right',right,top+
-radius,right,bottom-radius,color,nil,opacity)for corner=0,3 do local cx=if
-corner==0 or corner==3 then right-radius else left+radius local cy=if corner<2
-then bottom-radius else top+radius for segment=0,5 do local a=(corner*6+segment)
-*math.pi/12 local b=a+math.pi/12 self:_line('Box:arc'..(corner*6+segment),cx+
-math.cos(a)*radius,cy+math.sin(a)*radius,cx+math.cos(b)*radius,cy+math.sin(b)*
-radius,color,nil,opacity)end end else if style=='Glow'then for layer=4,1,-1 do
-self:_square('Box:glow'..layer,left,top,width,height,color,false,opacity*0.07,
-options.Thickness+layer*2)end else self:_square('Box:outline',left,top,width,
-height,Color3.new(0,0,0),false,opacity,options.Thickness+2)end self:_square(
-'Box:main',left,top,width,height,color,false,opacity)self._owner:_set(self.
-_objects['Box:main'],'ZIndex',3)end end function Entry:_measure(name,text,size)
-if text==''then self._labelSizes[name]=nil return end local owner=self._owner
-local record=self:_object(name..':label','Text')local changed=record.Values.Text
-~=text or record.Values.Size~=size or record.Values.Font~=owner._options.Font if
+CFrame:PointToObjectSpace(skeletonPoint(bone.A,bone.FromMode,bone.Joint))bone.To
+=self._root.CFrame:PointToObjectSpace(skeletonPoint(bone.B,bone.ToMode,bone.
+Joint))else bone.From,bone.To=nil,nil end end self._poseAt=now+1/rate end for _,
+bone in ipairs(self._bones)do if bone.From and bone.To and self:_bodyPartValid(
+bone.A)and self:_bodyPartValid(bone.B)then local a=owner._cameraFrame:
+PointToObjectSpace(rootFrame:PointToWorldSpace(bone.From))local b=owner.
+_cameraFrame:PointToObjectSpace(rootFrame:PointToWorldSpace(bone.To))if not
+vectorFinite(a)or not vectorFinite(b)then continue end self:_worldLine(bone.Key
+..':outline',a,b,Color3.new(0,0,0),1-options.SkeletonTransparency,options.
+Thickness+2,2)self:_worldLine(bone.Key,a,b,options.SkeletonColor,1-options.
+SkeletonTransparency,options.Thickness,3)end end end function Entry:_chams(
+rootFrame)local owner,options=self._owner,self._owner._options local root=self.
+_root.CFrame local native=rootFrame==root if not owner._folder then owner.
+_folder=Instance.new('Folder')owner._folder.Name=owner._binding owner._folder.
+Parent=owner._workspace end self._chamParts=self._chamParts or{}for _,part in
+ipairs(self._parts)do if not self:_bodyPartValid(part)or part.Name==
+'HumanoidRootPart'or part.Transparency==1 then continue end local layers=self.
+_chamParts[part]local head=part.Name=='Head'if layers and layers.Head~=head then
+for _,record in ipairs(layers)do record.Object:Destroy()self._active[record]=nil
+owner._stats.ChamsObjects-=1 end layers=nil end if not layers then layers={Head=
+head}self._chamParts[part]=layers for i=1,2 do local object=Instance.new(if part
+.Name=='Head'then'CylinderHandleAdornment'else'BoxHandleAdornment')local record=
+{Object=object,Values={},Frame=-1}table.insert(layers,record)owner._stats.
+ChamsObjects+=1 object.Visible=false object.AdornCullingMode=Enum.
+AdornCullingMode.Never owner:_set(record,'Adornee',part)owner:_set(record,
+'ZIndex',if i==1 then-1 else 1)object.Parent=owner._folder end end local size=
+part.Size local geometryChanged=layers.Size~=size local styleChanged=layers.
+StyleVersion~=owner._styleVersion local transformChanged=not native or layers.
+Native~=true local offset if transformChanged then offset=if native then
+IDENTITY_FRAME else part.CFrame:ToObjectSpace(rootFrame*root:ToObjectSpace(part.
+CFrame))if head then offset=offset*HEAD_FRAME end end for i,record in ipairs(
+layers)do local outline=i==1 if styleChanged then owner:_set(record,
+'AlwaysOnTop',not outline or options.ChamsGlow)owner:_set(record,'Color3',if
+outline then options.ChamsOutlineColor else options.ChamsColor)local alpha=if
+outline then options.ChamsOutlineTransparency/(if options.ChamsGlow then options
+.ChamsGlowSize else 1)else options.ChamsTransparency owner:_set(record,
+'Transparency',1-(1-alpha)*(1-options.Transparency))end if geometryChanged then
+if head then local width=math.min(size.X,size.Z)local padding=if outline then
+width*0.05 else 0 owner:_set(record,'Height',math.max(0.01,size.Y+padding*2))
+owner:_set(record,'Radius',math.max(0.01,width*0.5+padding))else local inset=if
+outline then 0.1 else-0.1 owner:_set(record,'Size',Vector3.new(math.max(0.01,
+size.X+inset),math.max(0.01,size.Y+inset),math.max(0.01,size.Z+inset)))end end
+if transformChanged then owner:_set(record,'CFrame',offset)end owner:_set(record
+,'Visible',true)record.Frame=owner._frame self._active[record]=true end layers.
+Size,layers.StyleVersion,layers.Native=size,owner._styleVersion,native end end
+function Entry:_worldLine(key,a,b,color,opacity,thickness,layer)local owner=self
+._owner local ax,ay,da,bx,by,db=a.X,a.Y,-a.Z,b.X,b.Y,-b.Z if da<owner._near and
+db<owner._near then return end if da<owner._near then local t=(owner._near-da)/(
+db-da)ax,ay,da=ax+(bx-ax)*t,ay+(by-ay)*t,owner._near elseif db<owner._near then
+local t=(owner._near-db)/(da-db)bx,by,db=bx+(ax-bx)*t,by+(ay-by)*t,owner._near
+end local x0,y0=owner:_project(ax,ay,da)local x1,y1=owner:_project(bx,by,db)self
+:_line(key,x0,y0,x1,y1,color,thickness,opacity)local record=self._objects[key]if
+record and layer then owner:_set(record,'ZIndex',layer)end end local BOX_PAINTER
+={}function BOX_PAINTER.Line(entry,key,x0,y0,x1,y1,color,thickness,opacity,layer
+)entry:_line(key,x0,y0,x1,y1,color,thickness,opacity)local record=entry._objects
+[key]if record then entry._owner:_set(record,'ZIndex',layer)end end function
+BOX_PAINTER.Square(entry,key,x,y,width,height,color,filled,opacity,thickness,
+layer)entry:_square(key,x,y,width,height,color,filled,opacity,thickness)local
+record=entry._objects[key]if record then entry._owner:_set(record,'ZIndex',layer
+)end end function BOX_PAINTER.Edge(entry,key,a,b,color,thickness,opacity,layer)
+entry:_worldLine(key,a,b,color,opacity,thickness,layer)end function Entry:
+_boxDraw(left,top,right,bottom)local box=self._box box.Left,box.Top,box.Right,
+box.Bottom=left,top,right,bottom ESP.PaintBox(self._owner._options,box,self.
+_cameraCorners,BOX_PAINTER,self)end function Entry:_measure(name,text,size)if
+text==''then self._labelSizes[name]=nil return end local owner=self._owner local
+record=self:_object(name..':label','Text')local changed=record.Values.Text~=text
+or record.Values.Size~=size or record.Values.Font~=owner._options.Font if
 changed or record.MeasurePending then owner:_set(record,'Text',text)owner:_set(
 record,'Size',size)owner:_set(record,'Font',owner._options.Font)local bounds=
 record.Object.TextBounds local valid=bounds and finite(bounds.X)and bounds.X>0
