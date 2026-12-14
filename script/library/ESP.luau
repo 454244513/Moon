@@ -192,13 +192,13 @@ type(remove)=='function'then remove(object)end end local shaderStatus={State=
 'Unknown',Reason=''}local ShaderSurface={}ShaderSurface.__index=ShaderSurface
 local SHADER_PART_LIMIT=32 local SHADER_TILE_LIMIT=128 local SHADER_TILE_SIZE=
 512 local SHADER_VERTEX=
-'struct Output { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };\nOutput main(uint id : SV_VertexID) {\n\tOutput o;\n\to.uv = float2((id << 1) & 2, id & 2);\n\to.position = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1);\n\treturn o;\n}\n'
+'\r\nstruct Output { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };\r\nOutput main(uint id : SV_VertexID) {\r\n\tOutput o;\r\n\to.uv = float2((id << 1) & 2, id & 2);\r\n\to.position = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1);\r\n\treturn o;\r\n}\r\n'
 local shaderBodyFields={}for index=0,SHADER_TILE_LIMIT-1 do shaderBodyFields[
 index+1]='row_major float4x4 body'..index..' : packoffset(c'..(index*4)..');'end
 local SHADER_PIXEL=
-'Texture2D sceneTexture : register(t0);\nSamplerState sceneSampler : register(s0);\ncbuffer Params : register(b0) { float time; float2 resolution; float2 mouse; };\ncbuffer User : register(b1) {\n\t'
+'\r\nTexture2D sceneTexture : register(t0);\r\nSamplerState sceneSampler : register(s0);\r\ncbuffer Params : register(b0) { float time; float2 resolution; float2 mouse; };\r\ncbuffer User : register(b1) {\r\n\t'
 ..table.concat(shaderBodyFields,'\n')..
-'\tfloat4 packed[512] : packoffset(c0);\n\tfloat4 projection : packoffset(c512);\n\tfloat4 drawRect : packoffset(c513);\n\tfloat3 tint : packoffset(c514); float opacity : packoffset(c514.w);\n\tfloat3 rimTint : packoffset(c515); float rimOpacity : packoffset(c515.w);\n\tint bodyCount : packoffset(c516); int effect : packoffset(c516.y); float intensity : packoffset(c516.z); float speed : packoffset(c516.w);\n\tfloat nearPlane : packoffset(c517);\n\tfloat4 maskRect : packoffset(c518);\n};\nfloat4x4 bodyAt(int index) {\n\treturn float4x4(packed[index * 4], packed[index * 4 + 1], packed[index * 4 + 2], packed[index * 4 + 3]);\n}\nfloat4 main(float4 screen : SV_POSITION, float2 uv : TEXCOORD0) : SV_TARGET {\n\tfloat2 pixel = drawRect.xy + uv * drawRect.zw;\n\t// Transparent writes blend with stale target pixels on this host.\n\tfloat3 scene = sceneTexture.Sample(sceneSampler, uv).rgb;\n\tif (pixel.x < maskRect.x || pixel.y < maskRect.y || pixel.x > maskRect.z || pixel.y > maskRect.w) return float4(scene, 1);\n\tfloat3 ray = normalize(float3((pixel.x - projection.x) / projection.z,\n\t\t(projection.y - pixel.y) / projection.w, -1));\n\tfloat closest = 1e20;\n\tfloat3 normal = float3(0, 0, 1);\n\tbool visible = false;\n\t[loop] for (int i = 0; i < bodyCount; ++i) {\n\t\tfloat4x4 body = bodyAt(i);\n\t\tfloat4 center = body[0];\n\t\tfloat4 ax = body[1], ay = body[2], az = body[3];\n\t\tfloat3 halfSize = max(float3(ax.w, ay.w, az.w), 0.001);\n\t\tfloat3 origin = -float3(dot(center.xyz, ax.xyz), dot(center.xyz, ay.xyz), dot(center.xyz, az.xyz));\n\t\tfloat3 direction = float3(dot(ray, ax.xyz), dot(ray, ay.xyz), dot(ray, az.xyz));\n\t\tfloat enter, leave;\n\t\tfloat3 localNormal;\n\t\tif (((int)center.w & 1) != 0) {\n\t\t\tfloat3 o = origin / halfSize, d = direction / halfSize;\n\t\t\tfloat a = dot(d, d), b = dot(o, d), c = dot(o, o) - 1;\n\t\t\tfloat discriminant = b * b - a * c;\n\t\t\tif (discriminant < 0) continue;\n\t\t\tfloat root = sqrt(discriminant);\n\t\t\tenter = (-b - root) / a; leave = (-b + root) / a;\n\t\t\tlocalNormal = (origin + direction * max(enter, 0)) / (halfSize * halfSize);\n\t\t} else {\n\t\t\tfloat3 safeDirection = float3(direction.x < 0 ? -1 : 1,\n\t\t\t\tdirection.y < 0 ? -1 : 1, direction.z < 0 ? -1 : 1) * max(abs(direction), 0.000001);\n\t\t\tfloat3 a = (-halfSize - origin) / safeDirection, b = (halfSize - origin) / safeDirection;\n\t\t\tfloat3 low = min(a, b), high = max(a, b);\n\t\t\tenter = max(max(low.x, low.y), low.z); leave = min(min(high.x, high.y), high.z);\n\t\t\tlocalNormal = (low.x >= low.y && low.x >= low.z) ? float3(-sign(direction.x), 0, 0)\n\t\t\t\t: ((low.y >= low.z) ? float3(0, -sign(direction.y), 0) : float3(0, 0, -sign(direction.z)));\n\t\t}\n\t\tfloat hit = max(enter, nearPlane / max(-ray.z, 0.000001));\n\t\tif (leave < hit || hit >= closest) continue;\n\t\tclosest = hit;\n\t\tvisible = center.w >= 2;\n\t\tnormal = normalize(ax.xyz * localNormal.x + ay.xyz * localNormal.y + az.xyz * localNormal.z);\n\t}\n\tif (closest >= 1e19) return float4(scene, 1);\n\tfloat rim = pow(1 - saturate(abs(dot(normal, ray))), 2);\n\tfloat animation = 1;\n\tif (effect == 1) animation = 0.65 + 0.35 * sin(time * speed * 2.5);\n\tif (effect == 2) animation = 0.65 + 0.35 * sin(pixel.y * 0.12 - time * speed * 6);\n\tfloat glow = intensity * (rim * 0.8 + animation * 0.35);\n\tfloat3 color = visible ? rimTint : tint;\n\tfloat alpha = visible ? rimOpacity : opacity;\n\treturn float4(lerp(scene, saturate(color * (1 + glow)), alpha), 1);\n}\n'
+'\r\n\tfloat4 packed[512] : packoffset(c0);\r\n\tfloat4 projection : packoffset(c512);\r\n\tfloat4 drawRect : packoffset(c513);\r\n\tfloat3 tint : packoffset(c514); float opacity : packoffset(c514.w);\r\n\tfloat3 rimTint : packoffset(c515); float rimOpacity : packoffset(c515.w);\r\n\tint bodyCount : packoffset(c516); int effect : packoffset(c516.y); float intensity : packoffset(c516.z); float speed : packoffset(c516.w);\r\n\tfloat nearPlane : packoffset(c517);\r\n\tfloat4 maskRect : packoffset(c518);\r\n};\r\nfloat4x4 bodyAt(int index) {\r\n\treturn float4x4(packed[index * 4], packed[index * 4 + 1], packed[index * 4 + 2], packed[index * 4 + 3]);\r\n}\r\nfloat4 main(float4 screen : SV_POSITION, float2 uv : TEXCOORD0) : SV_TARGET {\r\n\tfloat2 pixel = drawRect.xy + uv * drawRect.zw;\r\n\t// Transparent writes blend with stale target pixels on this host.\r\n\tfloat3 scene = sceneTexture.Sample(sceneSampler, uv).rgb;\r\n\tif (pixel.x < maskRect.x || pixel.y < maskRect.y || pixel.x > maskRect.z || pixel.y > maskRect.w) return float4(scene, 1);\r\n\tfloat3 ray = normalize(float3((pixel.x - projection.x) / projection.z,\r\n\t\t(projection.y - pixel.y) / projection.w, -1));\r\n\tfloat closest = 1e20;\r\n\tfloat3 normal = float3(0, 0, 1);\r\n\tbool visible = false;\r\n\t[loop] for (int i = 0; i < bodyCount; ++i) {\r\n\t\tfloat4x4 body = bodyAt(i);\r\n\t\tfloat4 center = body[0];\r\n\t\tfloat4 ax = body[1], ay = body[2], az = body[3];\r\n\t\tfloat3 halfSize = max(float3(ax.w, ay.w, az.w), 0.001);\r\n\t\tfloat3 origin = -float3(dot(center.xyz, ax.xyz), dot(center.xyz, ay.xyz), dot(center.xyz, az.xyz));\r\n\t\tfloat3 direction = float3(dot(ray, ax.xyz), dot(ray, ay.xyz), dot(ray, az.xyz));\r\n\t\tfloat enter, leave;\r\n\t\tfloat3 localNormal;\r\n\t\tif (((int)center.w & 1) != 0) {\r\n\t\t\tfloat3 o = origin / halfSize, d = direction / halfSize;\r\n\t\t\tfloat a = dot(d, d), b = dot(o, d), c = dot(o, o) - 1;\r\n\t\t\tfloat discriminant = b * b - a * c;\r\n\t\t\tif (discriminant < 0) continue;\r\n\t\t\tfloat root = sqrt(discriminant);\r\n\t\t\tenter = (-b - root) / a; leave = (-b + root) / a;\r\n\t\t\tlocalNormal = (origin + direction * max(enter, 0)) / (halfSize * halfSize);\r\n\t\t} else {\r\n\t\t\tfloat3 safeDirection = float3(direction.x < 0 ? -1 : 1,\r\n\t\t\t\tdirection.y < 0 ? -1 : 1, direction.z < 0 ? -1 : 1) * max(abs(direction), 0.000001);\r\n\t\t\tfloat3 a = (-halfSize - origin) / safeDirection, b = (halfSize - origin) / safeDirection;\r\n\t\t\tfloat3 low = min(a, b), high = max(a, b);\r\n\t\t\tenter = max(max(low.x, low.y), low.z); leave = min(min(high.x, high.y), high.z);\r\n\t\t\tlocalNormal = (low.x >= low.y && low.x >= low.z) ? float3(-sign(direction.x), 0, 0)\r\n\t\t\t\t: ((low.y >= low.z) ? float3(0, -sign(direction.y), 0) : float3(0, 0, -sign(direction.z)));\r\n\t\t}\r\n\t\tfloat hit = max(enter, nearPlane / max(-ray.z, 0.000001));\r\n\t\tif (leave < hit || hit >= closest) continue;\r\n\t\tclosest = hit;\r\n\t\tvisible = center.w >= 2;\r\n\t\tnormal = normalize(ax.xyz * localNormal.x + ay.xyz * localNormal.y + az.xyz * localNormal.z);\r\n\t}\r\n\tif (closest >= 1e19) return float4(scene, 1);\r\n\tfloat rim = pow(1 - saturate(abs(dot(normal, ray))), 2);\r\n\tfloat animation = 1;\r\n\tif (effect == 1) animation = 0.65 + 0.35 * sin(time * speed * 2.5);\r\n\tif (effect == 2) animation = 0.65 + 0.35 * sin(pixel.y * 0.12 - time * speed * 6);\r\n\tfloat glow = intensity * (rim * 0.8 + animation * 0.35);\r\n\tfloat3 color = visible ? tint : rimTint;\r\n\tfloat alpha = visible ? opacity : rimOpacity;\r\n\treturn float4(lerp(scene, saturate(color * (1 + glow)), alpha), 1);\r\n}\r\n'
 local function shaderFailed(issue)shaderStatus.State=if shaderStatus.State==
 'Supported'then'Failed'else'Unsupported'shaderStatus.Reason=tostring(issue)end
 function ESP.GetShaderStatus()return table.clone(shaderStatus)end function ESP.
@@ -269,42 +269,50 @@ shaderStatus.State=='Failed')then self:_shaderNotice()end end function Renderer:
 _acquireShader(size)local pool=self._shaderPool for index,surface in ipairs(pool
 )do if surface._canvasSize==size then table.remove(pool,index)self._stats.
 PooledShaders-=1 return surface end end if self._shaderCompileFrame==self._frame
-then return nil end self._shaderCompileFrame=self._frame local surface=table.
-remove(pool)if surface then self._stats.PooledShaders-=1 return if surface:
-_resize(size)then surface else nil end return ESP.CreateShaderSurface(size)end
-function Renderer:_recycleShader(surface)surface:Hide()if not surface.Deleted
-and shaderStatus.State=='Supported'and#self._shaderPool<64 and not self.Deleted
-then table.insert(self._shaderPool,surface)self._stats.PooledShaders+=1 else
-surface:Destroy()end end function Renderer:_clearShaderPool()for _,surface in
-ipairs(self._shaderPool)do surface:Destroy()end table.clear(self._shaderPool)
-self._stats.PooledShaders=0 end function Renderer:_beginShaderTiles()if not self
-._shaderTiles then self._shaderTiles={}end for _,tile in pairs(self._shaderTiles
-)do tile.Count=0 end end function Renderer:_queueShader(data,count,left,top,
-right,bottom)local tiles,required=self._shaderTiles,{}local origin=self.
-_viewportOrigin or Vector2.new()for y=math.floor(top/SHADER_TILE_SIZE),math.
-floor((bottom-1)/SHADER_TILE_SIZE)do for x=math.floor(left/SHADER_TILE_SIZE),
-math.floor((right-1)/SHADER_TILE_SIZE)do local key=x..':'..y local tile=tiles[
-key]if not tile then tile={Data={},Count=0}tiles[key]=tile end if tile.Count+
+then return nil end self._shaderCompileFrame=self._frame return ESP.
+CreateShaderSurface(size)end function Renderer:_recycleShader(surface)surface:
+Hide()if not surface.Deleted and shaderStatus.State=='Supported'and#self.
+_shaderPool<64 and not self.Deleted then table.insert(self._shaderPool,surface)
+self._stats.PooledShaders+=1 else surface:Destroy()end end function Renderer:
+_clearShaderPool()for _,surface in ipairs(self._shaderPool)do surface:Destroy()
+end table.clear(self._shaderPool)self._stats.PooledShaders=0 end function
+Renderer:_beginShaderTiles()if not self._shaderTiles then self._shaderTiles={}
+end for _,tile in pairs(self._shaderTiles)do tile.Count=0 end end function
+Renderer:_prepareShaderTiles()if self._options.ChamsStyle~='Shader'or not self.
+_options.ItemsSet.Chams or shaderStatus.State=='Unsupported'or shaderStatus.
+State=='Failed'then return end if self._shaderGridWidth~=self._width or self.
+_shaderGridHeight~=self._height then self:_clearShaderTiles()self.
+_shaderGridWidth,self._shaderGridHeight=self._width,self._height self.
+_shaderGridReady=false end if self._shaderGridReady then return end local origin
+=self._viewportOrigin or Vector2.new()local columns=math.ceil(self._width/
+SHADER_TILE_SIZE)local rows=math.ceil(self._height/SHADER_TILE_SIZE)local ready=
+true for y=0,rows-1 do for x=0,columns-1 do local key=x..':'..y local tile=self.
+_shaderTiles[key]if not tile then tile={Data={},Count=0,Size=Vector2.new(math.
+min(SHADER_TILE_SIZE,self._width-x*SHADER_TILE_SIZE),math.min(SHADER_TILE_SIZE,
+self._height-y*SHADER_TILE_SIZE))}self._shaderTiles[key]=tile end tile.Position=
+origin+Vector2.new(x*SHADER_TILE_SIZE,y*SHADER_TILE_SIZE)if not tile.Surface
+then tile.Surface=self:_acquireShader(tile.Size)if tile.Surface then self._stats
+.ShaderObjects+=1 else ready=false end end end end self._shaderGridReady=ready
+end function Renderer:_queueShader(data,count,left,top,right,bottom)local tiles,
+required=self._shaderTiles,{}if not self._shaderGridReady then self._stats.
+ShaderPending+=1 return false end local origin=self._viewportOrigin or Vector2.
+new()for y=math.floor(top/SHADER_TILE_SIZE),math.floor((bottom-1)/
+SHADER_TILE_SIZE)do for x=math.floor(left/SHADER_TILE_SIZE),math.floor((right-1)
+/SHADER_TILE_SIZE)do local key=x..':'..y local tile=tiles[key]if not tile or not
+tile.Surface then self._stats.ShaderPending+=1 return false end if tile.Count+
 count>SHADER_TILE_LIMIT then return false end tile.Position=origin+Vector2.new(x
-*SHADER_TILE_SIZE,y*SHADER_TILE_SIZE)tile.Size=Vector2.new(math.min(
-SHADER_TILE_SIZE,self._width-x*SHADER_TILE_SIZE),math.min(SHADER_TILE_SIZE,self.
-_height-y*SHADER_TILE_SIZE))if not tile.Surface then tile.Surface=self:
-_acquireShader(tile.Size)if not tile.Surface then self._stats.ShaderPending+=1
-return false end self._stats.ShaderObjects+=1 elseif tile.Surface._canvasSize~=
-tile.Size then if self._shaderCompileFrame==self._frame then self._stats.
-ShaderPending+=1 return false end self._shaderCompileFrame=self._frame if not
-tile.Surface:_resize(tile.Size)then return false end end table.insert(required,
-tile)end end for _,tile in ipairs(required)do for index=1,count*16 do tile.Data[
-tile.Count*16+index]=data[index]end tile.Count+=count end return true end
-function Renderer:_finishShaderTiles()local origin=self._viewportOrigin or
-Vector2.new()for key,tile in pairs(self._shaderTiles or{})do if tile.Count>0 and
-shaderStatus.State=='Supported'then tile.Surface:Draw(tile.Data,tile.Count,{self
-._cx+origin.X,self._cy+origin.Y,self._fx,self._fy},tile.Position,tile.Size,self.
-_options,self._near)else if tile.Surface then self:_recycleShader(tile.Surface)
-self._stats.ShaderObjects-=1 end self._shaderTiles[key]=nil end end end function
-Renderer:_clearShaderTiles()for _,tile in pairs(self._shaderTiles or{})do if
-tile.Surface then self:_recycleShader(tile.Surface)self._stats.ShaderObjects-=1
-end end self._shaderTiles={}end function Entry:_releaseShader()self.
+*SHADER_TILE_SIZE,y*SHADER_TILE_SIZE)table.insert(required,tile)end end for _,
+tile in ipairs(required)do for index=1,count*16 do tile.Data[tile.Count*16+index
+]=data[index]end tile.Count+=count end return true end function Renderer:
+_finishShaderTiles()local origin=self._viewportOrigin or Vector2.new()for _,tile
+in pairs(self._shaderTiles or{})do if tile.Count>0 and shaderStatus.State==
+'Supported'then tile.Surface:Draw(tile.Data,tile.Count,{self._cx+origin.X,self.
+_cy+origin.Y,self._fx,self._fy},tile.Position,tile.Size,self._options,self._near
+)else if tile.Surface then tile.Surface:Hide()end end end end function Renderer:
+_clearShaderTiles()for _,tile in pairs(self._shaderTiles or{})do if tile.Surface
+then self:_recycleShader(tile.Surface)self._stats.ShaderObjects-=1 end end self.
+_shaderTiles={}self._shaderGridWidth,self._shaderGridHeight,self.
+_shaderGridReady=nil,nil,false end function Entry:_releaseShader()self.
 _shaderBodies=nil self._shaderVisibility=nil self._shaderRayParams=nil self.
 _shaderMeshes=nil end local function shaderGeometry(entry,part)local size,offset
 ,rounded=part.Size,Vector3.new(),false if part.Name=='Head'then local meshes=
@@ -821,17 +829,18 @@ ShaderPending=0 self:_beginShaderTiles()self:_purgeFailedShader()if#self.
 _entries==0 or#self._options.Items==0 then self._stats.VisibleEntries,self.
 _stats.LastMs=0,0 self:_finishShaderTiles()return end local started=os.clock()
 self._stats.VisibleEntries=0 local ok,available=pcall(self._camera,self)if not
-ok then self:_error(available)end local now=os.clock()local delta=if finite(dt)
-then math.clamp(dt,0,1)else 0 for index=#self._entries,1,-1 do local entry=self.
-_entries[index]if entry and not entry.Deleted then if ok and available then
-local drawn,issue=pcall(entry._draw,entry,now,delta)if not drawn then self:
-_error(issue)pcall(entry._hide,entry)end else pcall(entry._hide,entry)end end
-end self:_finishShaderTiles()self:_purgeFailedShader()local elapsed=(os.clock()-
-started)*1000 self._sampleIndex=self._sampleIndex%120+1 self._samples[self.
-_sampleIndex]=elapsed self._stats.LastMs=elapsed end function Renderer:GetStats(
-)local result=table.clone(self._stats)result.ShaderState=shaderStatus.State
-result.EffectiveChamsStyle=if self._options.ChamsStyle=='Shader'and shaderStatus
-.State=='Supported'then'Shader'else'Standard'local samples,sum=table.clone(self.
+ok then self:_error(available)end if ok and available then self:
+_prepareShaderTiles()end local now=os.clock()local delta=if finite(dt)then math.
+clamp(dt,0,1)else 0 for index=#self._entries,1,-1 do local entry=self._entries[
+index]if entry and not entry.Deleted then if ok and available then local drawn,
+issue=pcall(entry._draw,entry,now,delta)if not drawn then self:_error(issue)
+pcall(entry._hide,entry)end else pcall(entry._hide,entry)end end end self:
+_finishShaderTiles()self:_purgeFailedShader()local elapsed=(os.clock()-started)*
+1000 self._sampleIndex=self._sampleIndex%120+1 self._samples[self._sampleIndex]=
+elapsed self._stats.LastMs=elapsed end function Renderer:GetStats()local result=
+table.clone(self._stats)result.ShaderState=shaderStatus.State result.
+EffectiveChamsStyle=if self._options.ChamsStyle=='Shader'and shaderStatus.State
+=='Supported'then'Shader'else'Standard'local samples,sum=table.clone(self.
 _samples),0 for _,value in ipairs(samples)do sum+=value end table.sort(samples)
 result.MeanMs=if#samples>0 then sum/#samples else 0 result.P95Ms=samples[math.
 max(1,math.ceil(#samples*0.95))]or 0 result.Samples=#samples result.Bindings=if
