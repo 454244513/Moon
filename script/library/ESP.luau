@@ -190,262 +190,311 @@ Character)else character(self.Model)end self._watchDirty=false end local
 function removeDrawing(object)local remove=object.Remove or object.Destroy if
 type(remove)=='function'then remove(object)end end local shaderStatus={State=
 'Unknown',Reason=''}local ShaderSurface={}ShaderSurface.__index=ShaderSurface
-local SHADER_PART_LIMIT=32 local SHADER_VERTEX=
+local SHADER_PART_LIMIT=32 local SHADER_TILE_LIMIT=128 local SHADER_TILE_SIZE=
+512 local SHADER_VERTEX=
 'struct Output { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };\nOutput main(uint id : SV_VertexID) {\n\tOutput o;\n\to.uv = float2((id << 1) & 2, id & 2);\n\to.position = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1);\n\treturn o;\n}\n'
-local shaderBodyFields={}for index=0,SHADER_PART_LIMIT-1 do shaderBodyFields[
+local shaderBodyFields={}for index=0,SHADER_TILE_LIMIT-1 do shaderBodyFields[
 index+1]='row_major float4x4 body'..index..' : packoffset(c'..(index*4)..');'end
 local SHADER_PIXEL=
-'cbuffer Params : register(b0) { float time; float2 resolution; float2 mouse; };\ncbuffer User : register(b1) {\n\t'
+'Texture2D sceneTexture : register(t0);\nSamplerState sceneSampler : register(s0);\ncbuffer Params : register(b0) { float time; float2 resolution; float2 mouse; };\ncbuffer User : register(b1) {\n\t'
 ..table.concat(shaderBodyFields,'\n')..
-'\tfloat4 packed[128] : packoffset(c0);\n\tfloat4 projection : packoffset(c128);\n\tfloat4 drawRect : packoffset(c129);\n\tfloat3 tint : packoffset(c130); float opacity : packoffset(c130.w);\n\tfloat3 rimTint : packoffset(c131); float rimOpacity : packoffset(c131.w);\n\tint bodyCount : packoffset(c132); int effect : packoffset(c132.y); float intensity : packoffset(c132.z); float speed : packoffset(c132.w);\n\tfloat nearPlane : packoffset(c133);\n\tfloat4 maskRect : packoffset(c134);\n};\nfloat4x4 bodyAt(int index) {\n\treturn float4x4(packed[index * 4], packed[index * 4 + 1], packed[index * 4 + 2], packed[index * 4 + 3]);\n}\nfloat4 main(float4 screen : SV_POSITION, float2 uv : TEXCOORD0) : SV_TARGET {\n\tfloat2 pixel = drawRect.xy + uv * drawRect.zw;\n\tif (pixel.x < maskRect.x || pixel.y < maskRect.y || pixel.x > maskRect.z || pixel.y > maskRect.w) discard;\n\tfloat3 ray = normalize(float3((pixel.x - projection.x) / projection.z,\n\t\t(projection.y - pixel.y) / projection.w, -1));\n\tfloat closest = 1e20;\n\tfloat3 normal = float3(0, 0, 1);\n\t[loop] for (int i = 0; i < bodyCount; ++i) {\n\t\tfloat4x4 body = bodyAt(i);\n\t\tfloat4 center = body[0];\n\t\tfloat4 ax = body[1], ay = body[2], az = body[3];\n\t\tfloat3 halfSize = max(float3(ax.w, ay.w, az.w), 0.001);\n\t\tfloat3 origin = -float3(dot(center.xyz, ax.xyz), dot(center.xyz, ay.xyz), dot(center.xyz, az.xyz));\n\t\tfloat3 direction = float3(dot(ray, ax.xyz), dot(ray, ay.xyz), dot(ray, az.xyz));\n\t\tfloat enter, leave;\n\t\tfloat3 localNormal;\n\t\tif (center.w > 0.5) {\n\t\t\tfloat3 o = origin / halfSize, d = direction / halfSize;\n\t\t\tfloat a = dot(d, d), b = dot(o, d), c = dot(o, o) - 1;\n\t\t\tfloat discriminant = b * b - a * c;\n\t\t\tif (discriminant < 0) continue;\n\t\t\tfloat root = sqrt(discriminant);\n\t\t\tenter = (-b - root) / a; leave = (-b + root) / a;\n\t\t\tlocalNormal = (origin + direction * max(enter, 0)) / (halfSize * halfSize);\n\t\t} else {\n\t\t\tfloat3 safeDirection = float3(direction.x < 0 ? -1 : 1,\n\t\t\t\tdirection.y < 0 ? -1 : 1, direction.z < 0 ? -1 : 1) * max(abs(direction), 0.000001);\n\t\t\tfloat3 a = (-halfSize - origin) / safeDirection, b = (halfSize - origin) / safeDirection;\n\t\t\tfloat3 low = min(a, b), high = max(a, b);\n\t\t\tenter = max(max(low.x, low.y), low.z); leave = min(min(high.x, high.y), high.z);\n\t\t\tlocalNormal = (low.x >= low.y && low.x >= low.z) ? float3(-sign(direction.x), 0, 0)\n\t\t\t\t: ((low.y >= low.z) ? float3(0, -sign(direction.y), 0) : float3(0, 0, -sign(direction.z)));\n\t\t}\n\t\tfloat hit = max(enter, nearPlane / max(-ray.z, 0.000001));\n\t\tif (leave < hit || hit >= closest) continue;\n\t\tclosest = hit;\n\t\tnormal = normalize(ax.xyz * localNormal.x + ay.xyz * localNormal.y + az.xyz * localNormal.z);\n\t}\n\tif (closest >= 1e19) discard;\n\tfloat rim = pow(1 - saturate(abs(dot(normal, ray))), 2);\n\tfloat animation = 1;\n\tif (effect == 1) animation = 0.65 + 0.35 * sin(time * speed * 2.5);\n\tif (effect == 2) animation = 0.65 + 0.35 * sin(pixel.y * 0.12 - time * speed * 6);\n\tfloat glow = intensity * (rim * 0.8 + animation * 0.35);\n\tfloat rimMix = saturate(rim * intensity);\n\tfloat alpha = lerp(opacity, rimOpacity, rimMix);\n\treturn float4(saturate(lerp(tint * (0.7 + glow) + rimTint * animation * intensity * 0.2, rimTint, rimMix)), alpha);\n}\n'
+'\tfloat4 packed[512] : packoffset(c0);\n\tfloat4 projection : packoffset(c512);\n\tfloat4 drawRect : packoffset(c513);\n\tfloat3 tint : packoffset(c514); float opacity : packoffset(c514.w);\n\tfloat3 rimTint : packoffset(c515); float rimOpacity : packoffset(c515.w);\n\tint bodyCount : packoffset(c516); int effect : packoffset(c516.y); float intensity : packoffset(c516.z); float speed : packoffset(c516.w);\n\tfloat nearPlane : packoffset(c517);\n\tfloat4 maskRect : packoffset(c518);\n};\nfloat4x4 bodyAt(int index) {\n\treturn float4x4(packed[index * 4], packed[index * 4 + 1], packed[index * 4 + 2], packed[index * 4 + 3]);\n}\nfloat4 main(float4 screen : SV_POSITION, float2 uv : TEXCOORD0) : SV_TARGET {\n\tfloat2 pixel = drawRect.xy + uv * drawRect.zw;\n\t// Transparent writes blend with stale target pixels on this host.\n\tfloat3 scene = sceneTexture.Sample(sceneSampler, uv).rgb;\n\tif (pixel.x < maskRect.x || pixel.y < maskRect.y || pixel.x > maskRect.z || pixel.y > maskRect.w) return float4(scene, 1);\n\tfloat3 ray = normalize(float3((pixel.x - projection.x) / projection.z,\n\t\t(projection.y - pixel.y) / projection.w, -1));\n\tfloat closest = 1e20;\n\tfloat3 normal = float3(0, 0, 1);\n\tbool visible = false;\n\t[loop] for (int i = 0; i < bodyCount; ++i) {\n\t\tfloat4x4 body = bodyAt(i);\n\t\tfloat4 center = body[0];\n\t\tfloat4 ax = body[1], ay = body[2], az = body[3];\n\t\tfloat3 halfSize = max(float3(ax.w, ay.w, az.w), 0.001);\n\t\tfloat3 origin = -float3(dot(center.xyz, ax.xyz), dot(center.xyz, ay.xyz), dot(center.xyz, az.xyz));\n\t\tfloat3 direction = float3(dot(ray, ax.xyz), dot(ray, ay.xyz), dot(ray, az.xyz));\n\t\tfloat enter, leave;\n\t\tfloat3 localNormal;\n\t\tif (((int)center.w & 1) != 0) {\n\t\t\tfloat3 o = origin / halfSize, d = direction / halfSize;\n\t\t\tfloat a = dot(d, d), b = dot(o, d), c = dot(o, o) - 1;\n\t\t\tfloat discriminant = b * b - a * c;\n\t\t\tif (discriminant < 0) continue;\n\t\t\tfloat root = sqrt(discriminant);\n\t\t\tenter = (-b - root) / a; leave = (-b + root) / a;\n\t\t\tlocalNormal = (origin + direction * max(enter, 0)) / (halfSize * halfSize);\n\t\t} else {\n\t\t\tfloat3 safeDirection = float3(direction.x < 0 ? -1 : 1,\n\t\t\t\tdirection.y < 0 ? -1 : 1, direction.z < 0 ? -1 : 1) * max(abs(direction), 0.000001);\n\t\t\tfloat3 a = (-halfSize - origin) / safeDirection, b = (halfSize - origin) / safeDirection;\n\t\t\tfloat3 low = min(a, b), high = max(a, b);\n\t\t\tenter = max(max(low.x, low.y), low.z); leave = min(min(high.x, high.y), high.z);\n\t\t\tlocalNormal = (low.x >= low.y && low.x >= low.z) ? float3(-sign(direction.x), 0, 0)\n\t\t\t\t: ((low.y >= low.z) ? float3(0, -sign(direction.y), 0) : float3(0, 0, -sign(direction.z)));\n\t\t}\n\t\tfloat hit = max(enter, nearPlane / max(-ray.z, 0.000001));\n\t\tif (leave < hit || hit >= closest) continue;\n\t\tclosest = hit;\n\t\tvisible = center.w >= 2;\n\t\tnormal = normalize(ax.xyz * localNormal.x + ay.xyz * localNormal.y + az.xyz * localNormal.z);\n\t}\n\tif (closest >= 1e19) return float4(scene, 1);\n\tfloat rim = pow(1 - saturate(abs(dot(normal, ray))), 2);\n\tfloat animation = 1;\n\tif (effect == 1) animation = 0.65 + 0.35 * sin(time * speed * 2.5);\n\tif (effect == 2) animation = 0.65 + 0.35 * sin(pixel.y * 0.12 - time * speed * 6);\n\tfloat glow = intensity * (rim * 0.8 + animation * 0.35);\n\tfloat3 color = visible ? rimTint : tint;\n\tfloat alpha = visible ? rimOpacity : opacity;\n\treturn float4(lerp(scene, saturate(color * (1 + glow)), alpha), 1);\n}\n'
 local function shaderFailed(issue)shaderStatus.State=if shaderStatus.State==
 'Supported'then'Failed'else'Unsupported'shaderStatus.Reason=tostring(issue)end
 function ESP.GetShaderStatus()return table.clone(shaderStatus)end function ESP.
-CreateShaderSurface()if shaderStatus.State=='Unsupported'or shaderStatus.State==
-'Failed'then return nil,shaderStatus.Reason end local object local ok,issue=
-pcall(function()object=Drawing.new('Shader')object.Visible=false object.Position
-,object.Size=Vector2.new(0,0),Vector2.new(512,512)if type(object.Create)~=
-'function'or type(object.Set)~='function'or type(object.Remove or object.Destroy
-)~='function'then error('Shader methods are unavailable',0)end object.Vertex,
-object.Pixel=SHADER_VERTEX,SHADER_PIXEL object:Create()object:Set('body0',table.
-create(16,0))object:Set('bodyCount',0)end)if not ok then if object then pcall(
-removeDrawing,object)end shaderFailed(issue)return nil,shaderStatus.Reason end
-shaderStatus.State,shaderStatus.Reason='Supported',''return setmetatable({Object
-=object,_canvasSize=Vector2.new(512,512),_values={},_bodies={},Deleted=false},
-ShaderSurface)end function ShaderSurface:_set(name,value)if type(value)=='table'
-then local previous=self._values[name]local same=previous~=nil and#previous==#
-value if same then for i,field in ipairs(value)do if previous[i]~=field then
-same=false break end end end if not same then self.Object:Set(name,value)self.
-_values[name]=table.clone(value)end return end if self._values[name]~=value then
-self.Object:Set(name,value)self._values[name]=value end end function
-ShaderSurface:Hide()if self.Deleted then return end local ok,issue=pcall(
-function()self.Object.Visible=false end)if not ok then shaderFailed(issue)self:
-Destroy()end end function ShaderSurface:Destroy()if self.Deleted then return end
-self.Deleted=true pcall(function()self.Object.Visible=false end)local ok,issue=
-pcall(removeDrawing,self.Object)if not ok then shaderFailed(issue)end table.
-clear(self._values)table.clear(self._bodies)end function ShaderSurface:Draw(
-bodies,count,projection,position,size,options,nearPlane)if self.Deleted or
-shaderStatus.State~='Supported'then self:Hide()return false end local ok,issue=
-pcall(function()if not finite(count)or count%1~=0 or count<0 or count>
-SHADER_PART_LIMIT or not finite(size.X)or not finite(size.Y)or size.X<=0 or size
-.Y<=0 or not finite(position.X)or not finite(position.Y)then error(
-'Invalid Shader frame',0)end if type(projection)~='table'or#projection~=4 then
-error('Invalid Shader projection',0)end for _,field in ipairs(projection)do if
-not finite(field)then error('Invalid Shader projection',0)end end if projection[
-3]<=0 or projection[4]<=0 then error('Invalid Shader focal length',0)end if
-count==0 then self.Object.Visible=false return end local canvas=self._canvasSize
-if size.X>canvas.X or size.Y>canvas.Y then local width,height=canvas.X,canvas.Y
-while width<size.X and width<8192 do width*=2 end while height<size.Y and height
-<8192 do height*=2 end if width<size.X or height<size.Y then error(
-'Shader surface is too large',0)end canvas=Vector2.new(width,height)self.Object.
-Visible=false self.Object.Size=canvas self.Object:Create()self._canvasSize=
-canvas table.clear(self._values)table.clear(self._bodies)end if self.Object.
-Position~=position then self.Object.Position=position end for body=0,count-1 do
-local buffer=self._bodies[body+1]local changed=buffer==nil if not buffer then
-buffer={}self._bodies[body+1]=buffer end for field=1,16 do local value=bodies[
-body*16+field]if not finite(value)then error('Invalid Shader body',0)end if
-buffer[field]~=value then changed=true buffer[field]=value end end if changed
-then self.Object:Set('body'..body,buffer)end end self:_set('bodyCount',count)
-self:_set('projection',projection)self:_set('drawRect',{position.X,position.Y,
-canvas.X,canvas.Y})self:_set('maskRect',{position.X,position.Y,position.X+size.X
-,position.Y+size.Y})self:_set('tint',options.ChamsColor)self:_set('opacity',(1-
-options.ChamsTransparency)*(1-options.Transparency))self:_set('rimTint',options.
-ChamsOutlineColor)self:_set('rimOpacity',(1-options.ChamsOutlineTransparency)*(1
--options.Transparency))self:_set('intensity',options.ShaderIntensity)self:_set(
-'speed',options.ShaderSpeed)self:_set('effect',if options.ShaderEffect=='Pulse'
-then 1 elseif options.ShaderEffect=='Scanline'then 2 else 0)self:_set(
-'nearPlane',nearPlane or 0.1)if not self.Object.Visible then self.Object.Visible
-=true end end)if not ok then shaderFailed(issue)self:Destroy()return false end
-return true end function Renderer:_shaderNotice()if self._shaderNotified then
-return end self._shaderNotified=true local callback=self._options.OnShaderStatus
-if callback then pcall(callback,ESP.GetShaderStatus())end end function Renderer:
-_requestShader()if self._options.ChamsStyle=='Shader'and self._options.ItemsSet.
-Chams and(shaderStatus.State=='Unsupported'or shaderStatus.State=='Failed')then
-self:_shaderNotice()end end function Renderer:_acquireShader()local pool=self.
-_shaderPool local surface=table.remove(pool)if surface then self._stats.
-PooledShaders-=1 return surface end if self._shaderCompileFrame==self._frame
-then return nil end self._shaderCompileFrame=self._frame return ESP.
-CreateShaderSurface()end function Renderer:_recycleShader(surface)surface:Hide()
-if not surface.Deleted and shaderStatus.State=='Supported'and#self._shaderPool<
-64 and not self.Deleted then table.insert(self._shaderPool,surface)self._stats.
-PooledShaders+=1 else surface:Destroy()end end function Renderer:
-_clearShaderPool()for _,surface in ipairs(self._shaderPool)do surface:Destroy()
-end table.clear(self._shaderPool)self._stats.PooledShaders=0 end function
-Renderer:_warmShader()if self._options.ChamsStyle~='Shader'or not self._options.
-ItemsSet.Chams or shaderStatus.State~='Unknown'then return end local surface=
-self:_acquireShader()if surface then self:_recycleShader(surface)else self:
-_requestShader()end end function Entry:_releaseShader()if self._shaderSurface
-then self._owner:_recycleShader(self._shaderSurface)self._shaderSurface=nil self
-._owner._stats.ShaderObjects-=1 end self._shaderBodies=nil end function Entry:
-_shader(rootFrame)local owner,options=self._owner,self._owner._options if
-shaderStatus.State=='Unknown'then return false end if shaderStatus.State~=
-'Supported'then self:_releaseShader()owner:_shaderNotice()return false end local
-ok,drawn=pcall(function()if not self._shaderSurface then self._shaderSurface=
-owner:_acquireShader()if not self._shaderSurface then if shaderStatus.State==
-'Supported'then owner._stats.ShaderPending+=1 end return false end owner._stats.
-ShaderObjects+=1 end local data,count=self._shaderBodies or{},0 self.
+CreateShaderSurface(size)if size~=nil and(typeof(size)~='Vector2'or not finite(
+size.X)or not finite(size.Y)or size.X<=0 or size.Y<=0 or size.X>8192 or size.Y>
+8192)then return nil,'Invalid Shader size'end if shaderStatus.State==
+'Unsupported'or shaderStatus.State=='Failed'then return nil,shaderStatus.Reason
+end local object local ok,issue=pcall(function()object=Drawing.new('Shader')
+object.Visible=false object.Position,object.Size=Vector2.new(0,0),size or
+Vector2.new(512,512)if type(object.Create)~='function'or type(object.Set)~=
+'function'or type(object.Remove or object.Destroy)~='function'then error(
+'Shader methods are unavailable',0)end object.Vertex,object.Pixel=SHADER_VERTEX,
+SHADER_PIXEL object:Create()object:Set('body0',table.create(16,0))object:Set(
+'bodyCount',0)end)if not ok then if object then pcall(removeDrawing,object)end
+shaderFailed(issue)return nil,shaderStatus.Reason end shaderStatus.State,
+shaderStatus.Reason='Supported',''return setmetatable({Object=object,_canvasSize
+=object.Size,_values={},_bodies={},Deleted=false},ShaderSurface)end function
+ShaderSurface:_set(name,value)if type(value)=='table'then local previous=self.
+_values[name]local same=previous~=nil and#previous==#value if same then for i,
+field in ipairs(value)do if previous[i]~=field then same=false break end end end
+if not same then self.Object:Set(name,value)self._values[name]=table.clone(value
+)end return end if self._values[name]~=value then self.Object:Set(name,value)
+self._values[name]=value end end function ShaderSurface:Hide()if self.Deleted
+then return end local ok,issue=pcall(function()self.Object.Visible=false end)if
+not ok then shaderFailed(issue)self:Destroy()end end function ShaderSurface:
+Destroy()if self.Deleted then return end self.Deleted=true pcall(function()self.
+Object.Visible=false end)local ok,issue=pcall(removeDrawing,self.Object)if not
+ok then shaderFailed(issue)end table.clear(self._values)table.clear(self._bodies
+)end function ShaderSurface:_resize(size)if self._canvasSize==size then return
+true end local ok,issue=pcall(function()self.Object.Visible=false self.Object.
+Size=size self.Object:Create()self._canvasSize=size table.clear(self._values)
+table.clear(self._bodies)end)if not ok then shaderFailed(issue)self:Destroy()
+return false end return true end function ShaderSurface:Draw(bodies,count,
+projection,position,size,options,nearPlane)if self.Deleted or shaderStatus.State
+~='Supported'then self:Hide()return false end local ok,issue=pcall(function()if
+not finite(count)or count%1~=0 or count<0 or count>SHADER_TILE_LIMIT or not
+finite(size.X)or not finite(size.Y)or size.X<=0 or size.Y<=0 or not finite(
+position.X)or not finite(position.Y)then error('Invalid Shader frame',0)end if
+type(projection)~='table'or#projection~=4 then error('Invalid Shader projection'
+,0)end for _,field in ipairs(projection)do if not finite(field)then error(
+'Invalid Shader projection',0)end end if projection[3]<=0 or projection[4]<=0
+then error('Invalid Shader focal length',0)end if count==0 then self.Object.
+Visible=false return end local canvas=self._canvasSize if size~=canvas then if
+size.X>8192 or size.Y>8192 then error('Shader surface is too large',0)end canvas
+=size if not self:_resize(canvas)then error('Shader resize failed',0)end end if
+self.Object.Position~=position then self.Object.Position=position end for body=0
+,count-1 do local buffer=self._bodies[body+1]local changed=buffer==nil if not
+buffer then buffer={}self._bodies[body+1]=buffer end for field=1,16 do local
+value=bodies[body*16+field]if not finite(value)then error('Invalid Shader body',
+0)end if buffer[field]~=value then changed=true buffer[field]=value end end if
+changed then self.Object:Set('body'..body,buffer)end end self:_set('bodyCount',
+count)self:_set('projection',projection)self:_set('drawRect',{position.X,
+position.Y,canvas.X,canvas.Y})self:_set('maskRect',{position.X,position.Y,
+position.X+size.X,position.Y+size.Y})self:_set('tint',options.ChamsColor)self:
+_set('opacity',(1-options.ChamsTransparency)*(1-options.Transparency))self:_set(
+'rimTint',options.ChamsOutlineColor)self:_set('rimOpacity',(1-options.
+ChamsOutlineTransparency)*(1-options.Transparency))self:_set('intensity',options
+.ShaderIntensity)self:_set('speed',options.ShaderSpeed)self:_set('effect',if
+options.ShaderEffect=='Pulse'then 1 elseif options.ShaderEffect=='Scanline'then
+2 else 0)self:_set('nearPlane',nearPlane or 0.1)if not self.Object.Visible then
+self.Object.Visible=true end end)if not ok then shaderFailed(issue)self:Destroy(
+)return false end return true end function Renderer:_shaderNotice()if self.
+_shaderNotified then return end self._shaderNotified=true local callback=self.
+_options.OnShaderStatus if callback then pcall(callback,ESP.GetShaderStatus())
+end end function Renderer:_requestShader()if self._options.ChamsStyle=='Shader'
+and self._options.ItemsSet.Chams and(shaderStatus.State=='Unsupported'or
+shaderStatus.State=='Failed')then self:_shaderNotice()end end function Renderer:
+_acquireShader(size)local pool=self._shaderPool for index,surface in ipairs(pool
+)do if surface._canvasSize==size then table.remove(pool,index)self._stats.
+PooledShaders-=1 return surface end end if self._shaderCompileFrame==self._frame
+then return nil end self._shaderCompileFrame=self._frame local surface=table.
+remove(pool)if surface then self._stats.PooledShaders-=1 return if surface:
+_resize(size)then surface else nil end return ESP.CreateShaderSurface(size)end
+function Renderer:_recycleShader(surface)surface:Hide()if not surface.Deleted
+and shaderStatus.State=='Supported'and#self._shaderPool<64 and not self.Deleted
+then table.insert(self._shaderPool,surface)self._stats.PooledShaders+=1 else
+surface:Destroy()end end function Renderer:_clearShaderPool()for _,surface in
+ipairs(self._shaderPool)do surface:Destroy()end table.clear(self._shaderPool)
+self._stats.PooledShaders=0 end function Renderer:_beginShaderTiles()if not self
+._shaderTiles then self._shaderTiles={}end for _,tile in pairs(self._shaderTiles
+)do tile.Count=0 end end function Renderer:_queueShader(data,count,left,top,
+right,bottom)local tiles,required=self._shaderTiles,{}local origin=self.
+_viewportOrigin or Vector2.new()for y=math.floor(top/SHADER_TILE_SIZE),math.
+floor((bottom-1)/SHADER_TILE_SIZE)do for x=math.floor(left/SHADER_TILE_SIZE),
+math.floor((right-1)/SHADER_TILE_SIZE)do local key=x..':'..y local tile=tiles[
+key]if not tile then tile={Data={},Count=0}tiles[key]=tile end if tile.Count+
+count>SHADER_TILE_LIMIT then return false end tile.Position=origin+Vector2.new(x
+*SHADER_TILE_SIZE,y*SHADER_TILE_SIZE)tile.Size=Vector2.new(math.min(
+SHADER_TILE_SIZE,self._width-x*SHADER_TILE_SIZE),math.min(SHADER_TILE_SIZE,self.
+_height-y*SHADER_TILE_SIZE))if not tile.Surface then tile.Surface=self:
+_acquireShader(tile.Size)if not tile.Surface then self._stats.ShaderPending+=1
+return false end self._stats.ShaderObjects+=1 elseif tile.Surface._canvasSize~=
+tile.Size then if self._shaderCompileFrame==self._frame then self._stats.
+ShaderPending+=1 return false end self._shaderCompileFrame=self._frame if not
+tile.Surface:_resize(tile.Size)then return false end end table.insert(required,
+tile)end end for _,tile in ipairs(required)do for index=1,count*16 do tile.Data[
+tile.Count*16+index]=data[index]end tile.Count+=count end return true end
+function Renderer:_finishShaderTiles()local origin=self._viewportOrigin or
+Vector2.new()for key,tile in pairs(self._shaderTiles or{})do if tile.Count>0 and
+shaderStatus.State=='Supported'then tile.Surface:Draw(tile.Data,tile.Count,{self
+._cx+origin.X,self._cy+origin.Y,self._fx,self._fy},tile.Position,tile.Size,self.
+_options,self._near)else if tile.Surface then self:_recycleShader(tile.Surface)
+self._stats.ShaderObjects-=1 end self._shaderTiles[key]=nil end end end function
+Renderer:_clearShaderTiles()for _,tile in pairs(self._shaderTiles or{})do if
+tile.Surface then self:_recycleShader(tile.Surface)self._stats.ShaderObjects-=1
+end end self._shaderTiles={}end function Entry:_releaseShader()self.
+_shaderBodies=nil self._shaderVisibility=nil self._shaderRayParams=nil self.
+_shaderMeshes=nil end local function shaderGeometry(entry,part)local size,offset
+,rounded=part.Size,Vector3.new(),false if part.Name=='Head'then local meshes=
+entry._shaderMeshes if not meshes then meshes={}entry._shaderMeshes=meshes end
+local mesh=meshes[part]if mesh==nil then mesh=part:FindFirstChildOfClass(
+'SpecialMesh')or false meshes[part]=mesh end if mesh and mesh.MeshType==Enum.
+MeshType.Head then size,offset,rounded=mesh.Scale,mesh.Offset or offset,true
+elseif not part:IsA('MeshPart')then size,rounded=Vector3.new(math.min(size.X,
+size.Z),size.Y,size.Z),true end end return size,offset,rounded end function
+Entry:_shaderPartVisible(part,position,now)local owner=self._owner if owner.
+_viewport then return true end local cache=self._shaderVisibility if not cache
+then cache={}self._shaderVisibility=cache end local record=cache[part]local
+cameraPosition=owner._cameraFrame.Position if record and now<record.At and
+record.Camera==cameraPosition and record.Position==position then return record.
+Visible end local params=self._shaderRayParams if not params then params=
+RaycastParams.new()params.FilterType=Enum.RaycastFilterType.Exclude self.
+_shaderRayParams=params end local localCharacter=game:GetService('Players').
+LocalPlayer localCharacter=localCharacter and localCharacter.Character params.
+FilterDescendantsInstances=if localCharacter then{localCharacter}else{}local hit
+=owner._workspace:Raycast(cameraPosition,position-cameraPosition,params)local
+visible=hit==nil or hit.Instance==part or hit.Instance:IsDescendantOf(self.Model
+)cache[part]={At=now+0.1,Camera=cameraPosition,Position=position,Visible=visible
+}return visible end function Entry:_shader(rootFrame)local owner,options=self.
+_owner,self._owner._options if shaderStatus.State=='Unsupported'or shaderStatus.
+State=='Failed'then self:_releaseShader()owner:_shaderNotice()return false end
+local ok,drawn=pcall(function()local data,count=self._shaderBodies or{},0 self.
 _shaderBodies=data local transform=owner._cameraFrame:ToObjectSpace(rootFrame)
 local root=self._root.CFrame local left,top,right,bottom=owner._width,owner.
-_height,0,0 for _,part in ipairs(self._parts)do if not self:_bodyPartValid(part)
-or part.Name=='HumanoidRootPart'or part.Transparency==1 then continue end if
-count>=SHADER_PART_LIMIT then error('Shader body limit exceeded',0)end local
-frame=transform*root:ToObjectSpace(part.CFrame)local x,y,z,xx,yx,zx,xy,yy,zy,xz,
-yz,zz=frame:GetComponents()local size,index=part.Size,count*16 local radius=size
-.Magnitude*0.5 local farDepth=-z+radius if farDepth<=owner._near then continue
-end local nearDepth=math.max(owner._near,-z-radius)left=math.min(left,owner._cx+
-math.min((x-radius)/nearDepth,(x-radius)/farDepth)*owner._fx)right=math.max(
-right,owner._cx+math.max((x+radius)/nearDepth,(x+radius)/farDepth)*owner._fx)top
-=math.min(top,owner._cy-math.max((y+radius)/nearDepth,(y+radius)/farDepth)*owner
-._fy)bottom=math.max(bottom,owner._cy-math.min((y-radius)/nearDepth,(y-radius)/
-farDepth)*owner._fy)data[index+1],data[index+2],data[index+3],data[index+4]=x,y,
-z,if part.Name=='Head'then 1 else 0 data[index+5],data[index+6],data[index+7],
-data[index+8]=xx,xy,xz,size.X*0.5 data[index+9],data[index+10],data[index+11],
-data[index+12]=yx,yy,yz,size.Y*0.5 data[index+13],data[index+14],data[index+15],
-data[index+16]=zx,zy,zz,size.Z*0.5 count+=1 end if count==0 then self.
-_shaderSurface:Hide()return true end left,top=math.max(0,math.floor(left)),math.
-max(0,math.floor(top))right,bottom=math.min(owner._width,math.ceil(right)),math.
-min(owner._height,math.ceil(bottom))if right<=left or bottom<=top then self.
-_shaderSurface:Hide()return true end local origin=owner._viewportOrigin or
-Vector2.new(0,0)return self._shaderSurface:Draw(data,count,{owner._cx+origin.X,
-owner._cy+origin.Y,owner._fx,owner._fy},Vector2.new(left,top)+origin,Vector2.
-new(right-left,bottom-top),options,owner._near)end)if ok and drawn then self.
-_shaderFrame=owner._frame self:_releaseChams()return true end if ok and
+_height,0,0 local now=os.clock()for _,part in ipairs(self._parts)do if not self:
+_bodyPartValid(part)or part.Name=='HumanoidRootPart'or part.Transparency==1 then
+continue end if count>=SHADER_PART_LIMIT then error('Shader body limit exceeded'
+,0)end local size,offset,rounded=shaderGeometry(self,part)local frame=transform*
+root:ToObjectSpace(part.CFrame*CFrame.new(offset))local x,y,z,xx,yx,zx,xy,yy,zy,
+xz,yz,zz=frame:GetComponents()local index=count*16 local radius=size.Magnitude*
+0.5 local farDepth=-z+radius if farDepth<=owner._near then continue end local
+nearDepth=math.max(owner._near,-z-radius)left=math.min(left,owner._cx+math.min((
+x-radius)/nearDepth,(x-radius)/farDepth)*owner._fx)right=math.max(right,owner.
+_cx+math.max((x+radius)/nearDepth,(x+radius)/farDepth)*owner._fx)top=math.min(
+top,owner._cy-math.max((y+radius)/nearDepth,(y+radius)/farDepth)*owner._fy)
+bottom=math.max(bottom,owner._cy-math.min((y-radius)/nearDepth,(y-radius)/
+farDepth)*owner._fy)data[index+1],data[index+2],data[index+3]=x,y,z local
+worldPosition=owner._cameraFrame:PointToWorldSpace(frame.Position)data[index+4]=
+(if rounded then 1 else 0)+(if self:_shaderPartVisible(part,worldPosition,now)
+then 2 else 0)data[index+5],data[index+6],data[index+7],data[index+8]=xx,xy,xz,
+size.X*0.5 data[index+9],data[index+10],data[index+11],data[index+12]=yx,yy,yz,
+size.Y*0.5 data[index+13],data[index+14],data[index+15],data[index+16]=zx,zy,zz,
+size.Z*0.5 count+=1 end if count==0 then return true end left,top=math.max(0,
+math.floor(left)),math.max(0,math.floor(top))right,bottom=math.min(owner._width,
+math.ceil(right)),math.min(owner._height,math.ceil(bottom))if right<=left or
+bottom<=top then return true end return owner:_queueShader(data,count,left,top,
+right,bottom)end)if ok and drawn then self._shaderFrame=owner._frame self.
+_shaderRootFrame=rootFrame self:_releaseChams()return true end if ok and
 shaderStatus.State=='Supported'then return false end if not ok then
 shaderFailed(drawn)end for _,entry in ipairs(owner._entries)do entry:
 _releaseShader()end owner:_shaderNotice()return false end function Renderer:
 _purgeFailedShader()if shaderStatus.State~='Failed'and shaderStatus.State~=
 'Unsupported'then return end if self._shaderFailureSeen==shaderStatus.State then
-return end self._shaderFailureSeen=shaderStatus.State self:_clearShaderPool()for
-_,entry in ipairs(self._entries)do entry:_releaseShader()end if self._options.
-ChamsStyle=='Shader'and self._options.ItemsSet.Chams then self:_shaderNotice()
-end end function Renderer:_error(issue)self._stats.Errors+=1 self._stats.
-LastError=tostring(issue)end function Renderer:_set(record,key,value)if record.
-Screen and self._viewport and(key=='Position'or key=='From'or key=='To')then
-value=value+self._viewportOrigin end if record.Values[key]~=value then record.
-Object[key]=value record.Values[key]=value self._stats.PropertyWrites+=1 end end
-function Entry:_object(key,kind)local record=self._objects[key]if record then
-return record end local owner=self._owner local object=owner._drawing.new(kind)
-record={Object=object,Values={},Frame=-1,Screen=true}self._objects[key]=record
-owner._stats.DrawingObjects+=1 owner._stats.CreatedDrawings+=1 owner:_set(record
-,'Visible',false)owner:_set(record,'ZIndex',if kind=='Text'then 4 else 2)if kind
-=='Text'then owner:_set(record,'Center',true)owner:_set(record,'Outline',true)
-owner:_set(record,'OutlineColor',Color3.new(0,0,0))end return record end
-function Entry:_show(record,color,opacity)local owner=self._owner self._active[
-record]=true record.Frame=owner._frame owner:_set(record,'Color',color)owner:
-_set(record,'Transparency',(1-owner._options.Transparency)*(opacity or 1))owner:
-_set(record,'Visible',true)end function Entry:_line(key,x0,y0,x1,y1,color,
-thickness,opacity)local owner=self._owner local width,height=owner._width,owner.
-_height local dx,dy=x1-x0,y1-y0 local low,high=0,1 for axis=1,4 do local p,q if
-axis==1 then p,q=-dx,x0 elseif axis==2 then p,q=dx,width-x0 elseif axis==3 then
-p,q=-dy,y0 else p,q=dy,height-y0 end if p==0 then if q<0 then return end else
-local ratio=q/p if p<0 then low=math.max(low,ratio)else high=math.min(high,ratio
-)end if low>high then return end end end local line=self:_object(key,'Line')
-owner:_set(line,'From',Vector2.new(x0+dx*low,y0+dy*low))owner:_set(line,'To',
-Vector2.new(x0+dx*high,y0+dy*high))owner:_set(line,'Thickness',thickness or
-owner._options.Thickness)self:_show(line,color,opacity)end function Entry:
-_square(key,x,y,width,height,color,filled,opacity,thickness)if width<=0 or
-height<=0 then return end local owner=self._owner local square=self:_object(key,
-'Square')owner:_set(square,'Position',Vector2.new(x,y))owner:_set(square,'Size',
-Vector2.new(width,height))owner:_set(square,'Filled',filled)owner:_set(square,
-'Thickness',thickness or owner._options.Thickness)self:_show(square,color,
-opacity)end function Entry:_text(key,value,x,y,color,size,opacity)if value==''
-then return end local owner=self._owner local label=self:_object(key,'Text')
-owner:_set(label,'Position',Vector2.new(x,y))self:_show(label,color,opacity)end
-function Entry:_finish()local owner=self._owner if self._shaderSurface and self.
-_shaderFrame~=owner._frame then self._shaderSurface:Hide()end for record in
-pairs(self._active)do if record.Frame~=owner._frame then owner:_set(record,
-'Visible',false)self._active[record]=nil end end end function Entry:_hide()if
-self._shaderSurface then self._shaderSurface:Hide()end for record in pairs(self.
-_active)do self._owner:_set(record,'Visible',false)end table.clear(self._active)
-end function Entry:_releaseChams()for part,layers in pairs(self._chamParts or{})
-do for _,record in ipairs(layers)do record.Object:Destroy()self._active[record]=
-nil self._owner._stats.ChamsObjects-=1 end self._chamParts[part]=nil end end
-function Entry:_releaseGraphics()local owner=self._owner for key,record in
-pairs(self._objects)do local ok,issue=pcall(removeDrawing,record.Object)if not
-ok then owner:_error(issue)end owner._stats.DrawingObjects-=1 owner._stats.
-RemovedDrawings+=1 self._objects[key]=nil end self:_releaseChams()self:
-_releaseShader()if self._arrowLabel then self._arrowLabel.Object:Destroy()self.
-_arrowLabel=nil owner._stats.ArrowObjects-=1 end table.clear(self._active)end
-function Entry:_disconnect()self:_disconnectState()for _,connection in ipairs(
-self._connections)do connection:Disconnect()self._owner._stats.Connections-=1
-end table.clear(self._connections)end function Entry:_connect(signal,callback)
-local connection=signal:Connect(callback)table.insert(self._connections,
-connection)self._owner._stats.Connections+=1 end local function bodyPart(part,
-model)local ancestor=part.Parent while ancestor and ancestor~=model do if
-ancestor:IsA('Accessory')or ancestor:IsA('Tool')then return false end ancestor=
-ancestor.Parent end return true end local function skeletonJoint(joint)return
-joint:IsA('Motor6D')or joint:IsA('AnimationConstraint')end local function 
-skeletonParts(joint)if joint:IsA('AnimationConstraint')then local a,b=joint.
-Attachment0,joint.Attachment1 return a and a.Parent,b and b.Parent end return
-joint.Part0,joint.Part1 end function Entry:_r6Skeleton(descendants)local torso=
-self.Model:FindFirstChild('Torso')local head=self.Model:FindFirstChild('Head')if
-not self._humanoid or not self._partSet[torso]or not self._partSet[head]then
-return end local limbs,joints={},{}for _,name in ipairs({'Left Arm','Right Arm',
-'Left Leg','Right Leg'})do local limb=self.Model:FindFirstChild(name)if not self
-._partSet[limb]then return end for _,joint in ipairs(descendants)do if joint:
-IsA('Motor6D')and((joint.Part0==torso and joint.Part1==limb)or(joint.Part1==
-torso and joint.Part0==limb))then joints[limb]=joint break end end if not joints
-[limb]then return end table.insert(limbs,limb)end table.clear(self._bones)local 
-function bone(a,b,fromMode,toMode,joint)table.insert(self._bones,{A=a,B=b,
-FromMode=fromMode,ToMode=toMode,Joint=joint,Key='Skeleton:'..(#self._bones+1)})
-end bone(torso,torso,'Top','Bottom')bone(torso,head,'Top',nil)for _,limb in
-ipairs(limbs)do bone(torso,limb,'CenterJoint','Joint',joints[limb])bone(limb,
-limb,'Joint','Bottom',joints[limb])end end function Entry:_structure()local
-model=self.Model table.clear(self._parts)table.clear(self._partSet)table.clear(
-self._bones)table.clear(self._partSizes)self._humanoid,self._tool=nil,nil if
-model:IsA('BasePart')then self._root=model self._parts[1],self._partSet[model]=
-model,true else local descendants=model:GetDescendants()for _,descendant in
-ipairs(descendants)do if descendant:IsA('BasePart')and bodyPart(descendant,model
-)then table.insert(self._parts,descendant)self._partSet[descendant]=true elseif
-descendant:IsA('Humanoid')and not self._humanoid then self._humanoid=descendant
-elseif descendant:IsA('Tool')and descendant.Parent==model then self._tool=
-descendant end end self._root=model:FindFirstChild('HumanoidRootPart')or model.
-PrimaryPart or model:FindFirstChild('Hips')or model:FindFirstChild('UpperTorso')
-or model:FindFirstChild('Torso')or model:FindFirstChild('Chest')or self._parts[1
-]if self._root and not self._partSet[self._root]then self._root=self._parts[1]
-end for _,descendant in ipairs(descendants)do if skeletonJoint(descendant)then
-local a,b=skeletonParts(descendant)if self._partSet[a]and self._partSet[b]then
-table.insert(self._bones,{A=a,B=b,Key='Skeleton:'..(#self._bones+1)})end end end
-self:_r6Skeleton(descendants)end for part,layers in pairs(self._chamParts or{})
-do if not self._partSet[part]then for _,record in ipairs(layers)do record.Object
-:Destroy()self._active[record]=nil self._owner._stats.ChamsObjects-=1 end self.
-_chamParts[part]=nil end end self._limitsDirty=true self._boundsAt=-math.huge
-self._dirty=false self._poseAt=-math.huge end function Entry:_bodyPartValid(part
-)if not part.Parent then return false end if not self._humanoid then return true
-end local position,origin,size=part.Position,self._root.Position,part.Size local
-dx,dy,dz=position.X-origin.X,position.Y-origin.Y,position.Z-origin.Z return
-vectorFinite(position)and size.X*size.X+size.Y*size.Y+size.Z*size.Z<=self.
-_bodySizeLimit*self._bodySizeLimit and dx*dx+dy*dy+dz*dz<=self._bodyReach*self.
-_bodyReach end function Entry:_bounds()local root=self._root if not root or not
-root.Parent then return false end local rootFrame=root.CFrame local sizesChanged
-=self._limitsDirty for _,part in ipairs(self._parts)do local size=part.Size if
-self._partSizes[part]~=size then self._partSizes[part]=size sizesChanged=true
-end end if self._humanoid and sizesChanged then local dimensions=self.
-_dimensions or{}self._dimensions=dimensions table.clear(dimensions)for _,part in
-ipairs(self._parts)do if part.Parent and vectorFinite(part.Size)then table.
-insert(dimensions,part.Size.Magnitude)end end table.sort(dimensions)local median
-=dimensions[math.max(1,math.ceil(#dimensions/2))]or root.Size.Magnitude self.
-_bodyReach=math.max(root.Size.Magnitude*3,median*4)self._bodySizeLimit=math.max(
-root.Size.Magnitude*2,median*4)end self._limitsDirty=false local minX,minY,minZ=
-math.huge,math.huge,math.huge local maxX,maxY,maxZ=-math.huge,-math.huge,-math.
-huge for _,part in ipairs(self._parts)do if self:_bodyPartValid(part)then local
-x,y,z,r00,r01,r02,r10,r11,r12,r20,r21,r22=rootFrame:ToObjectSpace(part.CFrame):
-GetComponents()local half=self._partSizes[part]*0.5 local hx=math.abs(r00)*half.
-X+math.abs(r01)*half.Y+math.abs(r02)*half.Z local hy=math.abs(r10)*half.X+math.
-abs(r11)*half.Y+math.abs(r12)*half.Z local hz=math.abs(r20)*half.X+math.abs(r21)
-*half.Y+math.abs(r22)*half.Z if not finite(x+y+z+hx+hy+hz)then return false end
-minX,minY,minZ=math.min(minX,x-hx),math.min(minY,y-hy),math.min(minZ,z-hz)maxX,
-maxY,maxZ=math.max(maxX,x+hx),math.max(maxY,y+hy),math.max(maxZ,z+hz)end end if
-minX==math.huge then return false end self._center=Vector3.new((minX+maxX)/2,(
-minY+maxY)/2,(minZ+maxZ)/2)self._radius=Vector3.new(maxX-minX,maxY-minY,maxZ-
-minZ).Magnitude/2 for index,sign in ipairs(CORNERS)do self._corners[index]=
-Vector3.new(if sign[1]<0 then minX else maxX,if sign[2]<0 then minY else maxY,if
-sign[3]<0 then minZ else maxZ)end return finite(self._radius)end function Entry:
-_refresh(now)if self._dirty then self:_structure()end if self._watchDirty then
-self:_watchState()end if self._toolDirty then self._tool=if self.Model:IsA(
-'Model')then self.Model:FindFirstChildOfClass('Tool')else nil self._toolDirty=
-false end local data if self.GetData then data=self.GetData(self.Model,self)if
-self.Deleted then return end if data~=nil and type(data)~='table'then error(
+return end self._shaderFailureSeen=shaderStatus.State self:_clearShaderTiles()
+self:_clearShaderPool()for _,entry in ipairs(self._entries)do entry:
+_releaseShader()if entry._shaderFrame==self._frame and self._options.ItemsSet.
+Chams then local ok,issue=pcall(entry._chams,entry,entry._shaderRootFrame)if not
+ok then self:_error(issue)end end end if self._options.ChamsStyle=='Shader'and
+self._options.ItemsSet.Chams then self:_shaderNotice()end end function Renderer:
+_error(issue)self._stats.Errors+=1 self._stats.LastError=tostring(issue)end
+function Renderer:_set(record,key,value)if record.Screen and self._viewport and(
+key=='Position'or key=='From'or key=='To')then value=value+self._viewportOrigin
+end if record.Values[key]~=value then record.Object[key]=value record.Values[key
+]=value self._stats.PropertyWrites+=1 end end function Entry:_object(key,kind)
+local record=self._objects[key]if record then return record end local owner=self
+._owner local object=owner._drawing.new(kind)record={Object=object,Values={},
+Frame=-1,Screen=true}self._objects[key]=record owner._stats.DrawingObjects+=1
+owner._stats.CreatedDrawings+=1 owner:_set(record,'Visible',false)owner:_set(
+record,'ZIndex',if kind=='Text'then 4 else 2)if kind=='Text'then owner:_set(
+record,'Center',true)owner:_set(record,'Outline',true)owner:_set(record,
+'OutlineColor',Color3.new(0,0,0))end return record end function Entry:_show(
+record,color,opacity)local owner=self._owner self._active[record]=true record.
+Frame=owner._frame owner:_set(record,'Color',color)owner:_set(record,
+'Transparency',(1-owner._options.Transparency)*(opacity or 1))owner:_set(record,
+'Visible',true)end function Entry:_line(key,x0,y0,x1,y1,color,thickness,opacity)
+local owner=self._owner local width,height=owner._width,owner._height local dx,
+dy=x1-x0,y1-y0 local low,high=0,1 for axis=1,4 do local p,q if axis==1 then p,q=
+-dx,x0 elseif axis==2 then p,q=dx,width-x0 elseif axis==3 then p,q=-dy,y0 else p
+,q=dy,height-y0 end if p==0 then if q<0 then return end else local ratio=q/p if
+p<0 then low=math.max(low,ratio)else high=math.min(high,ratio)end if low>high
+then return end end end local line=self:_object(key,'Line')owner:_set(line,
+'From',Vector2.new(x0+dx*low,y0+dy*low))owner:_set(line,'To',Vector2.new(x0+dx*
+high,y0+dy*high))owner:_set(line,'Thickness',thickness or owner._options.
+Thickness)self:_show(line,color,opacity)end function Entry:_square(key,x,y,width
+,height,color,filled,opacity,thickness)if width<=0 or height<=0 then return end
+local owner=self._owner local square=self:_object(key,'Square')owner:_set(square
+,'Position',Vector2.new(x,y))owner:_set(square,'Size',Vector2.new(width,height))
+owner:_set(square,'Filled',filled)owner:_set(square,'Thickness',thickness or
+owner._options.Thickness)self:_show(square,color,opacity)end function Entry:
+_text(key,value,x,y,color,size,opacity)if value==''then return end local owner=
+self._owner local label=self:_object(key,'Text')owner:_set(label,'Position',
+Vector2.new(x,y))self:_show(label,color,opacity)end function Entry:_finish()
+local owner=self._owner for record in pairs(self._active)do if record.Frame~=
+owner._frame then owner:_set(record,'Visible',false)self._active[record]=nil end
+end end function Entry:_hide()for record in pairs(self._active)do self._owner:
+_set(record,'Visible',false)end table.clear(self._active)end function Entry:
+_releaseChams()for part,layers in pairs(self._chamParts or{})do for _,record in
+ipairs(layers)do record.Object:Destroy()self._active[record]=nil self._owner.
+_stats.ChamsObjects-=1 end self._chamParts[part]=nil end end function Entry:
+_releaseGraphics()local owner=self._owner for key,record in pairs(self._objects)
+do local ok,issue=pcall(removeDrawing,record.Object)if not ok then owner:_error(
+issue)end owner._stats.DrawingObjects-=1 owner._stats.RemovedDrawings+=1 self.
+_objects[key]=nil end self:_releaseChams()self:_releaseShader()if self.
+_arrowLabel then self._arrowLabel.Object:Destroy()self._arrowLabel=nil owner.
+_stats.ArrowObjects-=1 end table.clear(self._active)end function Entry:
+_disconnect()self:_disconnectState()for _,connection in ipairs(self._connections
+)do connection:Disconnect()self._owner._stats.Connections-=1 end table.clear(
+self._connections)end function Entry:_connect(signal,callback)local connection=
+signal:Connect(callback)table.insert(self._connections,connection)self._owner.
+_stats.Connections+=1 end local function bodyPart(part,model)local ancestor=part
+.Parent while ancestor and ancestor~=model do if ancestor:IsA('Accessory')or
+ancestor:IsA('Tool')then return false end ancestor=ancestor.Parent end return
+true end local function skeletonJoint(joint)return joint:IsA('Motor6D')or joint:
+IsA('AnimationConstraint')end local function skeletonParts(joint)if joint:IsA(
+'AnimationConstraint')then local a,b=joint.Attachment0,joint.Attachment1 return
+a and a.Parent,b and b.Parent end return joint.Part0,joint.Part1 end function
+Entry:_r6Skeleton(descendants)local torso=self.Model:FindFirstChild('Torso')
+local head=self.Model:FindFirstChild('Head')if not self._humanoid or not self.
+_partSet[torso]or not self._partSet[head]then return end local limbs,joints={},{
+}for _,name in ipairs({'Left Arm','Right Arm','Left Leg','Right Leg'})do local
+limb=self.Model:FindFirstChild(name)if not self._partSet[limb]then return end
+for _,joint in ipairs(descendants)do if joint:IsA('Motor6D')and((joint.Part0==
+torso and joint.Part1==limb)or(joint.Part1==torso and joint.Part0==limb))then
+joints[limb]=joint break end end if not joints[limb]then return end table.
+insert(limbs,limb)end table.clear(self._bones)local function bone(a,b,fromMode,
+toMode,joint)table.insert(self._bones,{A=a,B=b,FromMode=fromMode,ToMode=toMode,
+Joint=joint,Key='Skeleton:'..(#self._bones+1)})end bone(torso,torso,'Top',
+'Bottom')bone(torso,head,'Top',nil)for _,limb in ipairs(limbs)do bone(torso,limb
+,'CenterJoint','Joint',joints[limb])bone(limb,limb,'Joint','Bottom',joints[limb]
+)end end function Entry:_structure()local model=self.Model self._shaderMeshes=
+nil self._shaderVisibility=nil table.clear(self._parts)table.clear(self._partSet
+)table.clear(self._bones)table.clear(self._partSizes)self._humanoid,self._tool=
+nil,nil if model:IsA('BasePart')then self._root=model self._parts[1],self.
+_partSet[model]=model,true else local descendants=model:GetDescendants()for _,
+descendant in ipairs(descendants)do if descendant:IsA('BasePart')and bodyPart(
+descendant,model)then table.insert(self._parts,descendant)self._partSet[
+descendant]=true elseif descendant:IsA('Humanoid')and not self._humanoid then
+self._humanoid=descendant elseif descendant:IsA('Tool')and descendant.Parent==
+model then self._tool=descendant end end self._root=model:FindFirstChild(
+'HumanoidRootPart')or model.PrimaryPart or model:FindFirstChild('Hips')or model:
+FindFirstChild('UpperTorso')or model:FindFirstChild('Torso')or model:
+FindFirstChild('Chest')or self._parts[1]if self._root and not self._partSet[self
+._root]then self._root=self._parts[1]end for _,descendant in ipairs(descendants)
+do if skeletonJoint(descendant)then local a,b=skeletonParts(descendant)if self.
+_partSet[a]and self._partSet[b]then table.insert(self._bones,{A=a,B=b,Key=
+'Skeleton:'..(#self._bones+1)})end end end self:_r6Skeleton(descendants)end for
+part,layers in pairs(self._chamParts or{})do if not self._partSet[part]then for
+_,record in ipairs(layers)do record.Object:Destroy()self._active[record]=nil
+self._owner._stats.ChamsObjects-=1 end self._chamParts[part]=nil end end self.
+_limitsDirty=true self._boundsAt=-math.huge self._dirty=false self._poseAt=-math
+.huge end function Entry:_bodyPartValid(part)if not part.Parent then return
+false end if not self._humanoid then return true end local position,origin,size=
+part.Position,self._root.Position,part.Size local dx,dy,dz=position.X-origin.X,
+position.Y-origin.Y,position.Z-origin.Z return vectorFinite(position)and size.X*
+size.X+size.Y*size.Y+size.Z*size.Z<=self._bodySizeLimit*self._bodySizeLimit and
+dx*dx+dy*dy+dz*dz<=self._bodyReach*self._bodyReach end function Entry:_bounds()
+local root=self._root if not root or not root.Parent then return false end local
+rootFrame=root.CFrame local sizesChanged=self._limitsDirty for _,part in ipairs(
+self._parts)do local size=part.Size if self._partSizes[part]~=size then self.
+_partSizes[part]=size sizesChanged=true end end if self._humanoid and
+sizesChanged then local dimensions=self._dimensions or{}self._dimensions=
+dimensions table.clear(dimensions)for _,part in ipairs(self._parts)do if part.
+Parent and vectorFinite(part.Size)then table.insert(dimensions,part.Size.
+Magnitude)end end table.sort(dimensions)local median=dimensions[math.max(1,math.
+ceil(#dimensions/2))]or root.Size.Magnitude self._bodyReach=math.max(root.Size.
+Magnitude*3,median*4)self._bodySizeLimit=math.max(root.Size.Magnitude*2,median*4
+)end self._limitsDirty=false local minX,minY,minZ=math.huge,math.huge,math.huge
+local maxX,maxY,maxZ=-math.huge,-math.huge,-math.huge for _,part in ipairs(self.
+_parts)do if self:_bodyPartValid(part)then local x,y,z,r00,r01,r02,r10,r11,r12,
+r20,r21,r22=rootFrame:ToObjectSpace(part.CFrame):GetComponents()local half=self.
+_partSizes[part]*0.5 local hx=math.abs(r00)*half.X+math.abs(r01)*half.Y+math.
+abs(r02)*half.Z local hy=math.abs(r10)*half.X+math.abs(r11)*half.Y+math.abs(r12)
+*half.Z local hz=math.abs(r20)*half.X+math.abs(r21)*half.Y+math.abs(r22)*half.Z
+if not finite(x+y+z+hx+hy+hz)then return false end minX,minY,minZ=math.min(minX,
+x-hx),math.min(minY,y-hy),math.min(minZ,z-hz)maxX,maxY,maxZ=math.max(maxX,x+hx),
+math.max(maxY,y+hy),math.max(maxZ,z+hz)end end if minX==math.huge then return
+false end self._center=Vector3.new((minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2)
+self._radius=Vector3.new(maxX-minX,maxY-minY,maxZ-minZ).Magnitude/2 for index,
+sign in ipairs(CORNERS)do self._corners[index]=Vector3.new(if sign[1]<0 then
+minX else maxX,if sign[2]<0 then minY else maxY,if sign[3]<0 then minZ else maxZ
+)end return finite(self._radius)end function Entry:_refresh(now)if self._dirty
+then self:_structure()end if self._watchDirty then self:_watchState()end if self
+._toolDirty then self._tool=if self.Model:IsA('Model')then self.Model:
+FindFirstChildOfClass('Tool')else nil self._toolDirty=false end local data if
+self.GetData then data=self.GetData(self.Model,self)if self.Deleted then return
+end if data~=nil and type(data)~='table'then error(
 'GetData must return a table or nil',0)end end local humanoid=self._humanoid
 local health,maximum,weapon if self.Player then health,maximum=ESP.GetHealth(
 self.Player)weapon=ESP.GetWeapon(self.Player)self._teammate=ESP.TeamCheck(self.
@@ -535,66 +584,67 @@ Renderer:SetOptions(patch)if self.Deleted then return false,
 if not options then return false,issue end if options.RenderPriority~=self.
 _options.RenderPriority then return false,'RenderPriority is creation-only'end
 local previous=self._options self._options=options self._styleVersion+=1 self:
-_requestShader()for index=#self._entries,1,-1 do local entry=self._entries[index
-]if not options.TargetsSet[entry.Category]then entry:Destroy()else if options.
-StateRate~=previous.StateRate then entry._refreshAt,entry._boundsAt=-math.huge,-
-math.huge elseif options.TeamCheck~=previous.TeamCheck or options.HealthCheck~=
-previous.HealthCheck or options.MinHealth~=previous.MinHealth then entry.
-_refreshAt=-math.huge end for key,record in pairs(entry._objects)do local
-component=key:match('^([^:]+)')if not options.ItemsSet[component]then self:_set(
-record,'Visible',false)end end if not options.ItemsSet.Chams or options.
-ChamsStyle~=previous.ChamsStyle then entry:_releaseChams()entry:_releaseShader()
-end if entry._arrowLabel and not options.ItemsSet.Arrow then self:_set(entry.
-_arrowLabel,'Visible',false)end if#options.Items==0 then entry:_hide()end end
-end return true end function Renderer:_camera()if self._viewport then return
-self:_viewportCamera()end local camera=self._workspace.CurrentCamera if not
-camera then return false end local viewport,frame=camera.ViewportSize,camera.
-CFrame if not finite(viewport.X)or not finite(viewport.Y)or viewport.X<2 or
-viewport.Y<2 then return false end self._width,self._height,self._cameraFrame=
-viewport.X,viewport.Y,frame self._cx,self._cy=viewport.X*0.5,viewport.Y*0.5
-local calibration=camera:WorldToViewportPoint(frame:PointToWorldSpace(Vector3.
-new(1,1,-1)))self._fx,self._fy=calibration.X-self._cx,self._cy-calibration.Y if
-not finite(self._fx)or not finite(self._fy)or self._fx<=0 or self._fy<=0 then
-return false end self._planeX=math.sqrt(self._fx*self._fx+self._cx*self._cx)self
-._planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy)local ok,near=pcall(
-function()return math.abs(camera.NearPlaneZ)end)self._near=if ok and finite(near
-)then math.max(0.01,near)else 0.1 return true end function Renderer:_project(x,y
-,depth)return self._cx+x*self._fx/depth,self._cy-y*self._fy/depth end function
-Entry:_projectBounds(rootFrame,relative)local owner=self._owner relative=
-relative or owner._cameraFrame:ToObjectSpace(rootFrame)local minX,minY,maxX,maxY
-=math.huge,math.huge,-math.huge,-math.huge local clipped=false for index=1,8 do
-local point=relative:PointToWorldSpace(self._corners[index])if not vectorFinite(
-point)then return nil end self._cameraCorners[index]=point if-point.Z>=owner.
-_near then local x,y=owner:_project(point.X,point.Y,-point.Z)minX,minY,maxX,maxY
-=math.min(minX,x),math.min(minY,y),math.max(maxX,x),math.max(maxY,y)else clipped
-=true end end if clipped then for _,edge in ipairs(EDGES)do local a,b=self.
-_cameraCorners[edge[1] ],self._cameraCorners[edge[2] ]local da,db=-a.Z,-b.Z if(
-da<owner._near)~=(db<owner._near)then local t=(owner._near-da)/(db-da)local x,y=
-owner:_project(a.X+(b.X-a.X)*t,a.Y+(b.Y-a.Y)*t,owner._near)minX,minY,maxX,maxY=
-math.min(minX,x),math.min(minY,y),math.max(maxX,x),math.max(maxY,y)end end end
-if minX==math.huge or maxX<0 or maxY<0 or minX>owner._width or minY>owner.
-_height then return nil end return math.clamp(minX,0,owner._width),math.clamp(
-minY,0,owner._height),math.clamp(maxX,0,owner._width),math.clamp(maxY,0,owner.
-_height)end function Entry:_arrow(point,color)local owner,options=self._owner,
-self._owner._options if not options.ItemsSet.Arrow then return end local dx,dy=
-point.X*owner._fx,-point.Y*owner._fy local length=math.sqrt(dx*dx+dy*dy)if
-length<0.000001 then dx,dy,length=0,1,1 end dx,dy=dx/length,dy/length local
-distance=math.min(owner._width,owner._height)*0.5*options.ArrowRadius/100 local
-x,y=owner._cx+dx*distance,owner._cy+dy*distance if not owner._arrowGui then
-owner._arrowGui=Instance.new('ScreenGui')owner._arrowGui.Name=game:GetService(
-'HttpService'):GenerateGUID(false)owner._arrowGui.IgnoreGuiInset=true owner.
-_arrowGui.ResetOnSpawn=false owner._arrowGui.DisplayOrder=2147483646 owner.
-_arrowGui.Parent=gethui()owner._arrowOrigin=Instance.new('Frame')owner.
-_arrowOrigin.Name='ArrowOrigin'owner._arrowOrigin.BackgroundTransparency=1 owner
-._arrowOrigin.Size=UDim2.fromScale(1,1)owner._arrowOrigin.Position=UDim2.
-fromOffset(0,0)owner._arrowOrigin.Parent=owner._arrowGui end if not self.
-_arrowLabel then self._arrowLabel={Object=Instance.new('TextLabel'),Values={},
-Frame=-1}local arrow=self._arrowLabel.Object arrow.Name,arrow.Text,arrow.
-BackgroundTransparency='OffscreenArrow','\u{25b2}',1 arrow.
-TextStrokeTransparency,arrow.AnchorPoint=0,Vector2.new(0.5,0.5)arrow.TextScaled,
-arrow.Font=true,Enum.Font.GothamBold arrow.Parent=owner._arrowOrigin owner.
-_stats.ArrowObjects+=1 end local arrow=self._arrowLabel local origin=owner.
-_arrowOrigin.AbsolutePosition owner:_set(arrow,'Position',UDim2.fromOffset(x-
+_requestShader()if not options.ItemsSet.Chams or options.ChamsStyle~=previous.
+ChamsStyle then self:_clearShaderTiles()end for index=#self._entries,1,-1 do
+local entry=self._entries[index]if not options.TargetsSet[entry.Category]then
+entry:Destroy()else if options.StateRate~=previous.StateRate then entry.
+_refreshAt,entry._boundsAt=-math.huge,-math.huge elseif options.TeamCheck~=
+previous.TeamCheck or options.HealthCheck~=previous.HealthCheck or options.
+MinHealth~=previous.MinHealth then entry._refreshAt=-math.huge end for key,
+record in pairs(entry._objects)do local component=key:match('^([^:]+)')if not
+options.ItemsSet[component]then self:_set(record,'Visible',false)end end if not
+options.ItemsSet.Chams or options.ChamsStyle~=previous.ChamsStyle then entry:
+_releaseChams()entry:_releaseShader()end if entry._arrowLabel and not options.
+ItemsSet.Arrow then self:_set(entry._arrowLabel,'Visible',false)end if#options.
+Items==0 then entry:_hide()end end end return true end function Renderer:_camera
+()if self._viewport then return self:_viewportCamera()end local camera=self.
+_workspace.CurrentCamera if not camera then return false end local viewport,
+frame=camera.ViewportSize,camera.CFrame if not finite(viewport.X)or not finite(
+viewport.Y)or viewport.X<2 or viewport.Y<2 then return false end self._width,
+self._height,self._cameraFrame=viewport.X,viewport.Y,frame self._cx,self._cy=
+viewport.X*0.5,viewport.Y*0.5 local calibration=camera:WorldToViewportPoint(
+frame:PointToWorldSpace(Vector3.new(1,1,-1)))self._fx,self._fy=calibration.X-
+self._cx,self._cy-calibration.Y if not finite(self._fx)or not finite(self._fy)or
+self._fx<=0 or self._fy<=0 then return false end self._planeX=math.sqrt(self._fx
+*self._fx+self._cx*self._cx)self._planeY=math.sqrt(self._fy*self._fy+self._cy*
+self._cy)local ok,near=pcall(function()return math.abs(camera.NearPlaneZ)end)
+self._near=if ok and finite(near)then math.max(0.01,near)else 0.1 return true
+end function Renderer:_project(x,y,depth)return self._cx+x*self._fx/depth,self.
+_cy-y*self._fy/depth end function Entry:_projectBounds(rootFrame,relative)local
+owner=self._owner relative=relative or owner._cameraFrame:ToObjectSpace(
+rootFrame)local minX,minY,maxX,maxY=math.huge,math.huge,-math.huge,-math.huge
+local clipped=false for index=1,8 do local point=relative:PointToWorldSpace(self
+._corners[index])if not vectorFinite(point)then return nil end self.
+_cameraCorners[index]=point if-point.Z>=owner._near then local x,y=owner:
+_project(point.X,point.Y,-point.Z)minX,minY,maxX,maxY=math.min(minX,x),math.min(
+minY,y),math.max(maxX,x),math.max(maxY,y)else clipped=true end end if clipped
+then for _,edge in ipairs(EDGES)do local a,b=self._cameraCorners[edge[1] ],self.
+_cameraCorners[edge[2] ]local da,db=-a.Z,-b.Z if(da<owner._near)~=(db<owner.
+_near)then local t=(owner._near-da)/(db-da)local x,y=owner:_project(a.X+(b.X-a.X
+)*t,a.Y+(b.Y-a.Y)*t,owner._near)minX,minY,maxX,maxY=math.min(minX,x),math.min(
+minY,y),math.max(maxX,x),math.max(maxY,y)end end end if minX==math.huge or maxX<
+0 or maxY<0 or minX>owner._width or minY>owner._height then return nil end
+return math.clamp(minX,0,owner._width),math.clamp(minY,0,owner._height),math.
+clamp(maxX,0,owner._width),math.clamp(maxY,0,owner._height)end function Entry:
+_arrow(point,color)local owner,options=self._owner,self._owner._options if not
+options.ItemsSet.Arrow then return end local dx,dy=point.X*owner._fx,-point.Y*
+owner._fy local length=math.sqrt(dx*dx+dy*dy)if length<0.000001 then dx,dy,
+length=0,1,1 end dx,dy=dx/length,dy/length local distance=math.min(owner._width,
+owner._height)*0.5*options.ArrowRadius/100 local x,y=owner._cx+dx*distance,owner
+._cy+dy*distance if not owner._arrowGui then owner._arrowGui=Instance.new(
+'ScreenGui')owner._arrowGui.Name=game:GetService('HttpService'):GenerateGUID(
+false)owner._arrowGui.IgnoreGuiInset=true owner._arrowGui.ResetOnSpawn=false
+owner._arrowGui.DisplayOrder=2147483646 owner._arrowGui.Parent=gethui()owner.
+_arrowOrigin=Instance.new('Frame')owner._arrowOrigin.Name='ArrowOrigin'owner.
+_arrowOrigin.BackgroundTransparency=1 owner._arrowOrigin.Size=UDim2.fromScale(1,
+1)owner._arrowOrigin.Position=UDim2.fromOffset(0,0)owner._arrowOrigin.Parent=
+owner._arrowGui end if not self._arrowLabel then self._arrowLabel={Object=
+Instance.new('TextLabel'),Values={},Frame=-1}local arrow=self._arrowLabel.Object
+arrow.Name,arrow.Text,arrow.BackgroundTransparency='OffscreenArrow','\u{25b2}',1
+arrow.TextStrokeTransparency,arrow.AnchorPoint=0,Vector2.new(0.5,0.5)arrow.
+TextScaled,arrow.Font=true,Enum.Font.GothamBold arrow.Parent=owner._arrowOrigin
+owner._stats.ArrowObjects+=1 end local arrow=self._arrowLabel local origin=owner
+._arrowOrigin.AbsolutePosition owner:_set(arrow,'Position',UDim2.fromOffset(x-
 origin.X,y-origin.Y))owner:_set(arrow,'Size',UDim2.fromOffset(options.ArrowSize*
 2,options.ArrowSize*2))owner:_set(arrow,'Rotation',math.deg(math.atan2(dy,dx))+
 90)owner:_set(arrow,'TextColor3',options.ArrowColor)owner:_set(arrow,
@@ -767,20 +817,21 @@ start=='Mouse'then local mouse=owner._input:GetMouseLocation()x,y=mouse.X,mouse.
 Y end self:_line('Tracer:line',x,y,middle,bottom,options.TracerColor,nil,1-
 options.TracerTransparency)end self:_finish()end function Renderer:_step(dt)if
 self.Deleted or self._previewHidden then return end self._frame+=1 self._stats.
-ShaderPending=0 self:_warmShader()self:_purgeFailedShader()if#self._entries==0
-or#self._options.Items==0 then self._stats.VisibleEntries,self._stats.LastMs=0,0
-return end local started=os.clock()self._stats.VisibleEntries=0 local ok,
-available=pcall(self._camera,self)if not ok then self:_error(available)end local
-now=os.clock()local delta=if finite(dt)then math.clamp(dt,0,1)else 0 for index=#
-self._entries,1,-1 do local entry=self._entries[index]if entry and not entry.
-Deleted then if ok and available then local drawn,issue=pcall(entry._draw,entry,
-now,delta)if not drawn then self:_error(issue)pcall(entry._hide,entry)end else
-pcall(entry._hide,entry)end end end local elapsed=(os.clock()-started)*1000 self
-._sampleIndex=self._sampleIndex%120+1 self._samples[self._sampleIndex]=elapsed
-self._stats.LastMs=elapsed end function Renderer:GetStats()local result=table.
-clone(self._stats)result.ShaderState=shaderStatus.State result.
-EffectiveChamsStyle=if self._options.ChamsStyle=='Shader'and shaderStatus.State
-=='Supported'then'Shader'else'Standard'local samples,sum=table.clone(self.
+ShaderPending=0 self:_beginShaderTiles()self:_purgeFailedShader()if#self.
+_entries==0 or#self._options.Items==0 then self._stats.VisibleEntries,self.
+_stats.LastMs=0,0 self:_finishShaderTiles()return end local started=os.clock()
+self._stats.VisibleEntries=0 local ok,available=pcall(self._camera,self)if not
+ok then self:_error(available)end local now=os.clock()local delta=if finite(dt)
+then math.clamp(dt,0,1)else 0 for index=#self._entries,1,-1 do local entry=self.
+_entries[index]if entry and not entry.Deleted then if ok and available then
+local drawn,issue=pcall(entry._draw,entry,now,delta)if not drawn then self:
+_error(issue)pcall(entry._hide,entry)end else pcall(entry._hide,entry)end end
+end self:_finishShaderTiles()self:_purgeFailedShader()local elapsed=(os.clock()-
+started)*1000 self._sampleIndex=self._sampleIndex%120+1 self._samples[self.
+_sampleIndex]=elapsed self._stats.LastMs=elapsed end function Renderer:GetStats(
+)local result=table.clone(self._stats)result.ShaderState=shaderStatus.State
+result.EffectiveChamsStyle=if self._options.ChamsStyle=='Shader'and shaderStatus
+.State=='Supported'then'Shader'else'Standard'local samples,sum=table.clone(self.
 _samples),0 for _,value in ipairs(samples)do sum+=value end table.sort(samples)
 result.MeanMs=if#samples>0 then sum/#samples else 0 result.P95Ms=samples[math.
 max(1,math.ceil(#samples*0.95))]or 0 result.Samples=#samples result.Bindings=if
@@ -792,16 +843,16 @@ table.clone(options.LayoutOrder)for _,key in ipairs({'Targets','Items',
 'TracerTargets'})do options[key]=table.clone(options[key])options[key..'Set']=
 table.clone(options[key..'Set'])end return options end function Renderer:Clear()
 for index=#self._entries,1,-1 do self._entries[index]:Destroy()end self:
-_clearShaderPool()if self._folder then self._folder:Destroy()self._folder=nil
-end if self._arrowGui then self._arrowGui:Destroy()self._arrowGui=nil self.
-_arrowOrigin=nil end self._stats.VisibleEntries=0 end function Renderer:Destroy(
-)if self.Deleted then return end self.Deleted=true self._runService:
-UnbindFromRenderStep(self._binding)self:Clear()table.clear(self._samples)end
-function ESP.newViewport(options,viewport,camera,world)if typeof(viewport)~=
-'Instance'or not viewport:IsA('ViewportFrame')or typeof(camera)~='Instance'or
-not camera:IsA('Camera')or typeof(world)~='Instance'or not world:IsA(
-'WorldModel')then return nil,'Invalid preview scene'end local renderer,issue=ESP
-.new(options)if not renderer then return nil,issue end renderer._viewport,
+_clearShaderTiles()self:_clearShaderPool()if self._folder then self._folder:
+Destroy()self._folder=nil end if self._arrowGui then self._arrowGui:Destroy()
+self._arrowGui=nil self._arrowOrigin=nil end self._stats.VisibleEntries=0 end
+function Renderer:Destroy()if self.Deleted then return end self.Deleted=true
+self._runService:UnbindFromRenderStep(self._binding)self:Clear()table.clear(self
+._samples)end function ESP.newViewport(options,viewport,camera,world)if typeof(
+viewport)~='Instance'or not viewport:IsA('ViewportFrame')or typeof(camera)~=
+'Instance'or not camera:IsA('Camera')or typeof(world)~='Instance'or not world:
+IsA('WorldModel')then return nil,'Invalid preview scene'end local renderer,issue
+=ESP.new(options)if not renderer then return nil,issue end renderer._viewport,
 renderer._previewCamera,renderer._workspace=viewport,camera,world renderer.
 _guiService=game:GetService('GuiService')renderer._viewportOrigin=viewport.
 AbsolutePosition return renderer end function Renderer:_viewportCamera()local
@@ -821,22 +872,23 @@ self._cx*self._cx)self._planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy)
 self._near=0.1 return true end function Renderer:SetPreviewVisible(visible)if
 not self._viewport or self.Deleted then return end self._previewHidden=not
 visible if not visible then self._stats.VisibleEntries=0 for _,entry in ipairs(
-self._entries)do entry:_hide()end end end function Renderer:GetPreviewOrigin()
-return self._viewportOrigin end function Entry:SetLabelPosition(name,position)if
-position==nil then self._labelDrag=nil return true end if typeof(position)~=
-'Vector2'or not table.find(LABELS,name)or not finite(position.X)or not finite(
-position.Y)then return false end self._labelDrag={Name=name,Position=position}
-return true end function Entry:GetLabelRects()local result={}for name,rect in
-pairs(self._labelRects)do result[name]=table.clone(rect)end return result,table.
-clone(self._box)end function ESP.new(options)local settings,issue=copyOptions(
-defaultOptions(),options or{})if not settings then return nil,issue end if type(
-Drawing)~='table'or type(Drawing.new)~='function'then return nil,
-'Drawing API is required'end local probes={}local supported,failure=pcall(
-function()for _,kind in ipairs({'Line','Square','Text'})do local probe=Drawing.
-new(kind)table.insert(probes,probe)probe.Visible=false probe.Transparency=1 if
-type(probe.Remove or probe.Destroy)~='function'then error(
-'Drawing removal is unavailable',0)end end end)for _,probe in ipairs(probes)do
-pcall(removeDrawing,probe)end if not supported then return nil,
+self._entries)do entry:_hide()end for _,tile in pairs(self._shaderTiles or{})do
+if tile.Surface then tile.Surface:Hide()end end end end function Renderer:
+GetPreviewOrigin()return self._viewportOrigin end function Entry:
+SetLabelPosition(name,position)if position==nil then self._labelDrag=nil return
+true end if typeof(position)~='Vector2'or not table.find(LABELS,name)or not
+finite(position.X)or not finite(position.Y)then return false end self._labelDrag
+={Name=name,Position=position}return true end function Entry:GetLabelRects()
+local result={}for name,rect in pairs(self._labelRects)do result[name]=table.
+clone(rect)end return result,table.clone(self._box)end function ESP.new(options)
+local settings,issue=copyOptions(defaultOptions(),options or{})if not settings
+then return nil,issue end if type(Drawing)~='table'or type(Drawing.new)~=
+'function'then return nil,'Drawing API is required'end local probes={}local
+supported,failure=pcall(function()for _,kind in ipairs({'Line','Square','Text'})
+do local probe=Drawing.new(kind)table.insert(probes,probe)probe.Visible=false
+probe.Transparency=1 if type(probe.Remove or probe.Destroy)~='function'then
+error('Drawing removal is unavailable',0)end end end)for _,probe in ipairs(
+probes)do pcall(removeDrawing,probe)end if not supported then return nil,
 'Drawing initialization failed: '..tostring(failure)end local self=setmetatable(
 {_options=settings,_entries={},_models={},_samples={},_sampleIndex=0,
 _styleVersion=0,_frame=0,_shaderPool={},_drawing=Drawing,_workspace=game:
