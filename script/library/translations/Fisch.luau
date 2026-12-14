@@ -1,6 +1,93 @@
-return{['zh-cn']={['Underground Music Venue']=
-'\u{5730}\u{4e0b}\u{97f3}\u{4e50}\u{573a}\u{5730}',['Chaotic']=
-'\u{6df7}\u{6c8c}',['Relic inventory unavailable']=
+return{['zh-cn']={['Stop Auto Ingredients and crafting before Auto Appraise']=
+'\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{524d}\u{ff0c}\u{8bf7}\u{5148}\u{5173}\u{95ed}\u{81ea}\u{52a8}\u{83b7}\u{53d6}\u{6750}\u{6599}\u{5e76}\u{7b49}\u{5f85}\u{5236}\u{4f5c}\u{5b8c}\u{6210}'
+,['Ready | Uses Max Attempts from Auto Appraise']=
+'\u{5c31}\u{7eea} | \u{9274}\u{5b9a}\u{6b21}\u{6570}\u{6cbf}\u{7528}\u{81ea}\u{52a8}\u{9274}\u{5b9a}\u{7684}\u{6b21}\u{6570}\u{4e0a}\u{9650}'
+,['Crimson Guard']='\u{7329}\u{7ea2}\u{5b88}\u{536b}',['Ruinous Oath']=
+'\u{6bc1}\u{706d}\u{8a93}\u{7ea6}',['Crimson Cavern']=
+'\u{7329}\u{7ea2}\u{6d1e}\u{7a9f}',['Colossal Blue Dragon']=
+'\u{5de8}\u{578b}\u{84dd}\u{9f99}',['Colossal Ancient Dragon']=
+'\u{5de8}\u{578b}\u{8fdc}\u{53e4}\u{9f99}',['Red Spotted Blenny']=
+'\u{7ea2}\u{6591}\u{9cda}',['Red Crabsquid']='\u{7ea2}\u{87f9}\u{9c7f}',[
+'Sea Raven']='\u{6d77}\u{6e21}\u{9e26}',['Red Fangtooth']=
+'\u{7ea2}\u{5c16}\u{7259}\u{9c7c}',['Viperfish']='\u{8770}\u{9c7c}',[
+'Japanese Dragon Eel']='\u{65e5}\u{672c}\u{9f99}\u{9cd7}',['Vampire Squid']=
+'\u{5438}\u{8840}\u{9b3c}\u{9c7f}\u{9c7c}',['Lithodes Megacantha']=
+'\u{5de8}\u{523a}\u{77f3}\u{87f9}',['Crimson Guard quest data unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{4efb}\u{52a1}\u{6570}\u{636e}'
+,['Crimson Guard delivery requirements changed']=
+'\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{7684}\u{539f}\u{751f}\u{4ea4}\u{4ed8}\u{6761}\u{4ef6}\u{5df2}\u{53d8}\u{5316}'
+,['Crimson Cavern Bestiary or inventory unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{7329}\u{7ea2}\u{6d1e}\u{7a9f}\u{56fe}\u{9274}\u{6216}\u{80cc}\u{5305}'
+,['Crimson Guard interaction unavailable']=
+'\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{4ea4}\u{4e92}\u{4e0d}\u{53ef}\u{7528}',[
+'Crimson Colossal Blue Dragon required']=
+'\u{9700}\u{8981}\u{7329}\u{7ea2}\u{53d8}\u{5f02}\u{7684}\u{5de8}\u{578b}\u{84dd}\u{9f99}'
+,['Delivering Crimson Colossal Blue Dragon']=
+'\u{6b63}\u{5728}\u{624b}\u{6301}\u{5e76}\u{4ea4}\u{4ed8}\u{7329}\u{7ea2}\u{5de8}\u{578b}\u{84dd}\u{9f99}'
+,['Accepting A Mutated Dragon from Crimson Guard']=
+'\u{6b63}\u{5728}\u{5411}\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{63a5}\u{53d6}\u{53d8}\u{5f02}\u{5de8}\u{9f99}\u{4efb}\u{52a1}'
+,['A rod with at least %s kg capacity is required']=
+'\u{9700}\u{8981}\u{6700}\u{5927}\u{627f}\u{91cd}\u{81f3}\u{5c11} %s \u{5343}\u{514b}\u{7684}\u{9c7c}\u{7aff}'
+,['Enable %s before cavern fishing']=
+'\u{6d1e}\u{7a9f}\u{4efb}\u{52a1}\u{9493}\u{9c7c}\u{524d}\u{ff0c}\u{8bf7}\u{5148}\u{5f00}\u{542f} %s'
+,['No clear dry fishing bank found for %s']=
+'\u{672a}\u{627e}\u{5230} %s \u{9644}\u{8fd1}\u{65e0}\u{906e}\u{6321}\u{7684}\u{5e72}\u{71e5}\u{9493}\u{70b9}'
+,['Appraising %s | Attempts %d/%s | Spent %.0f C$']=
+'\u{6b63}\u{5728}\u{9274}\u{5b9a} %s | \u{6b21}\u{6570} %d/%s | \u{5df2}\u{82b1}\u{8d39} %.0f C$'
+,['Fishing Colossal Blue Dragon Hunt']=
+'\u{6b63}\u{5728}\u{5de8}\u{578b}\u{84dd}\u{9f99}\u{72e9}\u{730e}\u{9c7c}\u{533a}\u{9493}\u{9c7c}'
+,['Waiting for Colossal Blue Dragon Hunt']=
+'\u{7b49}\u{5f85}\u{81ea}\u{7136}\u{751f}\u{6210}\u{7684}\u{5de8}\u{578b}\u{84dd}\u{9f99}\u{72e9}\u{730e}\u{4e8b}\u{4ef6}'
+,['Crimson Guard: Quest completed | Crimson Cavern unlocked']=
+'\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{ff1a}\u{4efb}\u{52a1}\u{5b8c}\u{6210} | \u{7329}\u{7ea2}\u{6d1e}\u{7a9f}\u{5df2}\u{89e3}\u{9501}'
+,[ [[Crimson Guard: Crimson Colossal Blue Dragon 1/1 | Return to NPC]] ]=
+'\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{ff1a}\u{7329}\u{7ea2}\u{5de8}\u{578b}\u{84dd}\u{9f99} 1/1 | \u{8fd4}\u{56de} NPC \u{4ea4}\u{4ed8}'
+,['Crimson Guard: Crimson Colossal Blue Dragon 0/1']=
+'\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{ff1a}\u{7329}\u{7ea2}\u{5de8}\u{578b}\u{84dd}\u{9f99} 0/1 | \u{4f7f}\u{7528}\u{9274}\u{5b9a}\u{83b7}\u{53d6}\u{7329}\u{7ea2}\u{53d8}\u{5f02}'
+,['Crimson Guard: Quest not accepted']=
+'\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{ff1a}\u{5c1a}\u{672a}\u{63a5}\u{53d6}\u{4efb}\u{52a1}'
+,['Stop Crimson Guard or Ruinous Oath before manual trades']=
+'\u{624b}\u{52a8}\u{4ea4}\u{6613}\u{524d}\u{ff0c}\u{8bf7}\u{5148}\u{5173}\u{95ed}\u{7329}\u{7ea2}\u{5b88}\u{536b}\u{4efb}\u{52a1}\u{6216}\u{6bc1}\u{706d}\u{8a93}\u{7ea6}\u{89e3}\u{9501}'
+,[ [[Ruinous Oath: Bestiary %d/%d | Shiny %d/%d | Sparkling %d/%d | %s]] ]=
+'\u{6bc1}\u{706d}\u{8a93}\u{7ea6}\u{ff1a}\u{56fe}\u{9274} %d/%d | \u{95ea}\u{4eae} %d/%d | \u{95ea}\u{5149} %d/%d | %s'
+,['No dry bank within crab cage interaction distance']=
+'\u{6355}\u{87f9}\u{7b3c}\u{4ea4}\u{4e92}\u{8ddd}\u{79bb}\u{5185}\u{6ca1}\u{6709}\u{53ef}\u{7ad9}\u{7acb}\u{7684}\u{5e72}\u{71e5}\u{5cb8}\u{8fb9}'
+,['Crab cage is out of interaction range']=
+'\u{6355}\u{87f9}\u{7b3c}\u{8d85}\u{51fa}\u{4ea4}\u{4e92}\u{8ddd}\u{79bb}',[
+'Claiming a Crimson Cavern crab cage']=
+'\u{6b63}\u{5728}\u{9886}\u{53d6}\u{7329}\u{7ea2}\u{6d1e}\u{7a9f}\u{6355}\u{87f9}\u{7b3c}'
+,['Crab cage claim was rejected: %s']=
+'\u{6355}\u{87f9}\u{7b3c}\u{9886}\u{53d6}\u{88ab}\u{62d2}\u{7edd}\u{ff1a}%s',[
+'Crab cage placement was rejected: %s']=
+'\u{6355}\u{87f9}\u{7b3c}\u{653e}\u{7f6e}\u{88ab}\u{62d2}\u{7edd}\u{ff1a}%s',[
+'Placing Crimson Cavern crab cages | Active %d/4']=
+'\u{6b63}\u{5728}\u{653e}\u{7f6e}\u{7329}\u{7ea2}\u{6d1e}\u{7a9f}\u{6355}\u{87f9}\u{7b3c} | \u{5df2}\u{653e}\u{7f6e} %d/4'
+,['Ruinous Oath requirements unavailable']=
+'\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{6bc1}\u{706d}\u{8a93}\u{7ea6}\u{7684}\u{539f}\u{751f}\u{8d2d}\u{4e70}\u{6761}\u{4ef6}'
+,['Ruinous Oath requires level %d']=
+'\u{6bc1}\u{706d}\u{8a93}\u{7ea6}\u{9700}\u{8981}\u{8fbe}\u{5230} %d \u{7ea7}',[
+[[Previous Ruinous Oath purchase is unconfirmed; no repeated payment]] ]=
+'\u{4e0a}\u{6b21}\u{6bc1}\u{706d}\u{8a93}\u{7ea6}\u{8d2d}\u{4e70}\u{5c1a}\u{672a}\u{786e}\u{8ba4}\u{ff0c}\u{4e0d}\u{4f1a}\u{91cd}\u{590d}\u{4ed8}\u{6b3e}'
+,[ [[Bestiary complete | Collecting remaining Crimson Cavern crab cages]] ]=
+'\u{56fe}\u{9274}\u{5df2}\u{5b8c}\u{6210} | \u{6b63}\u{5728}\u{9886}\u{53d6}\u{5269}\u{4f59}\u{7684}\u{7329}\u{7ea2}\u{6d1e}\u{7a9f}\u{6355}\u{87f9}\u{7b3c}'
+,['Purchasing Ruinous Oath for 5,000,000 C$']=
+'\u{6b63}\u{5728}\u{4ee5} 5,000,000 C$ \u{8d2d}\u{4e70}\u{6bc1}\u{706d}\u{8a93}\u{7ea6}'
+,[
+[[Appraised attributes were not recorded in the Bestiary; stopped without retrying]]
+]=
+'\u{9274}\u{5b9a}\u{5c5e}\u{6027}\u{672a}\u{5199}\u{5165}\u{56fe}\u{9274}\u{ff0c}\u{5df2}\u{505c}\u{6b62}\u{4e14}\u{4e0d}\u{4f1a}\u{91cd}\u{590d}\u{9274}\u{5b9a}'
+,['Fishing Colossal Ancient Dragon Hunt']=
+'\u{6b63}\u{5728}\u{5de8}\u{578b}\u{8fdc}\u{53e4}\u{9f99}\u{72e9}\u{730e}\u{9c7c}\u{533a}\u{9493}\u{9c7c}'
+,['Fishing missing Crimson Cavern species']=
+'\u{6b63}\u{5728}\u{9493}\u{53d6}\u{7329}\u{7ea2}\u{6d1e}\u{7a9f}\u{7f3a}\u{5931}\u{9c7c}\u{79cd}'
+,['Waiting for Colossal Ancient Dragon Hunt']=
+'\u{7b49}\u{5f85}\u{81ea}\u{7136}\u{751f}\u{6210}\u{7684}\u{5de8}\u{578b}\u{8fdc}\u{53e4}\u{9f99}\u{72e9}\u{730e}\u{4e8b}\u{4ef6}'
+,['Waiting for Crimson Cavern crab cages']=
+'\u{7b49}\u{5f85}\u{7329}\u{7ea2}\u{6d1e}\u{7a9f}\u{6355}\u{87f9}\u{7b3c}\u{6210}\u{719f}'
+,['Ruinous Oath unlocked | Purchase confirmed']=
+'\u{6bc1}\u{706d}\u{8a93}\u{7ea6}\u{5df2}\u{89e3}\u{9501} | \u{8d2d}\u{4e70}\u{5df2}\u{786e}\u{8ba4}'
+,['Underground Music Venue']='\u{5730}\u{4e0b}\u{97f3}\u{4e50}\u{573a}\u{5730}',
+['Chaotic']='\u{6df7}\u{6c8c}',['Relic inventory unavailable']=
 '\u{65e0}\u{6cd5}\u{8bfb}\u{53d6}\u{9057}\u{7269}\u{80cc}\u{5305}\u{6570}\u{636e}'
 ,[ [[Chaotic Enchant Relic required | Automatic acquisition disabled]] ]=
 '\u{9700}\u{8981}\u{6df7}\u{6c8c}\u{9644}\u{9b54}\u{9057}\u{7269} | \u{4e0d}\u{4f1a}\u{81ea}\u{52a8}\u{83b7}\u{53d6}\u{7269}\u{54c1}'
