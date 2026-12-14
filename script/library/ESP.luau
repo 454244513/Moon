@@ -26,16 +26,16 @@ then return nil end result[name]={Side=value.Side,Order=value.Order}end return
 result end local function layoutOrder(layout)local result=table.clone(LABELS)
 table.sort(result,function(a,b)local x,y=layout[a],layout[b]return x.Order<y.
 Order or(x.Order==y.Order and a<b)end)return result end function ESP.
-LayoutLabels(box,sizes,layout,result,order)local top,bottom,left,right=box.Top-3
-,box.Bottom+3,box.Left-3,box.Right+3 for _,name in ipairs(order or layoutOrder(
+LayoutLabels(box,sizes,layout,result,order)local top,bottom,left,right=box.Top-2
+,box.Bottom+2,box.Left-2,box.Right+2 for _,name in ipairs(order or layoutOrder(
 layout))do local size,placement=sizes[name],layout[name]local rect=result[name]
 if not rect then rect={}result[name]=rect end rect.Visible=size~=nil and size.X>
 0 and size.Y>0 if not rect.Visible then continue end local width,height=size.X,
 size.Y local x,y if placement.Side=='Top'then x,y=(box.Left+box.Right-width)/2,
-top-height top=y-3 elseif placement.Side=='Bottom'then x,y=(box.Left+box.Right-
-width)/2,bottom bottom+=height+3 elseif placement.Side=='Left'then x,y=left-
-width,(box.Top+box.Bottom-height)/2 left=x-3 else x,y=right,(box.Top+box.Bottom-
-height)/2 right+=width+3 end rect.X,rect.Y,rect.Width,rect.Height=x,y,width,
+top-height top=y-2 elseif placement.Side=='Bottom'then x,y=(box.Left+box.Right-
+width)/2,bottom bottom+=height+2 elseif placement.Side=='Left'then x,y=left-
+width,(box.Top+box.Bottom-height)/2 left=x-2 else x,y=right,(box.Top+box.Bottom-
+height)/2 right+=width+2 end rect.X,rect.Y,rect.Width,rect.Height=x,y,width,
 height end return result end function ESP.DefaultLayout()return copyLayout(
 DEFAULT_LAYOUT)end local function finite(value)return type(value)=='number'and
 value==value and math.abs(value)<math.huge end local function vectorFinite(value
@@ -115,13 +115,36 @@ humanoid=player.Character:FindFirstChildOfClass('Humanoid')if humanoid then
 return humanoid.Health,humanoid.MaxHealth end return nil end function ESP.
 GetWeapon(player)if not validPlayer(player)or not player.Character then return
 nil end local tool=player.Character:FindFirstChildOfClass('Tool')return if tool
-then tool.Name else nil end local function removeDrawing(object)local remove=
-object.Remove or object.Destroy if type(remove)=='function'then remove(object)
-end end function Renderer:_error(issue)self._stats.Errors+=1 self._stats.
-LastError=tostring(issue)end function Renderer:_set(record,key,value)if record.
-Values[key]~=value then record.Object[key]=value record.Values[key]=value self.
-_stats.PropertyWrites+=1 end end function Entry:_object(key,kind)local record=
-self._objects[key]if record then return record end local owner=self._owner local
+then tool.Name else nil end local nativeHealth,nativeWeapon,nativeTeam=ESP.
+GetHealth,ESP.GetWeapon,ESP.TeamCheck function Entry:_disconnectState()for _,
+connection in ipairs(self._stateConnections or{})do connection:Disconnect()self.
+_owner._stats.Connections-=1 end self._stateConnections={}end function Entry:
+_watchState()self:_disconnectState()local watched={}local function watch(object,
+property,rebuild)if not object then return end local keys=watched[object]if not
+keys then keys={}watched[object]=keys end if keys[property]then return end keys[
+property]=true local connection=object:GetPropertyChangedSignal(property):
+Connect(function()self._stateDirty=true if rebuild then self._watchDirty=true
+end end)table.insert(self._stateConnections,connection)self._owner._stats.
+Connections+=1 end local function character(model)if not model then return end
+local function changed(descendant)if descendant:IsA('Humanoid')or descendant:
+IsA('Tool')then self._stateDirty,self._watchDirty=true,true end end if model~=
+self.Model then for _,signal in ipairs({model.DescendantAdded,model.
+DescendantRemoving})do table.insert(self._stateConnections,signal:Connect(
+changed))self._owner._stats.Connections+=1 end end local humanoid=if model==self
+.Model and not self.Player then self._humanoid else model:FindFirstChildOfClass(
+'Humanoid')watch(humanoid,'Health')watch(humanoid,'MaxHealth')watch(model:
+FindFirstChildOfClass('Tool'),'Name')end watch(self.Model,'Name')if self.Player
+then watch(self.Player,'Character',true)watch(self.Player,'DisplayName')watch(
+self.Player,'Team')watch(self.Player,'Neutral')local localPlayer=game:
+GetService('Players').LocalPlayer watch(localPlayer,'Team')watch(localPlayer,
+'Neutral')character(self.Player.Character)else character(self.Model)end self.
+_watchDirty=false end local function removeDrawing(object)local remove=object.
+Remove or object.Destroy if type(remove)=='function'then remove(object)end end
+function Renderer:_error(issue)self._stats.Errors+=1 self._stats.LastError=
+tostring(issue)end function Renderer:_set(record,key,value)if record.Values[key]
+~=value then record.Object[key]=value record.Values[key]=value self._stats.
+PropertyWrites+=1 end end function Entry:_object(key,kind)local record=self.
+_objects[key]if record then return record end local owner=self._owner local
 object=owner._drawing.new(kind)record={Object=object,Values={},Frame=-1}self.
 _objects[key]=record owner._stats.DrawingObjects+=1 owner._stats.CreatedDrawings
 +=1 owner:_set(record,'Visible',false)owner:_set(record,'ZIndex',if kind=='Text'
@@ -147,31 +170,29 @@ _set(square,'Size',Vector2.new(width,height))owner:_set(square,'Filled',filled)
 owner:_set(square,'Thickness',thickness or owner._options.Thickness)self:_show(
 square,color,opacity)end function Entry:_text(key,value,x,y,color,size,opacity)
 if value==''then return end local owner=self._owner local label=self:_object(key
-,'Text')local half=math.min((label.TextWidth or 0)/2,owner._width/2)owner:_set(
-label,'Position',Vector2.new(math.clamp(x,half,owner._width-half),math.clamp(y,0
-,math.max(0,owner._height-size-2))))self:_show(label,color,opacity)end function
-Entry:_finish()local owner=self._owner for record in pairs(self._active)do if
-record.Frame~=owner._frame then owner:_set(record,'Visible',false)self._active[
-record]=nil end end end function Entry:_hide()for record in pairs(self._active)
-do self._owner:_set(record,'Visible',false)end table.clear(self._active)end
-function Entry:_releaseChams()for part,layers in pairs(self._chamParts or{})do
-for _,record in ipairs(layers)do record.Object:Destroy()self._active[record]=nil
-self._owner._stats.ChamsObjects-=1 end self._chamParts[part]=nil end end
-function Entry:_releaseGraphics()local owner=self._owner for key,record in
-pairs(self._objects)do local ok,issue=pcall(removeDrawing,record.Object)if not
-ok then owner:_error(issue)end owner._stats.DrawingObjects-=1 owner._stats.
-RemovedDrawings+=1 self._objects[key]=nil end self:_releaseChams()if self.
-_arrowLabel then self._arrowLabel.Object:Destroy()self._arrowLabel=nil owner.
-_stats.ArrowObjects-=1 end table.clear(self._active)end function Entry:
-_disconnect()for _,connection in ipairs(self._connections)do connection:
-Disconnect()self._owner._stats.Connections-=1 end table.clear(self._connections)
-end function Entry:_connect(signal,callback)local connection=signal:Connect(
-callback)table.insert(self._connections,connection)self._owner._stats.
-Connections+=1 end local function bodyPart(part,model)local ancestor=part.Parent
-while ancestor and ancestor~=model do if ancestor:IsA('Accessory')or ancestor:
-IsA('Tool')then return false end ancestor=ancestor.Parent end return true end
-local function skeletonJoint(joint)return joint:IsA('Motor6D')or joint:IsA(
-'AnimationConstraint')end local function skeletonParts(joint)if joint:IsA(
+,'Text')owner:_set(label,'Position',Vector2.new(x,y))self:_show(label,color,
+opacity)end function Entry:_finish()local owner=self._owner for record in pairs(
+self._active)do if record.Frame~=owner._frame then owner:_set(record,'Visible',
+false)self._active[record]=nil end end end function Entry:_hide()for record in
+pairs(self._active)do self._owner:_set(record,'Visible',false)end table.clear(
+self._active)end function Entry:_releaseChams()for part,layers in pairs(self.
+_chamParts or{})do for _,record in ipairs(layers)do record.Object:Destroy()self.
+_active[record]=nil self._owner._stats.ChamsObjects-=1 end self._chamParts[part]
+=nil end end function Entry:_releaseGraphics()local owner=self._owner for key,
+record in pairs(self._objects)do local ok,issue=pcall(removeDrawing,record.
+Object)if not ok then owner:_error(issue)end owner._stats.DrawingObjects-=1
+owner._stats.RemovedDrawings+=1 self._objects[key]=nil end self:_releaseChams()
+if self._arrowLabel then self._arrowLabel.Object:Destroy()self._arrowLabel=nil
+owner._stats.ArrowObjects-=1 end table.clear(self._active)end function Entry:
+_disconnect()self:_disconnectState()for _,connection in ipairs(self._connections
+)do connection:Disconnect()self._owner._stats.Connections-=1 end table.clear(
+self._connections)end function Entry:_connect(signal,callback)local connection=
+signal:Connect(callback)table.insert(self._connections,connection)self._owner.
+_stats.Connections+=1 end local function bodyPart(part,model)local ancestor=part
+.Parent while ancestor and ancestor~=model do if ancestor:IsA('Accessory')or
+ancestor:IsA('Tool')then return false end ancestor=ancestor.Parent end return
+true end local function skeletonJoint(joint)return joint:IsA('Motor6D')or joint:
+IsA('AnimationConstraint')end local function skeletonParts(joint)if joint:IsA(
 'AnimationConstraint')then local a,b=joint.Attachment0,joint.Attachment1 return
 a and a.Parent,b and b.Parent end return joint.Part0,joint.Part1 end function
 Entry:_structure()local model=self.Model table.clear(self._parts)table.clear(
@@ -225,10 +246,11 @@ Vector3.new(maxX-minX,maxY-minY,maxZ-minZ).Magnitude/2 for index,sign in ipairs(
 CORNERS)do self._corners[index]=Vector3.new(if sign[1]<0 then minX else maxX,if
 sign[2]<0 then minY else maxY,if sign[3]<0 then minZ else maxZ)end return
 finite(self._radius)end function Entry:_refresh(now)if self._dirty then self:
-_structure()end if self._toolDirty then self._tool=if self.Model:IsA('Model')
-then self.Model:FindFirstChildOfClass('Tool')else nil self._toolDirty=false end
-local data if self.GetData then data=self.GetData(self.Model,self)if self.
-Deleted then return end if data~=nil and type(data)~='table'then error(
+_structure()end if self._watchDirty then self:_watchState()end if self.
+_toolDirty then self._tool=if self.Model:IsA('Model')then self.Model:
+FindFirstChildOfClass('Tool')else nil self._toolDirty=false end local data if
+self.GetData then data=self.GetData(self.Model,self)if self.Deleted then return
+end if data~=nil and type(data)~='table'then error(
 'GetData must return a table or nil',0)end end local humanoid=self._humanoid
 local health,maximum,weapon if self.Player then health,maximum=ESP.GetHealth(
 self.Player)weapon=ESP.GetWeapon(self.Player)self._teammate=ESP.TeamCheck(self.
@@ -245,24 +267,31 @@ data.Name~=nil then data.Name else(self.Name or self.Model.Name))self._weapon=
 readable(if data and data.Weapon~=nil then data.Weapon else weapon)self.
 _modelName=readable(self.Model.Name)self._displayName=readable(if data and data.
 DisplayName~=nil then data.DisplayName else(if self.Player then self.Player.
-DisplayName else self._name))self._refreshAt=now+1/self._owner._options.
-StateRate end function Entry:SetModel(model)if self.Deleted then return false,
-'Entry is destroyed'end if not validModel(model)then return false,
-'Model must be a Model or BasePart'end local other=self._owner._models[model]if
-other and other~=self then return false,'Model is already registered'end self:
-_hide()self:_disconnect()self:_releaseChams()if self.Model then self._owner.
-_models[self.Model]=nil end self.Model=model self._owner._models[model]=self
-self._dirty,self._boundsValid,self._refreshAt,self._displayHealth=true,false,-
-math.huge,nil self._boundsAt=-math.huge local function changed(descendant)if
-descendant:IsA('Tool')then self._toolDirty=true self._refreshAt=-math.huge
-elseif(descendant:IsA('BasePart')or skeletonJoint(descendant)or descendant:IsA(
-'Humanoid'))and bodyPart(descendant,model)then self._dirty=true self._boundsAt=-
-math.huge end end self:_connect(model.DescendantAdded,changed)self:_connect(
-model.DescendantRemoving,changed)self:_connect(model.AncestryChanged,function()
-if not model:IsDescendantOf(self._owner._workspace)then self:_hide()end self.
-_dirty=true end)self:_connect(model.Destroying,function()self:Destroy()end)
-return true end function Entry:Update(patch)if self.Deleted then return false,
-'Entry is destroyed'end if type(patch)~='table'then return false,
+DisplayName else self._name))self._healthAdapter,self._weaponAdapter,self.
+_teamAdapter=ESP.GetHealth,ESP.GetWeapon,ESP.TeamCheck self._stateDirty=false
+self._refreshAt=if self.GetData or(self.Player and(ESP.GetHealth~=nativeHealth
+or ESP.GetWeapon~=nativeWeapon or ESP.TeamCheck~=nativeTeam))then now+1/self.
+_owner._options.StateRate else math.huge end function Entry:SetModel(model)if
+self.Deleted then return false,'Entry is destroyed'end if not validModel(model)
+then return false,'Model must be a Model or BasePart'end local other=self._owner
+._models[model]if other and other~=self then return false,
+'Model is already registered'end self:_hide()self:_disconnect()self:
+_releaseChams()if self.Model then self._owner._models[self.Model]=nil end self.
+Model=model self._owner._models[model]=self self._dirty,self._boundsValid,self.
+_refreshAt,self._displayHealth=true,false,-math.huge,nil self._boundsAt=-math.
+huge self._stateDirty,self._watchDirty=true,true local function changed(
+descendant)if descendant:IsA('Tool')then self._toolDirty=true self._watchDirty=
+true self._refreshAt=-math.huge elseif(descendant:IsA('BasePart')or
+skeletonJoint(descendant)or descendant:IsA('Humanoid'))and bodyPart(descendant,
+model)then self._dirty=true self._boundsAt=-math.huge self._stateDirty,self.
+_watchDirty=true,true end end self:_connect(model.DescendantAdded,changed)self:
+_connect(model.DescendantRemoving,changed)self:_connect(model.AncestryChanged,
+function()if not model:IsDescendantOf(self._owner._workspace)then self:_hide()
+end self._dirty=true end)if model:IsA('Model')then self:_connect(model:
+GetPropertyChangedSignal('PrimaryPart'),function()self._dirty=true self.
+_boundsAt=-math.huge end)end self:_connect(model.Destroying,function()self:
+Destroy()end)return true end function Entry:Update(patch)if self.Deleted then
+return false,'Entry is destroyed'end if type(patch)~='table'then return false,
 'Entry patch must be a table'end local category=patch.Category or self.Category
 if type(category)~='string'or not self._owner._options.TargetsSet[category]then
 return false,'Category is not enabled'end if patch.GetData~=nil and type(patch.
@@ -276,21 +305,22 @@ category if patch.Player~=nil then changed=changed or patch.Player~=self.Player
 self.Player=patch.Player end if patch.Name~=nil then changed=changed or patch.
 Name~=self.Name self.Name=patch.Name end if patch.GetData~=nil then changed=
 changed or patch.GetData~=self.GetData self.GetData=patch.GetData end if changed
-then self._refreshAt=-math.huge end return true end function Entry:Destroy()if
-self.Deleted then return end self.Deleted=true self:_disconnect()self:
-_releaseGraphics()local owner=self._owner if self.Model then owner._models[self.
-Model]=nil end local last=owner._entries[#owner._entries]owner._entries[self.
-_index]=last if last then last._index=self._index end owner._entries[#owner.
-_entries]=nil owner._stats.Entries-=1 table.clear(self._parts)table.clear(self.
-_partSet)table.clear(self._bones)table.clear(self._partSizes)self.Model,self.
-Player,self._root,self._humanoid,self._tool=nil,nil,nil,nil,nil end function
-Renderer:Add(settings)if self.Deleted then return nil,'Renderer is destroyed'end
-if type(settings)=='table'and settings.Player~=nil then if not validPlayer(
-settings.Player)then return nil,'Player must be a Player'end if settings.Model==
-nil then local ok,position,model=pcall(ESP.GetPosition,settings.Player)if not ok
-then return nil,'GetPosition failed: '..tostring(position)end settings=table.
-clone(settings)settings.Model=model or settings.Player.Character end end if
-type(settings)~='table'or not validModel(settings.Model)then return nil,
+then self._refreshAt=-math.huge self._watchDirty=true end return true end
+function Entry:Destroy()if self.Deleted then return end self.Deleted=true self:
+_disconnect()self:_releaseGraphics()local owner=self._owner if self.Model then
+owner._models[self.Model]=nil end local last=owner._entries[#owner._entries]
+owner._entries[self._index]=last if last then last._index=self._index end owner.
+_entries[#owner._entries]=nil owner._stats.Entries-=1 table.clear(self._parts)
+table.clear(self._partSet)table.clear(self._bones)table.clear(self._partSizes)
+self.Model,self.Player,self._root,self._humanoid,self._tool=nil,nil,nil,nil,nil
+end function Renderer:Add(settings)if self.Deleted then return nil,
+'Renderer is destroyed'end if type(settings)=='table'and settings.Player~=nil
+then if not validPlayer(settings.Player)then return nil,
+'Player must be a Player'end if settings.Model==nil then local ok,position,model
+=pcall(ESP.GetPosition,settings.Player)if not ok then return nil,
+'GetPosition failed: '..tostring(position)end settings=table.clone(settings)
+settings.Model=model or settings.Player.Character end end if type(settings)~=
+'table'or not validModel(settings.Model)then return nil,
 'Model must be a Model or BasePart'end local category=settings.Category or
 'Neutral'if type(category)~='string'or not self._options.TargetsSet[category]
 then return nil,'Category is not enabled'end if settings.GetData~=nil and type(
@@ -464,107 +494,108 @@ local record=self:_object(name..':label','Text')local changed=record.Values.Text
 changed or record.MeasurePending then owner:_set(record,'Text',text)owner:_set(
 record,'Size',size)owner:_set(record,'Font',owner._options.Font)local bounds=
 record.Object.TextBounds local valid=bounds and finite(bounds.X)and bounds.X>0
-local width=if valid then bounds.X else math.max(1,#text*size*0.6)record.
-TextWidth=width record.LabelSize=Vector2.new(width,size+2)record.MeasurePending=
-changed or not valid end self._labelSizes[name]=record.LabelSize end function
-Entry:_labelsDraw(left,top,right,bottom,distance,dt)local owner,options=self.
-_owner,self._owner._options local items=options.ItemsSet local displayName=if
-options.NameSource=='Model Name'then self._modelName else self._displayName self
-:_measure('Name',if items.Name then displayName else'',options.NameSize)self:
-_measure('Weapon',if items.Weapon then self._weapon else'',options.TextSize)
-local rounded=math.floor(distance+0.5)if rounded~=self._distanceRounded then
-self._distanceRounded,self._distanceText=rounded,tostring(rounded)..' studs'end
-self:_measure('Distance',if items.Distance then self._distanceText else'',
-options.TextSize)local health=items.Health and self._healthValid if health then
-local roundedHealth=math.floor(self._health+0.5)if roundedHealth~=self.
-_healthRounded then self._healthRounded,self._healthText=roundedHealth,tostring(
-roundedHealth)end end if health and options.HealthMode=='Bar'then local side=
-options.Layout.Health.Side self._labelSizes.Health=if side=='Left'or side==
-'Right'then Vector2.new(3,bottom-top)else Vector2.new(right-left,3)else self:
-_measure('Health',if health then self._healthText else'',options.TextSize)end
-local box=self._box box.Left,box.Top,box.Right,box.Bottom=left,top,right,bottom
-ESP.LayoutLabels(box,self._labelSizes,options.Layout,self._labelRects,options.
-LayoutOrder)for _,name in ipairs(LABELS)do local rect=self._labelRects[name]if
-not rect.Visible then continue end if name=='Health'and options.HealthMode==
-'Bar'then local gain=if options.HealthSmoothing==0 then 1 else 1-math.exp(-
-options.HealthSmoothing*dt)self._displayHealth=if self._displayHealth==nil then
-self._healthRatio else self._displayHealth+(self._healthRatio-self.
-_displayHealth)*gain local ratio=math.clamp(self._displayHealth,0,1)local x,y=
-math.clamp(rect.X,0,owner._width-rect.Width),math.clamp(rect.Y,0,owner._height-
-rect.Height)local alpha=1-options.HealthTransparency self:_square('Health:back',
-x,y,rect.Width,rect.Height,Color3.new(0,0,0),true,alpha)if rect.Width==3 then
-self:_square('Health:bar',x+1,y+rect.Height*(1-ratio),1,rect.Height*ratio,
-options.HealthColor,true,alpha)else self:_square('Health:bar',x,y+1,rect.Width*
-ratio,1,options.HealthColor,true,alpha)end else local text=if name=='Name'then
-displayName else(if name=='Weapon'then self._weapon else(if name=='Health'then
-self._healthText else self._distanceText))local color=options[name..'Color']or
-options.Colors[self.Category]or options.Colors.Default local alpha=1-(options[
-name..'Transparency']or 0)self:_text(name..':label',text,rect.X+rect.Width/2,
-rect.Y,color,if name=='Name'then options.NameSize else options.TextSize,alpha)
-end end end function Entry:_draw(now,dt)local owner,options=self._owner,self.
-_owner._options local position if self.Player then local model position,model=
-ESP.GetPosition(self.Player)if self.Deleted then return end model=model or self.
-Player.Character if not validModel(model)then self:_hide()return end if model~=
-self.Model then local changed,issue=self:SetModel(model)if not changed then
-error(issue,0)end end if typeof(position)~='CFrame'and typeof(position)~=
-'Vector3'then self:_hide()return end if not vectorFinite(if typeof(position)==
-'CFrame'then position.Position else position)then self:_hide()return end end if
-not self.Model.Parent or not self.Model:IsDescendantOf(owner._workspace)then
-self:_hide()return end if self._dirty or now>=self._refreshAt then self:
-_refresh(now)end if self.Deleted then return end if not self._alive or not self.
-_root or not self._root.Parent then self:_hide()return end if(options.TeamCheck
-and self._teammate)or(options.HealthCheck and(not self._healthValid or self.
-_healthRatio*100<options.MinHealth))then self:_hide()return end if now>=self.
-_boundsAt then self._boundsValid=self:_bounds()self._boundsAt=now+1/options.
-StateRate end if not self._boundsValid then self:_hide()return end local
-rootFrame=self._root.CFrame if typeof(position)=='CFrame'then rootFrame=position
-elseif position then rootFrame=rootFrame+(position-rootFrame.Position)end local
-relative=owner._cameraFrame:ToObjectSpace(rootFrame)local center=relative:
-PointToWorldSpace(self._center)if not vectorFinite(center)then self:_hide()
-return end local distanceSquared=center.X*center.X+center.Y*center.Y+center.Z*
-center.Z if options.LimitDistance and distanceSquared>options.MaxDistance*
-options.MaxDistance then self:_hide()return end local color=options.Colors[self.
-Category]or options.Colors.Default local depth,radius=-center.Z,self._radius
-local outside=depth+radius<owner._near or math.abs(center.X)*owner._fx-depth*
-owner._cx>radius*owner._planeX or math.abs(center.Y)*owner._fy-depth*owner._cy>
-radius*owner._planeY local left,top,right,bottom if not outside then left,top,
-right,bottom=self:_projectBounds(rootFrame,relative)end if not left or right<=
-left or bottom<=top then self:_arrow(if position then relative.Position else
-center,color)self:_finish()return end owner._stats.VisibleEntries+=1 local items
-,middle=options.ItemsSet,(left+right)*0.5 if items.Box then self:_boxDraw(left,
-top,right,bottom)end local distance=math.sqrt(distanceSquared)self:_labelsDraw(
-left,top,right,bottom,distance,dt)if items.Skeleton then self:_skeleton(
-rootFrame,distance,now,color)end if items.Chams then self:_chams(rootFrame)end
-if items.Tracer and options.TracerTargetsSet[self.Category]then local x,y=owner.
-_cx,owner._cy local start=options.TracerFrom if start=='Top'or start=='TopLeft'
-or start=='TopRight'then y=0 elseif start=='Bottom'or start=='BottomLeft'or
-start=='BottomRight'then y=owner._height end if start=='Left'or start=='TopLeft'
-or start=='BottomLeft'then x=0 elseif start=='Right'or start=='TopRight'or start
-=='BottomRight'then x=owner._width end if start=='Mouse'then local mouse=owner.
-_input:GetMouseLocation()x,y=mouse.X,mouse.Y end self:_line('Tracer:line',x,y,
-middle,bottom,options.TracerColor,nil,1-options.TracerTransparency)end self:
-_finish()end function Renderer:_step(dt)if self.Deleted then return end if#self.
-_entries==0 or#self._options.Items==0 then self._stats.VisibleEntries,self.
-_stats.LastMs=0,0 return end local started=os.clock()self._frame+=1 self._stats.
-VisibleEntries=0 local ok,available=pcall(self._camera,self)if not ok then self:
-_error(available)end local now=os.clock()local delta=if finite(dt)then math.
-clamp(dt,0,1)else 0 for index=#self._entries,1,-1 do local entry=self._entries[
-index]if entry and not entry.Deleted then if ok and available then local drawn,
-issue=pcall(entry._draw,entry,now,delta)if not drawn then self:_error(issue)
-pcall(entry._hide,entry)end else pcall(entry._hide,entry)end end end local
-elapsed=(os.clock()-started)*1000 self._sampleIndex=self._sampleIndex%120+1 self
-._samples[self._sampleIndex]=elapsed self._stats.LastMs=elapsed end function
-Renderer:GetStats()local result=table.clone(self._stats)local samples,sum=table.
-clone(self._samples),0 for _,value in ipairs(samples)do sum+=value end table.
-sort(samples)result.MeanMs=if#samples>0 then sum/#samples else 0 result.P95Ms=
-samples[math.max(1,math.ceil(#samples*0.95))]or 0 result.Samples=#samples result
-.Bindings=if self.Deleted then 0 else 1 result.Folders=if self._folder then 1
-else 0 result.ScreenGuis=if self._arrowGui then 1 else 0 return result end
-function Renderer:GetOptions()local options=table.clone(self._options)options.
-Colors=table.clone(options.Colors)options.Layout=copyLayout(options.Layout)
-options.LayoutOrder=table.clone(options.LayoutOrder)for _,key in ipairs({
-'Targets','Items','TracerTargets'})do options[key]=table.clone(options[key])
-options[key..'Set']=table.clone(options[key..'Set'])end return options end
+and finite(bounds.Y)and bounds.Y>0 local width=if valid then bounds.X else math.
+max(1,#text*size*0.6)record.TextWidth=width record.LabelSize=Vector2.new(width,
+if valid then bounds.Y else size)record.MeasurePending=changed or not valid end
+self._labelSizes[name]=record.LabelSize end function Entry:_labelsDraw(left,top,
+right,bottom,distance,dt)local owner,options=self._owner,self._owner._options
+local items=options.ItemsSet local displayName=if options.NameSource==
+'Model Name'then self._modelName else self._displayName self:_measure('Name',if
+items.Name then displayName else'',options.NameSize)self:_measure('Weapon',if
+items.Weapon then self._weapon else'',options.TextSize)local rounded=math.floor(
+distance+0.5)if rounded~=self._distanceRounded then self._distanceRounded,self.
+_distanceText=rounded,tostring(rounded)..' studs'end self:_measure('Distance',if
+items.Distance then self._distanceText else'',options.TextSize)local health=
+items.Health and self._healthValid if health then local roundedHealth=math.
+floor(self._health+0.5)if roundedHealth~=self._healthRounded then self.
+_healthRounded,self._healthText=roundedHealth,tostring(roundedHealth)end end if
+health and options.HealthMode=='Bar'then local side=options.Layout.Health.Side
+self._labelSizes.Health=if side=='Left'or side=='Right'then Vector2.new(3,bottom
+-top)else Vector2.new(right-left,3)else self:_measure('Health',if health then
+self._healthText else'',options.TextSize)end local box=self._box box.Left,box.
+Top,box.Right,box.Bottom=left,top,right,bottom ESP.LayoutLabels(box,self.
+_labelSizes,options.Layout,self._labelRects,options.LayoutOrder)for _,name in
+ipairs(LABELS)do local rect=self._labelRects[name]if not rect.Visible then
+continue end if name=='Health'and options.HealthMode=='Bar'then local gain=if
+options.HealthSmoothing==0 then 1 else 1-math.exp(-options.HealthSmoothing*dt)
+self._displayHealth=if self._displayHealth==nil then self._healthRatio else self
+._displayHealth+(self._healthRatio-self._displayHealth)*gain local ratio=math.
+clamp(self._displayHealth,0,1)local x,y=rect.X,rect.Y local alpha=1-options.
+HealthTransparency self:_square('Health:back',x,y,rect.Width,rect.Height,Color3.
+new(0,0,0),true,alpha)if rect.Width==3 then self:_square('Health:bar',x+1,y+rect
+.Height*(1-ratio),1,rect.Height*ratio,options.HealthColor,true,alpha)else self:
+_square('Health:bar',x,y+1,rect.Width*ratio,1,options.HealthColor,true,alpha)end
+else local text=if name=='Name'then displayName else(if name=='Weapon'then self.
+_weapon else(if name=='Health'then self._healthText else self._distanceText))
+local color=options[name..'Color']or options.Colors[self.Category]or options.
+Colors.Default local alpha=1-(options[name..'Transparency']or 0)self:_text(name
+..':label',text,rect.X+rect.Width/2,rect.Y,color,if name=='Name'then options.
+NameSize else options.TextSize,alpha)end end end function Entry:_draw(now,dt)
+local owner,options=self._owner,self._owner._options local position if self.
+Player then local model position,model=ESP.GetPosition(self.Player)if self.
+Deleted then return end model=model or self.Player.Character if not validModel(
+model)then self:_hide()return end if model~=self.Model then local changed,issue=
+self:SetModel(model)if not changed then error(issue,0)end end if typeof(position
+)~='CFrame'and typeof(position)~='Vector3'then self:_hide()return end if not
+vectorFinite(if typeof(position)=='CFrame'then position.Position else position)
+then self:_hide()return end end if not self.Model.Parent or not self.Model:
+IsDescendantOf(owner._workspace)then self:_hide()return end if self._dirty or
+self._stateDirty or self._watchDirty or(self.Player and(self._healthAdapter~=ESP
+.GetHealth or self._weaponAdapter~=ESP.GetWeapon or self._teamAdapter~=ESP.
+TeamCheck))or now>=self._refreshAt then self:_refresh(now)end if self.Deleted
+then return end if not self._alive or not self._root or not self._root.Parent
+then self:_hide()return end if(options.TeamCheck and self._teammate)or(options.
+HealthCheck and(not self._healthValid or self._healthRatio*100<options.MinHealth
+))then self:_hide()return end if now>=self._boundsAt then self._boundsValid=self
+:_bounds()self._boundsAt=now+1/options.StateRate end if not self._boundsValid
+then self:_hide()return end local rootFrame=self._root.CFrame if typeof(position
+)=='CFrame'then rootFrame=position elseif position then rootFrame=rootFrame+(
+position-rootFrame.Position)end local relative=owner._cameraFrame:ToObjectSpace(
+rootFrame)local center=relative:PointToWorldSpace(self._center)if not
+vectorFinite(center)then self:_hide()return end local distanceSquared=center.X*
+center.X+center.Y*center.Y+center.Z*center.Z if options.LimitDistance and
+distanceSquared>options.MaxDistance*options.MaxDistance then self:_hide()return
+end local color=options.Colors[self.Category]or options.Colors.Default local
+depth,radius=-center.Z,self._radius local outside=depth+radius<owner._near or
+math.abs(center.X)*owner._fx-depth*owner._cx>radius*owner._planeX or math.abs(
+center.Y)*owner._fy-depth*owner._cy>radius*owner._planeY local left,top,right,
+bottom if not outside then left,top,right,bottom=self:_projectBounds(rootFrame,
+relative)end if not left or right<=left or bottom<=top then self:_arrow(if
+position then relative.Position else center,color)self:_finish()return end owner
+._stats.VisibleEntries+=1 local items,middle=options.ItemsSet,(left+right)*0.5
+if items.Box then self:_boxDraw(left,top,right,bottom)end local distance=math.
+sqrt(distanceSquared)self:_labelsDraw(left,top,right,bottom,distance,dt)if items
+.Skeleton then self:_skeleton(rootFrame,distance,now,color)end if items.Chams
+then self:_chams(rootFrame)end if items.Tracer and options.TracerTargetsSet[self
+.Category]then local x,y=owner._cx,owner._cy local start=options.TracerFrom if
+start=='Top'or start=='TopLeft'or start=='TopRight'then y=0 elseif start==
+'Bottom'or start=='BottomLeft'or start=='BottomRight'then y=owner._height end if
+start=='Left'or start=='TopLeft'or start=='BottomLeft'then x=0 elseif start==
+'Right'or start=='TopRight'or start=='BottomRight'then x=owner._width end if
+start=='Mouse'then local mouse=owner._input:GetMouseLocation()x,y=mouse.X,mouse.
+Y end self:_line('Tracer:line',x,y,middle,bottom,options.TracerColor,nil,1-
+options.TracerTransparency)end self:_finish()end function Renderer:_step(dt)if
+self.Deleted then return end if#self._entries==0 or#self._options.Items==0 then
+self._stats.VisibleEntries,self._stats.LastMs=0,0 return end local started=os.
+clock()self._frame+=1 self._stats.VisibleEntries=0 local ok,available=pcall(self
+._camera,self)if not ok then self:_error(available)end local now=os.clock()local
+delta=if finite(dt)then math.clamp(dt,0,1)else 0 for index=#self._entries,1,-1
+do local entry=self._entries[index]if entry and not entry.Deleted then if ok and
+available then local drawn,issue=pcall(entry._draw,entry,now,delta)if not drawn
+then self:_error(issue)pcall(entry._hide,entry)end else pcall(entry._hide,entry)
+end end end local elapsed=(os.clock()-started)*1000 self._sampleIndex=self.
+_sampleIndex%120+1 self._samples[self._sampleIndex]=elapsed self._stats.LastMs=
+elapsed end function Renderer:GetStats()local result=table.clone(self._stats)
+local samples,sum=table.clone(self._samples),0 for _,value in ipairs(samples)do
+sum+=value end table.sort(samples)result.MeanMs=if#samples>0 then sum/#samples
+else 0 result.P95Ms=samples[math.max(1,math.ceil(#samples*0.95))]or 0 result.
+Samples=#samples result.Bindings=if self.Deleted then 0 else 1 result.Folders=if
+self._folder then 1 else 0 result.ScreenGuis=if self._arrowGui then 1 else 0
+return result end function Renderer:GetOptions()local options=table.clone(self.
+_options)options.Colors=table.clone(options.Colors)options.Layout=copyLayout(
+options.Layout)options.LayoutOrder=table.clone(options.LayoutOrder)for _,key in
+ipairs({'Targets','Items','TracerTargets'})do options[key]=table.clone(options[
+key])options[key..'Set']=table.clone(options[key..'Set'])end return options end
 function Renderer:Clear()for index=#self._entries,1,-1 do self._entries[index]:
 Destroy()end if self._folder then self._folder:Destroy()self._folder=nil end if
 self._arrowGui then self._arrowGui:Destroy()self._arrowGui=nil self._arrowOrigin
