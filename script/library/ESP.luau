@@ -191,7 +191,7 @@ function removeDrawing(object)local remove=object.Remove or object.Destroy if
 type(remove)=='function'then remove(object)end end local shaderStatus={State=
 'Unknown',Reason=''}local ShaderSurface={}ShaderSurface.__index=ShaderSurface
 local SHADER_PART_LIMIT=32 local SHADER_TILE_LIMIT=128 local SHADER_TILE_SIZE=
-512 local SHADER_VERTEX=
+512 local SHADER_PREVIEW_RESIZE_DELAY=0.15 local SHADER_VERTEX=
 '\r\nstruct Output { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };\r\nOutput main(uint id : SV_VertexID) {\r\n\tOutput o;\r\n\to.uv = float2((id << 1) & 2, id & 2);\r\n\to.position = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1);\r\n\treturn o;\r\n}\r\n'
 local shaderBodyFields={}for index=0,SHADER_TILE_LIMIT-1 do shaderBodyFields[
 index+1]='row_major float4x4 body'..index..' : packoffset(c'..(index*4)..');'end
@@ -281,38 +281,46 @@ end for _,tile in pairs(self._shaderTiles)do tile.Count=0 end end function
 Renderer:_prepareShaderTiles()if self._options.ChamsStyle~='Shader'or not self.
 _options.ItemsSet.Chams or shaderStatus.State=='Unsupported'or shaderStatus.
 State=='Failed'then return end if self._shaderGridWidth~=self._width or self.
-_shaderGridHeight~=self._height then self:_clearShaderTiles()self.
-_shaderGridWidth,self._shaderGridHeight=self._width,self._height self.
-_shaderGridReady=false end if self._shaderGridReady then return end local origin
-=self._viewportOrigin or Vector2.new()local columns=math.ceil(self._width/
-SHADER_TILE_SIZE)local rows=math.ceil(self._height/SHADER_TILE_SIZE)local ready=
-true for y=0,rows-1 do for x=0,columns-1 do local key=x..':'..y local tile=self.
-_shaderTiles[key]if not tile then tile={Data={},Count=0,Size=Vector2.new(math.
-min(SHADER_TILE_SIZE,self._width-x*SHADER_TILE_SIZE),math.min(SHADER_TILE_SIZE,
-self._height-y*SHADER_TILE_SIZE))}self._shaderTiles[key]=tile end tile.Position=
-origin+Vector2.new(x*SHADER_TILE_SIZE,y*SHADER_TILE_SIZE)if not tile.Surface
-then tile.Surface=self:_acquireShader(tile.Size)if tile.Surface then self._stats
-.ShaderObjects+=1 else ready=false end end end end self._shaderGridReady=ready
-end function Renderer:_queueShader(data,count,left,top,right,bottom)local tiles,
-required=self._shaderTiles,{}if not self._shaderGridReady then self._stats.
-ShaderPending+=1 return false end local origin=self._viewportOrigin or Vector2.
-new()for y=math.floor(top/SHADER_TILE_SIZE),math.floor((bottom-1)/
-SHADER_TILE_SIZE)do for x=math.floor(left/SHADER_TILE_SIZE),math.floor((right-1)
-/SHADER_TILE_SIZE)do local key=x..':'..y local tile=tiles[key]if not tile or not
-tile.Surface then self._stats.ShaderPending+=1 return false end if tile.Count+
-count>SHADER_TILE_LIMIT then return false end tile.Position=origin+Vector2.new(x
-*SHADER_TILE_SIZE,y*SHADER_TILE_SIZE)table.insert(required,tile)end end for _,
-tile in ipairs(required)do for index=1,count*16 do tile.Data[tile.Count*16+index
-]=data[index]end tile.Count+=count end return true end function Renderer:
-_finishShaderTiles()local origin=self._viewportOrigin or Vector2.new()for _,tile
-in pairs(self._shaderTiles or{})do if tile.Count>0 and shaderStatus.State==
-'Supported'then tile.Surface:Draw(tile.Data,tile.Count,{self._cx+origin.X,self.
-_cy+origin.Y,self._fx,self._fy},tile.Position,tile.Size,self._options,self._near
-)else if tile.Surface then tile.Surface:Hide()end end end end function Renderer:
+_shaderGridHeight~=self._height then if self._viewport and self._shaderGridWidth
+then local now=os.clock()if self._shaderResizeWidth~=self._width or self.
+_shaderResizeHeight~=self._height then self._shaderResizeWidth,self.
+_shaderResizeHeight=self._width,self._height self._shaderResizeAt=now+
+SHADER_PREVIEW_RESIZE_DELAY end if now<self._shaderResizeAt then return end end
+self:_clearShaderTiles()self._shaderGridWidth,self._shaderGridHeight=self._width
+,self._height self._shaderGridReady=false end self._shaderResizeWidth,self.
+_shaderResizeHeight,self._shaderResizeAt=nil,nil,nil if self._shaderGridReady
+then return end local origin=self._viewportOrigin or Vector2.new()local columns=
+math.ceil(self._width/SHADER_TILE_SIZE)local rows=math.ceil(self._height/
+SHADER_TILE_SIZE)local ready=true for y=0,rows-1 do for x=0,columns-1 do local
+key=x..':'..y local tile=self._shaderTiles[key]if not tile then tile={Data={},
+Count=0,Size=Vector2.new(math.min(SHADER_TILE_SIZE,self._width-x*
+SHADER_TILE_SIZE),math.min(SHADER_TILE_SIZE,self._height-y*SHADER_TILE_SIZE))}
+self._shaderTiles[key]=tile end tile.Position=origin+Vector2.new(x*
+SHADER_TILE_SIZE,y*SHADER_TILE_SIZE)if not tile.Surface then tile.Surface=self:
+_acquireShader(tile.Size)if tile.Surface then self._stats.ShaderObjects+=1 else
+ready=false end end end end self._shaderGridReady=ready end function Renderer:
+_queueShader(data,count,left,top,right,bottom)local tiles,required=self.
+_shaderTiles,{}if not self._shaderGridReady or self._shaderGridWidth~=self.
+_width or self._shaderGridHeight~=self._height then self._stats.ShaderPending+=1
+return false end local origin=self._viewportOrigin or Vector2.new()for y=math.
+floor(top/SHADER_TILE_SIZE),math.floor((bottom-1)/SHADER_TILE_SIZE)do for x=math
+.floor(left/SHADER_TILE_SIZE),math.floor((right-1)/SHADER_TILE_SIZE)do local key
+=x..':'..y local tile=tiles[key]if not tile or not tile.Surface then self._stats
+.ShaderPending+=1 return false end if tile.Count+count>SHADER_TILE_LIMIT then
+return false end tile.Position=origin+Vector2.new(x*SHADER_TILE_SIZE,y*
+SHADER_TILE_SIZE)table.insert(required,tile)end end for _,tile in ipairs(
+required)do for index=1,count*16 do tile.Data[tile.Count*16+index]=data[index]
+end tile.Count+=count end return true end function Renderer:_finishShaderTiles()
+local origin=self._viewportOrigin or Vector2.new()for _,tile in pairs(self.
+_shaderTiles or{})do if tile.Count>0 and shaderStatus.State=='Supported'then
+tile.Surface:Draw(tile.Data,tile.Count,{self._cx+origin.X,self._cy+origin.Y,self
+._fx,self._fy},tile.Position,tile.Size,self._options,self._near)else if tile.
+Surface then tile.Surface:Hide()end end end end function Renderer:
 _clearShaderTiles()for _,tile in pairs(self._shaderTiles or{})do if tile.Surface
 then self:_recycleShader(tile.Surface)self._stats.ShaderObjects-=1 end end self.
 _shaderTiles={}self._shaderGridWidth,self._shaderGridHeight,self.
-_shaderGridReady=nil,nil,false end function Entry:_releaseShader()self.
+_shaderGridReady=nil,nil,false self._shaderResizeWidth,self._shaderResizeHeight,
+self._shaderResizeAt=nil,nil,nil end function Entry:_releaseShader()self.
 _shaderBodies=nil self._shaderVisibility=nil self._shaderRayParams=nil self.
 _shaderMeshes=nil end local function shaderGeometry(entry,part)local size,offset
 ,rounded=part.Size,Vector3.new(),false if part.Name=='Head'then local meshes=
@@ -880,10 +888,11 @@ FieldOfView)*0.5))self._fx=self._fy self._planeX=math.sqrt(self._fx*self._fx+
 self._cx*self._cx)self._planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy)
 self._near=0.1 return true end function Renderer:SetPreviewVisible(visible)if
 not self._viewport or self.Deleted then return end self._previewHidden=not
-visible if not visible then self._stats.VisibleEntries=0 for _,entry in ipairs(
-self._entries)do entry:_hide()end for _,tile in pairs(self._shaderTiles or{})do
-if tile.Surface then tile.Surface:Hide()end end end end function Renderer:
-GetPreviewOrigin()return self._viewportOrigin end function Entry:
+visible if not visible then self._shaderResizeWidth,self._shaderResizeHeight,
+self._shaderResizeAt=nil,nil,nil self._stats.VisibleEntries=0 for _,entry in
+ipairs(self._entries)do entry:_hide()end for _,tile in pairs(self._shaderTiles
+or{})do if tile.Surface then tile.Surface:Hide()end end end end function
+Renderer:GetPreviewOrigin()return self._viewportOrigin end function Entry:
 SetLabelPosition(name,position)if position==nil then self._labelDrag=nil return
 true end if typeof(position)~='Vector2'or not table.find(LABELS,name)or not
 finite(position.X)or not finite(position.Y)then return false end self._labelDrag
