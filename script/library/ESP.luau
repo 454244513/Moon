@@ -41,25 +41,38 @@ result end function ESP.DefaultLayout()return copyLayout(DEFAULT_LAYOUT)end
 local function finite(value)return type(value)=='number'and value==value and
 math.abs(value)<math.huge end local function vectorFinite(value)return value~=
 nil and finite(value.X)and finite(value.Y)and finite(value.Z)end local function 
-colorValid(value)return typeof(value)=='Color3'and finite(value.R)and finite(
-value.G)and finite(value.B)and value.R>=0 and value.R<=1 and value.G>=0 and
-value.G<=1 and value.B>=0 and value.B<=1 end local function names(value,allowed)
-if type(value)~='table'or#value>64 then return nil end local array,set={},{}
-local count=0 for key,name in pairs(value)do count+=1 if type(key)~='number'or
-key%1~=0 or key<1 or key>#value or type(name)~='string'or name==''or#name>64 or(
-allowed and not allowed[name])then return nil end end if count~=#value then
-return nil end for _,name in ipairs(value)do if not set[name]then set[name]=true
-table.insert(array,name)end end return array,set end local function copyOptions(
-previous,patch)if type(patch)~='table'then return nil,'Options must be a table'
-end local result=table.clone(previous)result.Colors=table.clone(previous.Colors)
-for key,value in pairs(patch)do if type(key)~='string'then return nil,
-'Option names must be strings'end if NUMBERS[key]then local limits=NUMBERS[key]
-if not finite(value)or value<limits[1]or value>limits[2]or(key=='Font'and value%
-1~=0)then return nil,'Invalid numeric option: '..key end result[key]=value
-elseif key=='RenderPriority'then if not finite(value)or value%1~=0 or value<0 or
-value>10000 then return nil,'Invalid RenderPriority'end result[key]=value elseif
-key=='Targets'or key=='Items'or key=='TracerTargets'then local array,set=names(
-value,if key=='Items'then ITEMS else nil)if not array then return nil,
+fullscreenSize(guiService,fallback)if guiService then local ok,rect=pcall(
+function()return guiService:GetInsetArea(Enum.ScreenInsets.None)end)if ok and(
+typeof(rect)=='Rect'or type(rect)=='table')and rect.Min and rect.Max then local
+width,height=rect.Max.X-rect.Min.X,rect.Max.Y-rect.Min.Y if finite(width)and
+finite(height)and width>=2 and height>=2 then return width,height end end end
+return fallback.X,fallback.Y end local function projectionFocal(camera,width,
+height)local fov=camera.FieldOfView if not finite(fov)or fov<=0 or fov>=180 then
+return nil end local mode=camera.FieldOfViewMode local modeName=if typeof(mode)
+=='EnumItem'then mode.Name else tostring(mode)local axis=height if modeName==
+'Diagonal'then axis=math.sqrt(width*width+height*height)elseif modeName==
+'MaxAxis'then axis=math.max(width,height)elseif modeName=='Horizontal'then axis=
+width end local focal=axis/(2*math.tan(math.rad(fov)*0.5))return if finite(focal
+)and focal>0 then focal else nil end local function colorValid(value)return
+typeof(value)=='Color3'and finite(value.R)and finite(value.G)and finite(value.B)
+and value.R>=0 and value.R<=1 and value.G>=0 and value.G<=1 and value.B>=0 and
+value.B<=1 end local function names(value,allowed)if type(value)~='table'or#
+value>64 then return nil end local array,set={},{}local count=0 for key,name in
+pairs(value)do count+=1 if type(key)~='number'or key%1~=0 or key<1 or key>#value
+or type(name)~='string'or name==''or#name>64 or(allowed and not allowed[name])
+then return nil end end if count~=#value then return nil end for _,name in
+ipairs(value)do if not set[name]then set[name]=true table.insert(array,name)end
+end return array,set end local function copyOptions(previous,patch)if type(patch
+)~='table'then return nil,'Options must be a table'end local result=table.clone(
+previous)result.Colors=table.clone(previous.Colors)for key,value in pairs(patch)
+do if type(key)~='string'then return nil,'Option names must be strings'end if
+NUMBERS[key]then local limits=NUMBERS[key]if not finite(value)or value<limits[1]
+or value>limits[2]or(key=='Font'and value%1~=0)then return nil,
+'Invalid numeric option: '..key end result[key]=value elseif key==
+'RenderPriority'then if not finite(value)or value%1~=0 or value<0 or value>10000
+then return nil,'Invalid RenderPriority'end result[key]=value elseif key==
+'Targets'or key=='Items'or key=='TracerTargets'then local array,set=names(value,
+if key=='Items'then ITEMS else nil)if not array then return nil,
 'Invalid selection: '..key end result[key],result[key..'Set']=array,set elseif
 key=='Colors'then if type(value)~='table'then return nil,
 'Colors must be a table'end for category,color in pairs(value)do if type(
@@ -641,62 +654,66 @@ true end function Renderer:_camera()if self._viewport then return self:
 _viewportCamera()end local camera=self._workspace.CurrentCamera if not camera
 then return false end local viewport,frame=camera.ViewportSize,camera.CFrame if
 not finite(viewport.X)or not finite(viewport.Y)or viewport.X<2 or viewport.Y<2
-then return false end self._width,self._height,self._cameraFrame=viewport.X,
-viewport.Y,frame self._cx,self._cy=viewport.X*0.5,viewport.Y*0.5 local
-calibration=camera:WorldToViewportPoint(frame:PointToWorldSpace(Vector3.new(1,1,
--1)))self._fx,self._fy=calibration.X-self._cx,self._cy-calibration.Y if not
-finite(self._fx)or not finite(self._fy)or self._fx<=0 or self._fy<=0 then return
-false end self._planeX=math.sqrt(self._fx*self._fx+self._cx*self._cx)self.
-_planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy)local ok,near=pcall(
-function()return math.abs(camera.NearPlaneZ)end)self._near=if ok and finite(near
-)then math.max(0.01,near)else 0.1 return true end function Renderer:_project(x,y
-,depth)return self._cx+x*self._fx/depth,self._cy-y*self._fy/depth end function
-Entry:_projectBounds(rootFrame,relative)local owner=self._owner relative=
-relative or owner._cameraFrame:ToObjectSpace(rootFrame)local minX,minY,maxX,maxY
-=math.huge,math.huge,-math.huge,-math.huge local clipped=false for index=1,8 do
-local point=relative:PointToWorldSpace(self._corners[index])if not vectorFinite(
-point)then return nil end self._cameraCorners[index]=point if-point.Z>=owner.
-_near then local x,y=owner:_project(point.X,point.Y,-point.Z)minX,minY,maxX,maxY
-=math.min(minX,x),math.min(minY,y),math.max(maxX,x),math.max(maxY,y)else clipped
-=true end end if clipped then for _,edge in ipairs(EDGES)do local a,b=self.
-_cameraCorners[edge[1] ],self._cameraCorners[edge[2] ]local da,db=-a.Z,-b.Z if(
-da<owner._near)~=(db<owner._near)then local t=(owner._near-da)/(db-da)local x,y=
-owner:_project(a.X+(b.X-a.X)*t,a.Y+(b.Y-a.Y)*t,owner._near)minX,minY,maxX,maxY=
-math.min(minX,x),math.min(minY,y),math.max(maxX,x),math.max(maxY,y)end end end
-if minX==math.huge or maxX<0 or maxY<0 or minX>owner._width or minY>owner.
-_height then return nil end return math.clamp(minX,0,owner._width),math.clamp(
-minY,0,owner._height),math.clamp(maxX,0,owner._width),math.clamp(maxY,0,owner.
-_height)end function Entry:_arrow(point,color)local owner,options=self._owner,
-self._owner._options if not options.ItemsSet.Arrow then return end local dx,dy=
-point.X*owner._fx,-point.Y*owner._fy local length=math.sqrt(dx*dx+dy*dy)if
-length<0.000001 then dx,dy,length=0,1,1 end dx,dy=dx/length,dy/length local
-distance=math.min(owner._width,owner._height)*0.5*options.ArrowRadius/100 local
-x,y=owner._cx+dx*distance,owner._cy+dy*distance if not owner._arrowGui then
-owner._arrowGui=Instance.new('ScreenGui')owner._arrowGui.Name=game:GetService(
-'HttpService'):GenerateGUID(false)owner._arrowGui.IgnoreGuiInset=true owner.
-_arrowGui.ResetOnSpawn=false owner._arrowGui.DisplayOrder=2147483646 owner.
-_arrowGui.Parent=gethui()owner._arrowOrigin=Instance.new('Frame')owner.
-_arrowOrigin.Name='ArrowOrigin'owner._arrowOrigin.BackgroundTransparency=1 owner
-._arrowOrigin.Size=UDim2.fromScale(1,1)owner._arrowOrigin.Position=UDim2.
-fromOffset(0,0)owner._arrowOrigin.Parent=owner._arrowGui end if not self.
-_arrowLabel then self._arrowLabel={Object=Instance.new('TextLabel'),Values={},
-Frame=-1}local arrow=self._arrowLabel.Object arrow.Name,arrow.Text,arrow.
-BackgroundTransparency='OffscreenArrow','\u{25b2}',1 arrow.
-TextStrokeTransparency,arrow.AnchorPoint=0,Vector2.new(0.5,0.5)arrow.TextScaled,
-arrow.Font=true,Enum.Font.GothamBold arrow.Parent=owner._arrowOrigin owner.
+then return false end local width,height=fullscreenSize(self._guiService,
+viewport)self._width,self._height,self._cameraFrame=width,height,frame self._cx,
+self._cy=width*0.5,height*0.5 local focal=projectionFocal(camera,width,height)if
+focal then self._fx,self._fy=focal,focal else local calibration=camera:
+WorldToViewportPoint(frame:PointToWorldSpace(Vector3.new(1,1,-1)))self._fx,self.
+_fy=calibration.X-self._cx,self._cy-calibration.Y end if not finite(self._fx)or
+not finite(self._fy)or self._fx<=0 or self._fy<=0 then return false end self.
+_planeX=math.sqrt(self._fx*self._fx+self._cx*self._cx)self._planeY=math.sqrt(
+self._fy*self._fy+self._cy*self._cy)local ok,near=pcall(function()return math.
+abs(camera.NearPlaneZ)end)self._near=if ok and finite(near)then math.max(0.01,
+near)else 0.1 return true end function Renderer:_project(x,y,depth)return self.
+_cx+x*self._fx/depth,self._cy-y*self._fy/depth end function Entry:_projectBounds
+(rootFrame,relative)local owner=self._owner relative=relative or owner.
+_cameraFrame:ToObjectSpace(rootFrame)local minX,minY,maxX,maxY=math.huge,math.
+huge,-math.huge,-math.huge local clipped=false for index=1,8 do local point=
+relative:PointToWorldSpace(self._corners[index])if not vectorFinite(point)then
+return nil end self._cameraCorners[index]=point if-point.Z>=owner._near then
+local x,y=owner:_project(point.X,point.Y,-point.Z)minX,minY,maxX,maxY=math.min(
+minX,x),math.min(minY,y),math.max(maxX,x),math.max(maxY,y)else clipped=true end
+end if clipped then for _,edge in ipairs(EDGES)do local a,b=self._cameraCorners[
+edge[1] ],self._cameraCorners[edge[2] ]local da,db=-a.Z,-b.Z if(da<owner._near)
+~=(db<owner._near)then local t=(owner._near-da)/(db-da)local x,y=owner:_project(
+a.X+(b.X-a.X)*t,a.Y+(b.Y-a.Y)*t,owner._near)minX,minY,maxX,maxY=math.min(minX,x)
+,math.min(minY,y),math.max(maxX,x),math.max(maxY,y)end end end if minX==math.
+huge or maxX<0 or maxY<0 or minX>owner._width or minY>owner._height then return
+nil end return math.clamp(minX,0,owner._width),math.clamp(minY,0,owner._height),
+math.clamp(maxX,0,owner._width),math.clamp(maxY,0,owner._height)end function
+Entry:_arrow(point,color)local owner,options=self._owner,self._owner._options if
+not options.ItemsSet.Arrow then return end local dx,dy=point.X*owner._fx,-point.
+Y*owner._fy local length=math.sqrt(dx*dx+dy*dy)if length<0.000001 then dx,dy,
+length=0,1,1 end dx,dy=dx/length,dy/length local distance=math.min(owner._width,
+owner._height)*0.5*options.ArrowRadius/100 local x,y=owner._cx+dx*distance,owner
+._cy+dy*distance if not owner._arrowGui then owner._arrowGui=Instance.new(
+'ScreenGui')owner._arrowGui.Name=game:GetService('HttpService'):GenerateGUID(
+false)owner._arrowGui.IgnoreGuiInset=true owner._arrowGui.ResetOnSpawn=false
+owner._arrowGui.DisplayOrder=2147483646 owner._arrowGui.Parent=gethui()owner.
+_arrowFullscreen=pcall(function()owner._arrowGui.ClipToDeviceSafeArea=false
+owner._arrowGui.ScreenInsets=Enum.ScreenInsets.None end)owner._arrowOrigin=
+Instance.new('Frame')owner._arrowOrigin.Name='ArrowOrigin'owner._arrowOrigin.
+BackgroundTransparency=1 owner._arrowOrigin.Size=UDim2.fromScale(1,1)owner.
+_arrowOrigin.Position=UDim2.fromOffset(0,0)owner._arrowOrigin.Parent=owner.
+_arrowGui end if not self._arrowLabel then self._arrowLabel={Object=Instance.
+new('TextLabel'),Values={},Frame=-1}local arrow=self._arrowLabel.Object arrow.
+Name,arrow.Text,arrow.BackgroundTransparency='OffscreenArrow','\u{25b2}',1 arrow
+.TextStrokeTransparency,arrow.AnchorPoint=0,Vector2.new(0.5,0.5)arrow.TextScaled
+,arrow.Font=true,Enum.Font.GothamBold arrow.Parent=owner._arrowOrigin owner.
 _stats.ArrowObjects+=1 end local arrow=self._arrowLabel local origin=owner.
-_arrowOrigin.AbsolutePosition owner:_set(arrow,'Position',UDim2.fromOffset(x-
-origin.X,y-origin.Y))owner:_set(arrow,'Size',UDim2.fromOffset(options.ArrowSize*
-2,options.ArrowSize*2))owner:_set(arrow,'Rotation',math.deg(math.atan2(dy,dx))+
-90)owner:_set(arrow,'TextColor3',options.ArrowColor)owner:_set(arrow,
-'TextTransparency',1-(1-options.ArrowTransparency)*(1-options.Transparency))
-owner:_set(arrow,'Visible',true)self._active[arrow]=true arrow.Frame=owner.
-_frame end local function skeletonPoint(part,mode,joint)if mode=='Top'then
-return part.CFrame:PointToWorldSpace(Vector3.new(0,part.Size.Y*0.5,0))end if
-mode=='Bottom'then return part.CFrame:PointToWorldSpace(Vector3.new(0,-part.Size
-.Y*0.5,0))end if joint then local frame=if joint.Part0==part then joint.C0 else
-joint.C1 if typeof(frame)=='CFrame'then local offset=frame.Position if mode==
-'CenterJoint'then offset=Vector3.new(0,offset.Y,offset.Z)end return part.CFrame:
+_arrowOrigin.AbsolutePosition if owner._arrowFullscreen then origin=Vector2.new(
+)end owner:_set(arrow,'Position',UDim2.fromOffset(x-origin.X,y-origin.Y))owner:
+_set(arrow,'Size',UDim2.fromOffset(options.ArrowSize*2,options.ArrowSize*2))
+owner:_set(arrow,'Rotation',math.deg(math.atan2(dy,dx))+90)owner:_set(arrow,
+'TextColor3',options.ArrowColor)owner:_set(arrow,'TextTransparency',1-(1-options
+.ArrowTransparency)*(1-options.Transparency))owner:_set(arrow,'Visible',true)
+self._active[arrow]=true arrow.Frame=owner._frame end local function 
+skeletonPoint(part,mode,joint)if mode=='Top'then return part.CFrame:
+PointToWorldSpace(Vector3.new(0,part.Size.Y*0.5,0))end if mode=='Bottom'then
+return part.CFrame:PointToWorldSpace(Vector3.new(0,-part.Size.Y*0.5,0))end if
+joint then local frame=if joint.Part0==part then joint.C0 else joint.C1 if
+typeof(frame)=='CFrame'then local offset=frame.Position if mode=='CenterJoint'
+then offset=Vector3.new(0,offset.Y,offset.Z)end return part.CFrame:
 PointToWorldSpace(offset)end end return part.Position end function Entry:
 _skeleton(rootFrame,distance,now,color)local owner,options=self._owner,self.
 _owner._options local rate=if distance<300 then 60 else(if distance<1000 then 30
@@ -887,68 +904,70 @@ table.clone(options[key..'Set'])end return options end function Renderer:Clear()
 for index=#self._entries,1,-1 do self._entries[index]:Destroy()end self:
 _clearShaderTiles()self:_clearShaderPool()if self._folder then self._folder:
 Destroy()self._folder=nil end if self._arrowGui then self._arrowGui:Destroy()
-self._arrowGui=nil self._arrowOrigin=nil end self._stats.VisibleEntries=0 end
-function Renderer:Destroy()if self.Deleted then return end self.Deleted=true
-self._runService:UnbindFromRenderStep(self._binding)self:Clear()table.clear(self
-._samples)end function ESP.newViewport(options,viewport,camera,world)if typeof(
-viewport)~='Instance'or not viewport:IsA('ViewportFrame')or typeof(camera)~=
-'Instance'or not camera:IsA('Camera')or typeof(world)~='Instance'or not world:
-IsA('WorldModel')then return nil,'Invalid preview scene'end local renderer,issue
-=ESP.new(options)if not renderer then return nil,issue end renderer._viewport,
-renderer._previewCamera,renderer._workspace=viewport,camera,world renderer.
-_guiService=game:GetService('GuiService')renderer._viewportOrigin=viewport.
-AbsolutePosition return renderer end function Renderer:_viewportCamera()local
-viewport=self._viewport local size,position=viewport.AbsoluteSize,viewport.
-AbsolutePosition local node=viewport while node do if node:IsA('GuiObject')and
-not node.Visible then return false end if node:IsA('GuiObject')and node.
-ClipsDescendants then local start,bounds=node.AbsolutePosition,node.AbsoluteSize
-if position.X<start.X-1 or position.Y<start.Y-1 or position.X+size.X>start.X+
-bounds.X+1 or position.Y+size.Y>start.Y+bounds.Y+1 then return false end end if
-node:IsA('ScreenGui')and not node.Enabled then return false end node=node.Parent
-end if size.X<2 or size.Y<2 then return false end local inset=self._guiService:
-GetGuiInset()self._viewportOrigin=position+inset self._width,self._height=size.X
-,size.Y self._cameraFrame=self._previewCamera.CFrame self._cx,self._cy=size.X*
-0.5,size.Y*0.5 self._fy=size.Y/(2*math.tan(math.rad(self._previewCamera.
-FieldOfView)*0.5))self._fx=self._fy self._planeX=math.sqrt(self._fx*self._fx+
-self._cx*self._cx)self._planeY=math.sqrt(self._fy*self._fy+self._cy*self._cy)
-self._near=0.1 return true end function Renderer:SetPreviewVisible(visible)if
-not self._viewport or self.Deleted then return end self._previewHidden=not
-visible if not visible then self._shaderResizeWidth,self._shaderResizeHeight,
-self._shaderResizeAt=nil,nil,nil self._stats.VisibleEntries=0 for _,entry in
-ipairs(self._entries)do entry:_hide()end for _,tile in pairs(self._shaderTiles
-or{})do if tile.Surface then tile.Surface:Hide()end end end end function
-Renderer:GetPreviewOrigin()return self._viewportOrigin end function Entry:
-SetLabelPosition(name,position)if position==nil then self._labelDrag=nil return
-true end if typeof(position)~='Vector2'or not table.find(LABELS,name)or not
-finite(position.X)or not finite(position.Y)then return false end self._labelDrag
-={Name=name,Position=position}return true end function Entry:GetLabelRects()
-local result={}for name,rect in pairs(self._labelRects)do result[name]=table.
-clone(rect)end return result,table.clone(self._box)end function ESP.new(options)
-local settings,issue=copyOptions(defaultOptions(),options or{})if not settings
-then return nil,issue end if type(Drawing)~='table'or type(Drawing.new)~=
-'function'then return nil,'Drawing API is required'end local probes={}local
-supported,failure=pcall(function()for _,kind in ipairs({'Line','Square','Text'})
-do local probe=Drawing.new(kind)table.insert(probes,probe)probe.Visible=false
-probe.Transparency=1 if type(probe.Remove or probe.Destroy)~='function'then
-error('Drawing removal is unavailable',0)end end end)for _,probe in ipairs(
-probes)do pcall(removeDrawing,probe)end if not supported then return nil,
+self._arrowGui=nil self._arrowOrigin=nil self._arrowFullscreen=nil end self.
+_stats.VisibleEntries=0 end function Renderer:Destroy()if self.Deleted then
+return end self.Deleted=true self._runService:UnbindFromRenderStep(self._binding
+)self:Clear()table.clear(self._samples)end function ESP.newViewport(options,
+viewport,camera,world)if typeof(viewport)~='Instance'or not viewport:IsA(
+'ViewportFrame')or typeof(camera)~='Instance'or not camera:IsA('Camera')or
+typeof(world)~='Instance'or not world:IsA('WorldModel')then return nil,
+'Invalid preview scene'end local renderer,issue=ESP.new(options)if not renderer
+then return nil,issue end renderer._viewport,renderer._previewCamera,renderer.
+_workspace=viewport,camera,world renderer._guiService=game:GetService(
+'GuiService')renderer._viewportOrigin=viewport.AbsolutePosition return renderer
+end function Renderer:_viewportCamera()local viewport=self._viewport local size,
+position=viewport.AbsoluteSize,viewport.AbsolutePosition local node=viewport
+while node do if node:IsA('GuiObject')and not node.Visible then return false end
+if node:IsA('GuiObject')and node.ClipsDescendants then local start,bounds=node.
+AbsolutePosition,node.AbsoluteSize if position.X<start.X-1 or position.Y<start.Y
+-1 or position.X+size.X>start.X+bounds.X+1 or position.Y+size.Y>start.Y+bounds.Y
++1 then return false end end if node:IsA('ScreenGui')and not node.Enabled then
+return false end node=node.Parent end if size.X<2 or size.Y<2 then return false
+end local inset=self._guiService:GetGuiInset()self._viewportOrigin=position+
+inset self._width,self._height=size.X,size.Y self._cameraFrame=self.
+_previewCamera.CFrame self._cx,self._cy=size.X*0.5,size.Y*0.5 self._fy=size.Y/(2
+*math.tan(math.rad(self._previewCamera.FieldOfView)*0.5))self._fx=self._fy self.
+_planeX=math.sqrt(self._fx*self._fx+self._cx*self._cx)self._planeY=math.sqrt(
+self._fy*self._fy+self._cy*self._cy)self._near=0.1 return true end function
+Renderer:SetPreviewVisible(visible)if not self._viewport or self.Deleted then
+return end self._previewHidden=not visible if not visible then self.
+_shaderResizeWidth,self._shaderResizeHeight,self._shaderResizeAt=nil,nil,nil
+self._stats.VisibleEntries=0 for _,entry in ipairs(self._entries)do entry:_hide(
+)end for _,tile in pairs(self._shaderTiles or{})do if tile.Surface then tile.
+Surface:Hide()end end end end function Renderer:GetPreviewOrigin()return self.
+_viewportOrigin end function Entry:SetLabelPosition(name,position)if position==
+nil then self._labelDrag=nil return true end if typeof(position)~='Vector2'or
+not table.find(LABELS,name)or not finite(position.X)or not finite(position.Y)
+then return false end self._labelDrag={Name=name,Position=position}return true
+end function Entry:GetLabelRects()local result={}for name,rect in pairs(self.
+_labelRects)do result[name]=table.clone(rect)end return result,table.clone(self.
+_box)end function ESP.new(options)local settings,issue=copyOptions(
+defaultOptions(),options or{})if not settings then return nil,issue end if type(
+Drawing)~='table'or type(Drawing.new)~='function'then return nil,
+'Drawing API is required'end local probes={}local supported,failure=pcall(
+function()for _,kind in ipairs({'Line','Square','Text'})do local probe=Drawing.
+new(kind)table.insert(probes,probe)probe.Visible=false probe.Transparency=1 if
+type(probe.Remove or probe.Destroy)~='function'then error(
+'Drawing removal is unavailable',0)end end end)for _,probe in ipairs(probes)do
+pcall(removeDrawing,probe)end if not supported then return nil,
 'Drawing initialization failed: '..tostring(failure)end local self=setmetatable(
 {_options=settings,_entries={},_models={},_samples={},_sampleIndex=0,
 _styleVersion=0,_frame=0,_shaderPool={},_drawing=Drawing,_workspace=game:
-GetService('Workspace'),_runService=game:GetService('RunService'),_input=game:
-GetService('UserInputService'),_binding='MoonESP_'..game:GetService(
-'HttpService'):GenerateGUID(false),Deleted=false,_stats={Entries=0,
-VisibleEntries=0,DrawingObjects=0,ChamsObjects=0,ShaderObjects=0,PooledShaders=0
-,ShaderPending=0,ArrowObjects=0,Connections=0,CreatedDrawings=0,RemovedDrawings=
-0,PropertyWrites=0,Errors=0,LastMs=0,LastError=''}},Renderer)local bound,
-bindIssue=pcall(function()self._runService:BindToRenderStep(self._binding,
-settings.RenderPriority,function(dt)self:_step(dt)end)end)if not bound then self
-.Deleted=true return nil,'Render binding failed: '..tostring(bindIssue)end self:
-_requestShader()return self end ESP.CreatePreview=(function()return function(ESP
-,window,runtime,services,getOptions,saveLayout,parent)local input,runService=
-services.Input,services.RunService local connections,bindings={},{}local palette
-=window:GetThemeColors()local function create(kind,properties,owner)local object
-=Instance.new(kind)for key,value in pairs(properties)do object[key]=value end
+GetService('Workspace'),_guiService=game:GetService('GuiService'),_runService=
+game:GetService('RunService'),_input=game:GetService('UserInputService'),
+_binding='MoonESP_'..game:GetService('HttpService'):GenerateGUID(false),Deleted=
+false,_stats={Entries=0,VisibleEntries=0,DrawingObjects=0,ChamsObjects=0,
+ShaderObjects=0,PooledShaders=0,ShaderPending=0,ArrowObjects=0,Connections=0,
+CreatedDrawings=0,RemovedDrawings=0,PropertyWrites=0,Errors=0,LastMs=0,LastError
+=''}},Renderer)local bound,bindIssue=pcall(function()self._runService:
+BindToRenderStep(self._binding,settings.RenderPriority,function(dt)self:_step(dt
+)end)end)if not bound then self.Deleted=true return nil,
+'Render binding failed: '..tostring(bindIssue)end self:_requestShader()return
+self end ESP.CreatePreview=(function()return function(ESP,window,runtime,
+services,getOptions,saveLayout,parent)local input,runService=services.Input,
+services.RunService local connections,bindings={},{}local palette=window:
+GetThemeColors()local function create(kind,properties,owner)local object=
+Instance.new(kind)for key,value in pairs(properties)do object[key]=value end
 object.Parent=owner return object end local function themed(object,property,
 token)object[property]=palette[token]table.insert(bindings,{object,property,
 token})return object end local function connect(signal,callback)local connection
