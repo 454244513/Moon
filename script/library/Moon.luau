@@ -755,10 +755,10 @@ true)end component:Connect(button.Activated,function()if selfOwner._hud and
 selfOwner._hud.menu and selfOwner._hud.menu.control==component then return end
 component:Set(not component.Value,true)end)component.Resize()self:
 _RegisterConfig(component,config,'toggle')if config.options then self:
-_CreateToggleOptions(component,config)component.Resize()end if config.
-colorpicker then local pickerConfig=table.clone(config.colorpicker)pickerConfig.
-parent=row pickerConfig.text=text..'/Color'if config.persist==false then
-pickerConfig.persist=false end local ok,picker=pcall(function()return self:
+_CreateControlOptions(component,config,config.options)component.Resize()end if
+config.colorpicker then local pickerConfig=table.clone(config.colorpicker)
+pickerConfig.parent=row pickerConfig.text=text..'/Color'if config.persist==false
+then pickerConfig.persist=false end local ok,picker=pcall(function()return self:
 CreateColorpicker(pickerConfig)end)if not ok then component:Destroy()error(
 picker,0)end component.Colorpicker=picker picker.Row:FindFirstChild('Label').
 Visible=false picker.Row.AnchorPoint=Vector2.new(1,0.5)picker.Resize=function()
@@ -792,13 +792,14 @@ math.clamp(y,margin,math.max(margin,size.Y-height-margin)))end function Library:
 _OpenToggleOptions(component:any)if component._dead or self._destroyed or not
 self._visible or self._popup or self.ModalLayer.Visible then return end if self.
 _toggleOptions==component then self:_CloseToggleOptions()return end self:
-_CloseToggleOptions(true)if not component.OptionsBody then self:
-_CloseAccountSettings(true)end self:_CloseDropdown(true)self:_CancelSlider()self
-:_PositionToggleOptions(component)self._toggleOptions=component self.
-OptionsLayer.Visible=true component.OptionsPanel.Visible=true component.
-OptionsButton:SetAttribute('Expanded',true)self:_EnterPopover(component.
-OptionsPanel)end function Library:_CreateToggleOptions(component:any,config:any)
-if not self.OptionsDismiss then self.OptionsDismiss=create('TextButton',{Name=
+_CloseToggleOptions(true)if not(self.SettingsPanel and component.Row:
+IsDescendantOf(self.SettingsPanel))then self:_CloseAccountSettings(true)end self
+:_CloseDropdown(true)self:_CancelSlider()self:_PositionToggleOptions(component)
+self._toggleOptions=component self.OptionsLayer.Visible=true component.
+OptionsPanel.Visible=true component.OptionsButton:SetAttribute('Expanded',true)
+self:_EnterPopover(component.OptionsPanel)end function Library:
+_CreateControlOptions(component:any,config:any,builder:any)if not self.
+OptionsDismiss then self.OptionsDismiss=create('TextButton',{Name=
 'DismissOptions',Parent=self.OptionsLayer,Size=UDim2.fromScale(1,1),Text='',
 BackgroundTransparency=1,BorderSizePixel=0,AutoButtonColor=false,ZIndex=1})self:
 _Connect(self.OptionsDismiss.Activated,function()self:_CloseToggleOptions()end)
@@ -841,47 +842,48 @@ UDim2.new(1,-32,1,-56),Position=UDim2.fromOffset(16,48),BackgroundTransparency=1
 .Y,ScrollBarThickness=2,ScrollBarImageColor3='Border',ClipsDescendants=true})if
 component.Trigger then component.OptionsBody=body else component.Options=body
 end list(body,8)create('UIPadding',{Parent=body,PaddingBottom=UDim.new(0,8),
-PaddingRight=UDim.new(0,4)})if type(config.options)=='function'then config.
-options(body)end end local function keyName(value:any):string if typeof(value)==
-'EnumItem'and value.EnumType==Enum.KeyCode then value=value.Name end assert(
-type(value)=='string','Keybind value must be a key name')if value=='None'then
-return value end local ok,key=pcall(function()return Enum.KeyCode[value]end)
-assert(ok and typeof(key)=='EnumItem'and key.EnumType==Enum.KeyCode and key~=
-Enum.KeyCode.Unknown,'Unknown key name: '..value)return value end local Overlays
-={}local function copyValue(value)return if type(value)=='table'then table.
-clone(value)else value end local function sameValue(a,b)if type(a)~='table'or
-type(b)~='table'then return a==b end if#a~=#b then return false end for i,v in a
-do if b[i]~=v then return false end end return true end local function localText
-(win,en,zh)return if win.Language=='\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then zh
-else en end local function surface(parent,name,width,height)local panel=create(
-'CanvasGroup',{Name=name,Parent=parent,Size=UDim2.fromOffset(width,height),
-Position=UDim2.new(),BorderSizePixel=0,GroupTransparency=0})panel.
-BackgroundTransparency=0 paint(panel,'BackgroundColor3','Popover')corner(panel,
-Theme.Radius.Group)stroke(panel,'DropdownBorder')return panel end local function 
-action(parent,name,text,x,y,width,role)local button=create('TextButton',{Parent=
-parent,Name=name,Text=text,Font=Enum.Font.GothamMedium,TextSize=10*Theme.Sizes.
-FontScale,TextColor3=role or'Text',BackgroundColor3='Control',Position=UDim2.
-fromOffset(x,y),Size=UDim2.fromOffset(width,28),BorderSizePixel=0})corner(button
-,Theme.Radius.Control)return button end local keyWindowWidth,keyRowHeight=155,60
-local function drawBindingValue(win,row,control)local value=control.Value if
-control.BindKind=='toggle'then local track=frame('ToggleButton',row,UDim2.
-fromOffset(40,22),UDim2.new(1,-44,0.5,-11))track.BackgroundTransparency=0 paint(
-track,'BackgroundColor3',if value then'ToggleOn'else'ToggleOff')corner(track,11)
-local knob=frame('Knob',track,UDim2.fromOffset(14,14),UDim2.fromOffset(if value
-then 22 else 4,4))knob.BackgroundTransparency=0 paint(knob,'BackgroundColor3',if
-value then'ToggleKnobOn'else'ToggleKnobOff')corner(knob,7)elseif control.
-BindKind=='dropdown'then local trigger=frame('Trigger',row,UDim2.fromOffset(84,
-29),UDim2.new(1,-88,0.5,-14))trigger.BackgroundTransparency=Theme.Transparency.
-Dropdown paint(trigger,'BackgroundColor3','Dropdown')corner(trigger,Theme.Radius
-.Control)stroke(trigger,'DropdownBorder')local source=control.Trigger:
-FindFirstChild('SelectedText')local id=if not control.Multiple then value elseif
-#value==1 then value[1]else nil label(trigger,'SelectedText',source.Text,9,(id
-and control.OptionColors[id])or'DropdownText',UDim2.new(1,-28,1,0),UDim2.
-fromOffset(7,0))for i,angle in{45,-45}do local arrow=frame('Arrow'..i,trigger,
-UDim2.fromOffset(6,1),UDim2.new(1,if i==1 then-16 else-12,0.5,0))arrow.Rotation=
-angle arrow.BackgroundTransparency=0 paint(arrow,'BackgroundColor3','TextMuted')
-end else local text=if control.BindKind=='slider'then control.ValueInput.Text
-else tostring(value)local detail=label(row,'Value',text,9,'TextSecondary',UDim2.
+PaddingRight=UDim.new(0,4)})if type(builder)=='function'then local ok,issue=
+pcall(builder,body)if not ok then component:Destroy()error(issue,0)end end end
+local function keyName(value:any):string if typeof(value)=='EnumItem'and value.
+EnumType==Enum.KeyCode then value=value.Name end assert(type(value)=='string',
+'Keybind value must be a key name')if value=='None'then return value end local
+ok,key=pcall(function()return Enum.KeyCode[value]end)assert(ok and typeof(key)==
+'EnumItem'and key.EnumType==Enum.KeyCode and key~=Enum.KeyCode.Unknown,
+'Unknown key name: '..value)return value end local Overlays={}local function 
+copyValue(value)return if type(value)=='table'then table.clone(value)else value
+end local function sameValue(a,b)if type(a)~='table'or type(b)~='table'then
+return a==b end if#a~=#b then return false end for i,v in a do if b[i]~=v then
+return false end end return true end local function localText(win,en,zh)return
+if win.Language=='\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then zh else en end local 
+function surface(parent,name,width,height)local panel=create('CanvasGroup',{Name
+=name,Parent=parent,Size=UDim2.fromOffset(width,height),Position=UDim2.new(),
+BorderSizePixel=0,GroupTransparency=0})panel.BackgroundTransparency=0 paint(
+panel,'BackgroundColor3','Popover')corner(panel,Theme.Radius.Group)stroke(panel,
+'DropdownBorder')return panel end local function action(parent,name,text,x,y,
+width,role)local button=create('TextButton',{Parent=parent,Name=name,Text=text,
+Font=Enum.Font.GothamMedium,TextSize=10*Theme.Sizes.FontScale,TextColor3=role or
+'Text',BackgroundColor3='Control',Position=UDim2.fromOffset(x,y),Size=UDim2.
+fromOffset(width,28),BorderSizePixel=0})corner(button,Theme.Radius.Control)
+return button end local keyWindowWidth,keyRowHeight=155,60 local function 
+drawBindingValue(win,row,control)local value=control.Value if control.BindKind==
+'toggle'then local track=frame('ToggleButton',row,UDim2.fromOffset(40,22),UDim2.
+new(1,-44,0.5,-11))track.BackgroundTransparency=0 paint(track,'BackgroundColor3'
+,if value then'ToggleOn'else'ToggleOff')corner(track,11)local knob=frame('Knob',
+track,UDim2.fromOffset(14,14),UDim2.fromOffset(if value then 22 else 4,4))knob.
+BackgroundTransparency=0 paint(knob,'BackgroundColor3',if value then
+'ToggleKnobOn'else'ToggleKnobOff')corner(knob,7)elseif control.BindKind==
+'dropdown'then local trigger=frame('Trigger',row,UDim2.fromOffset(84,29),UDim2.
+new(1,-88,0.5,-14))trigger.BackgroundTransparency=Theme.Transparency.Dropdown
+paint(trigger,'BackgroundColor3','Dropdown')corner(trigger,Theme.Radius.Control)
+stroke(trigger,'DropdownBorder')local source=control.Trigger:FindFirstChild(
+'SelectedText')local id=if not control.Multiple then value elseif#value==1 then
+value[1]else nil label(trigger,'SelectedText',source.Text,9,(id and control.
+OptionColors[id])or'DropdownText',UDim2.new(1,-28,1,0),UDim2.fromOffset(7,0))for
+i,angle in{45,-45}do local arrow=frame('Arrow'..i,trigger,UDim2.fromOffset(6,1),
+UDim2.new(1,if i==1 then-16 else-12,0.5,0))arrow.Rotation=angle arrow.
+BackgroundTransparency=0 paint(arrow,'BackgroundColor3','TextMuted')end else
+local text=if control.BindKind=='slider'then control.ValueInput.Text else
+tostring(value)local detail=label(row,'Value',text,9,'TextSecondary',UDim2.
 fromOffset(84,36),UDim2.new(1,-88,0,0))detail.TextXAlignment=Enum.TextXAlignment
 .Right end end function Overlays.watermark(win)local h=win._hud for _,id in h.
 metrics do local value='-'if id=='FPS'then value=if h.fps then tostring(math.
@@ -1174,22 +1176,20 @@ h.metrics,false)end Overlays.refresh(win)end function Overlays.settings(win,body
 ,caption)local h=win._hud if not h then return end h.switch=win:CreateDropdown({
 parent=body,text='Overlays',options={'Watermark','Keybind'},multiple=true,
 default=h.windows,persist=false,callback=function(values)h.windows=values
-Overlays.refresh(win)win:_ConfigurationChanged()end})caption(h.switch,'Overlays'
-,'\u{60ac}\u{6d6e}\u{7a97}\u{53e3}')local switch=h.switch switch.OptionsHeight=
-114 win:_CreateToggleOptions(switch,{text='Watermark',persist=false,options=true
-})switch.OptionsPanel:SetAttribute('LocaleExcluded',true)win.OptionsLayer.ZIndex
-=Theme.Layers.Settings+1 local resize=switch.Resize switch.Resize=function()
-resize()switch.OptionsButton.Position=UDim2.new(1-Theme.Sizes.InlineFieldWidth,-
-6,0.5,0)switch.Row:FindFirstChild('Label').Size=UDim2.new(1-Theme.Sizes.
-InlineFieldWidth,-36,1,0)end switch.Resize()h.fields=win:CreateDropdown({parent=
-switch.OptionsBody,text='Watermark fields',options={'FPS','Ping','Time'},
-multiple=true,default=h.metrics,persist=false,callback=function(values)h.metrics
-=values Overlays.refresh(win)win:_ConfigurationChanged()end})caption(h.fields,
-'Watermark fields','Watermark \u{5185}\u{5bb9}')end function Library:
-CreateKeybind(config:{description:string?,parent:Instance,text:string,default:
-any,flag:string?,persist:boolean?,callback:any}):any assert(type(config)==
-'table','CreateKeybind expects a configuration table')local initial=keyName(
-config.default)assert(config.callback==nil or type(config.callback)=='function',
+Overlays.refresh(win)win:_ConfigurationChanged()end,subOptions=function(parent)
+parent:SetAttribute('LocaleExcluded',true)h.fields=win:CreateDropdown({parent=
+parent,text='Watermark fields',options={'FPS','Ping','Time'},multiple=true,
+default=h.metrics,persist=false,callback=function(values)h.metrics=values
+Overlays.refresh(win)win:_ConfigurationChanged()end})caption(h.fields,
+'Watermark fields','Watermark \u{5185}\u{5bb9}')end})caption(h.switch,'Overlays'
+,'\u{60ac}\u{6d6e}\u{7a97}\u{53e3}')h.switch.OptionsHeight=114 local title=h.
+switch.OptionsPanel:FindFirstChild('Surface'):FindFirstChild('Title')win:
+_SettingsText(title,'Text','Watermark','Watermark')win.OptionsLayer.ZIndex=Theme
+.Layers.Settings+1 end function Library:CreateKeybind(config:{description:string
+?,parent:Instance,text:string,default:any,flag:string?,persist:boolean?,callback
+:any}):any assert(type(config)=='table',
+'CreateKeybind expects a configuration table')local initial=keyName(config.
+default)assert(config.callback==nil or type(config.callback)=='function',
 'Callback must be a function')local owner=self local row=self:_Row(config.parent
 ,'KeybindRow',Theme.Sizes.ToggleRowHeight)label(row,'Label',config.text,12,
 'Text',UDim2.new(0.55,-8,1,0))local button=create('TextButton',{Name='KeyButton'
@@ -1496,9 +1496,11 @@ function()self:_CloseDropdown()end)connect(UserInputService.InputBegan,function(
 input:InputObject)if input.KeyCode==Enum.KeyCode.Escape then self:
 _CloseDropdown()end end)self:_EnterPopover(host)end function Library:
 CreateDropdown(config:{description:string?,flag:string?,persist:boolean?,parent:
-Instance,text:string,options:{string},optionColors:{[string]:Color3}?,default:(
-string|{string})?,multiple:boolean?,callback:any}):any assert(type(config)==
-'table','CreateDropdown expects a configuration table')local selfOwner=self
+Instance,text:string,options:{string},subOptions:any?,optionColors:{[string]:
+Color3}?,default:(string|{string})?,multiple:boolean?,callback:any}):any assert(
+type(config)=='table','CreateDropdown expects a configuration table')assert(
+config.subOptions==nil or config.subOptions==true or type(config.subOptions)==
+'function','Dropdown subOptions must be true or a function')local selfOwner=self
 local parent,text,options,defaultValue,callback=config.parent,config.text,config
 .options,config.default,config.callback assert(type(options)=='table'and(#
 options>0 or config.multiple==true)and#options<=100,
@@ -1515,18 +1517,18 @@ insert(ordered,option)end end return ordered end local initial=normalize(if
 defaultValue==nil then(if multiple then{}else options[1])else defaultValue)
 assert(callback==nil or type(callback)=='function','Callback must be a function'
 )local fieldY=Theme.Sizes.LabelHeight+Theme.Sizes.LabelGap local row=self:_Row(
-parent,'DropdownRow',fieldY+Theme.Sizes.InputHeight)label(row,'Label',text,12,
-'Text',UDim2.new(1-Theme.Sizes.InlineFieldWidth,-10,1,0))local trigger=create(
-'TextButton',{Name='Trigger',Parent=row,Size=UDim2.new(1,0,0,Theme.Sizes.
-InputHeight),Position=UDim2.fromOffset(0,fieldY),BackgroundColor3='Dropdown',
-BackgroundTransparency=Theme.Transparency.Dropdown,Text='',BorderSizePixel=0,
-AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5)})corner(trigger,Theme.
-Radius.Control)stroke(trigger,'DropdownBorder')local selected=label(trigger,
-'SelectedText',if multiple then''else initial,11,'DropdownText',UDim2.new(1,-42,
-1,0),UDim2.fromOffset(Theme.Sizes.ControlPaddingX,0))for index,angle in{45,-45}
-do local arrow=frame('Arrow'..index,trigger,UDim2.fromOffset(6,1),UDim2.new(1,
-index==1 and-16 or-12,0.5,1))arrow.AnchorPoint=Vector2.new(0.5,0.5)arrow.
-Rotation=angle paint(arrow,'BackgroundColor3','TextMuted')arrow.
+parent,'DropdownRow',fieldY+Theme.Sizes.InputHeight)local caption=label(row,
+'Label',text,12,'Text',UDim2.new(1-Theme.Sizes.InlineFieldWidth,-10,1,0))local
+trigger=create('TextButton',{Name='Trigger',Parent=row,Size=UDim2.new(1,0,0,
+Theme.Sizes.InputHeight),Position=UDim2.fromOffset(0,fieldY),BackgroundColor3=
+'Dropdown',BackgroundTransparency=Theme.Transparency.Dropdown,Text='',
+BorderSizePixel=0,AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5)})corner(
+trigger,Theme.Radius.Control)stroke(trigger,'DropdownBorder')local selected=
+label(trigger,'SelectedText',if multiple then''else initial,11,'DropdownText',
+UDim2.new(1,-42,1,0),UDim2.fromOffset(Theme.Sizes.ControlPaddingX,0))for index,
+angle in{45,-45}do local arrow=frame('Arrow'..index,trigger,UDim2.fromOffset(6,1
+),UDim2.new(1,index==1 and-16 or-12,0.5,1))arrow.AnchorPoint=Vector2.new(0.5,0.5
+)arrow.Rotation=angle paint(arrow,'BackgroundColor3','TextMuted')arrow.
 BackgroundTransparency=0 end local component=self:_Component(row)
 fitDropdownText(selected,0,function(signal,callback)component:Connect(signal,
 callback)end)component.OptionColors=config.optionColors or{}assert(type(
@@ -1566,7 +1568,10 @@ InlineFieldWidth,0,0,dimensions.InputHeight)trigger.Position=UDim2.fromScale(1,
 ToggleRowHeight))end component:Connect(trigger.Activated,function()if self._hud
 and self._hud.menu and self._hud.menu.control==component then return end self:
 _OpenDropdown(component)end)component:Set(initial,false)component.Resize()self:
-_RegisterConfig(component,config,'dropdown')self:_Describe(component,config)
+_RegisterConfig(component,config,'dropdown')if config.subOptions then self:
+_CreateControlOptions(component,config,config.subOptions)component.OptionsButton
+.Position=UDim2.new(1-Theme.Sizes.InlineFieldWidth,-6,0.5,0)caption.Size=UDim2.
+new(1-Theme.Sizes.InlineFieldWidth,-36,1,0)end self:_Describe(component,config)
 return component end function Library:_BindClickFeedback(component:any,button:
 TextButton)local flash=frame('ClickFeedback',button,UDim2.fromScale(1,1))flash.
 BackgroundColor3=Color3.new(1,1,1)flash.BackgroundTransparency=1 flash.ZIndex=3
