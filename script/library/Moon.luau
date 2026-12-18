@@ -862,43 +862,43 @@ action(parent,name,text,x,y,width,role)local button=create('TextButton',{Parent=
 parent,Name=name,Text=text,Font=Enum.Font.GothamMedium,TextSize=10*Theme.Sizes.
 FontScale,TextColor3=role or'Text',BackgroundColor3='Control',Position=UDim2.
 fromOffset(x,y),Size=UDim2.fromOffset(width,28),BorderSizePixel=0})corner(button
-,Theme.Radius.Control)return button end local function drawBindingValue(win,row,
-control)local value=control.Value if control.BindKind=='toggle'then local track=
-frame('ToggleButton',row,UDim2.fromOffset(40,22),UDim2.new(1,-44,0.5,-11))track.
-BackgroundTransparency=0 paint(track,'BackgroundColor3',if value then'ToggleOn'
-else'ToggleOff')corner(track,11)local knob=frame('Knob',track,UDim2.fromOffset(
-14,14),UDim2.fromOffset(if value then 22 else 4,4))knob.BackgroundTransparency=0
-paint(knob,'BackgroundColor3',if value then'ToggleKnobOn'else'ToggleKnobOff')
-corner(knob,7)elseif control.BindKind=='dropdown'then local trigger=frame(
-'Trigger',row,UDim2.fromOffset(104,29),UDim2.new(1,-108,0.5,-14))trigger.
-BackgroundTransparency=Theme.Transparency.Dropdown paint(trigger,
-'BackgroundColor3','Dropdown')corner(trigger,Theme.Radius.Control)stroke(trigger
-,'DropdownBorder')local source=control.Trigger:FindFirstChild('SelectedText')
-local id=if not control.Multiple then value elseif#value==1 then value[1]else
-nil label(trigger,'SelectedText',source.Text,10,(id and control.OptionColors[id]
-)or'DropdownText',UDim2.new(1,-28,1,0),UDim2.fromOffset(7,0))for i,angle in{45,-
-45}do local arrow=frame('Arrow'..i,trigger,UDim2.fromOffset(6,1),UDim2.new(1,if
-i==1 then-16 else-12,0.5,0))arrow.Rotation=angle arrow.BackgroundTransparency=0
-paint(arrow,'BackgroundColor3','TextMuted')end else local text=if control.
-BindKind=='slider'then control.ValueInput.Text else tostring(value)local detail=
-label(row,'Value',text,11,'TextSecondary',UDim2.fromOffset(102,36),UDim2.new(1,-
-106,0,0))detail.TextXAlignment=Enum.TextXAlignment.Right end end function
-Overlays.watermark(win)local h=win._hud for _,id in h.metrics do local value='-'
-if id=='FPS'then value=if h.fps then tostring(math.clamp(h.fps,0,999))else'-'
-elseif id=='Ping'then local ok,ping=pcall(function()return win.Player:
-GetNetworkPing()end)if ok and finite(ping)then value=tostring(math.clamp(math.
-round(ping*1000),0,999))end elseif id=='Time'then value=os.date('%H:%M:%S')end
-local digits=h.cells[id].digits for i,field in digits do local j=i+#value-#
-digits local digit=if j<1 then''else value:sub(j,j)if field.Text~=digit then
-field.Text=digit end end end end local metricSizes={FPS={33,36,'FPS'},Ping={33,
-27,'ms'},Time={88,0,''}}local function layoutMetrics(h)local x=58 for id,cell in
-h.cells do cell.frame.Visible=table.find(h.metrics,id)~=nil end for _,id in h.
-metrics do local cell=h.cells[id].frame cell.Position=UDim2.fromOffset(x,0)x+=
-cell.Size.X.Offset end h.bar.Size=UDim2.fromOffset(x+6,32)end local function 
-bounds(win,panel)local size=win.Root.AbsoluteSize local w,height=panel.Size.X.
-Offset,panel.Size.Y.Offset local scale=math.min(Theme.Sizes.UIScale,math.max(1,
-size.X-16)/w,math.max(1,size.Y-16)/height)return scale,math.max(0,size.X-w*scale
--16),math.max(0,size.Y-height*scale-16)end local function place(win,panel,
+,Theme.Radius.Control)return button end local keyWindowWidth,keyRowHeight=155,60
+local function drawBindingValue(win,row,control)local value=control.Value if
+control.BindKind=='toggle'then local track=frame('ToggleButton',row,UDim2.
+fromOffset(40,22),UDim2.new(1,-44,0.5,-11))track.BackgroundTransparency=0 paint(
+track,'BackgroundColor3',if value then'ToggleOn'else'ToggleOff')corner(track,11)
+local knob=frame('Knob',track,UDim2.fromOffset(14,14),UDim2.fromOffset(if value
+then 22 else 4,4))knob.BackgroundTransparency=0 paint(knob,'BackgroundColor3',if
+value then'ToggleKnobOn'else'ToggleKnobOff')corner(knob,7)elseif control.
+BindKind=='dropdown'then local trigger=frame('Trigger',row,UDim2.fromOffset(84,
+29),UDim2.new(1,-88,0.5,-14))trigger.BackgroundTransparency=Theme.Transparency.
+Dropdown paint(trigger,'BackgroundColor3','Dropdown')corner(trigger,Theme.Radius
+.Control)stroke(trigger,'DropdownBorder')local source=control.Trigger:
+FindFirstChild('SelectedText')local id=if not control.Multiple then value elseif
+#value==1 then value[1]else nil label(trigger,'SelectedText',source.Text,9,(id
+and control.OptionColors[id])or'DropdownText',UDim2.new(1,-28,1,0),UDim2.
+fromOffset(7,0))for i,angle in{45,-45}do local arrow=frame('Arrow'..i,trigger,
+UDim2.fromOffset(6,1),UDim2.new(1,if i==1 then-16 else-12,0.5,0))arrow.Rotation=
+angle arrow.BackgroundTransparency=0 paint(arrow,'BackgroundColor3','TextMuted')
+end else local text=if control.BindKind=='slider'then control.ValueInput.Text
+else tostring(value)local detail=label(row,'Value',text,9,'TextSecondary',UDim2.
+fromOffset(84,36),UDim2.new(1,-88,0,0))detail.TextXAlignment=Enum.TextXAlignment
+.Right end end function Overlays.watermark(win)local h=win._hud for _,id in h.
+metrics do local value='-'if id=='FPS'then value=if h.fps then tostring(math.
+clamp(h.fps,0,999))else'-'elseif id=='Ping'then local ok,ping=pcall(function()
+return win.Player:GetNetworkPing()end)if ok and finite(ping)then value=tostring(
+math.clamp(math.round(ping*1000),0,999))end elseif id=='Time'then value=os.date(
+'%H:%M:%S')end local digits=h.cells[id].digits for i,field in digits do local j=
+i+#value-#digits local digit=if j<1 then''else value:sub(j,j)if field.Text~=
+digit then field.Text=digit end end end end local metricSizes={FPS={33,36,'FPS'}
+,Ping={33,27,'ms'},Time={88,0,''}}local function layoutMetrics(h)local x=58 for
+id,cell in h.cells do cell.frame.Visible=table.find(h.metrics,id)~=nil end for _
+,id in h.metrics do local cell=h.cells[id].frame cell.Position=UDim2.fromOffset(
+x,0)x+=cell.Size.X.Offset end h.bar.Size=UDim2.fromOffset(x+6,32)end local 
+function bounds(win,panel)local size=win.Root.AbsoluteSize local w,height=panel.
+Size.X.Offset,panel.Size.Y.Offset local scale=math.min(Theme.Sizes.UIScale,math.
+max(1,size.X-16)/w,math.max(1,size.Y-16)/height)return scale,math.max(0,size.X-w
+*scale-16),math.max(0,size.Y-height*scale-16)end local function place(win,panel,
 visible)local h=win._hud local state=h.panels[panel]local scale,x,y=bounds(win,
 panel)local pos=h.positions[panel.Name]local px=if pos then x*pos.x else math.
 min(8,x)local py=if pos then y*pos.y else math.min(if panel==h.bar then 8 else
@@ -933,82 +933,82 @@ win)end for _,row in h.rows do row:Destroy()end table.clear(h.rows)if not table.
 find(h.windows,'Keybind')then place(win,h.keys,false)return end for _,control in
 h.controls do local active=control.RunningBind if not active or not active.
 binding.show or control._dead then continue end local row=frame('Binding',h.body
-,UDim2.new(1,0,0,36))row.LayoutOrder=#h.rows table.insert(h.rows,row)local key=
-label(row,'Key',active.key,11,'Accent',UDim2.fromOffset(54,36))key.TextTruncate=
-Enum.TextTruncate.AtEnd local inset=if control.BindKind=='toggle'then 52 else
-114 label(row,'Name',win:_Translate(control.BindName),11,'Text',UDim2.new(1,-54-
-inset,1,0),UDim2.fromOffset(54,0))drawBindingValue(win,row,control)end h.keys.
-Size=UDim2.fromOffset(310,38+math.min(8,#h.rows)*36)place(win,h.keys,true)end
-function Overlays.refresh(win)local h=win._hud if not h or win._destroying or
-win._destroyed then return end finishDrag(win)layoutMetrics(h)place(win,h.bar,
-table.find(h.windows,'Watermark')~=nil)if h.panels[h.bar].visible then Overlays.
-watermark(win)end Overlays.renderKeys(win)end local function discard(win,menu)if
-not menu then return end local h=win._hud if h.closing==menu then h.closing=nil
-end win:_CancelMotionTree(menu.layer)for _,editor in{menu.editor,menu.visibility
-}do local i=table.find(win._components,editor)if i then table.remove(win.
-_components,i)end editor:Destroy()end menu.layer:Destroy()end function Overlays.
-close(win,replacing,instant)local h=win._hud if not h then return end discard(
-win,h.closing)local menu=h.menu if not menu then return end h.menu,h.capture=nil
-,nil if win._openDropdown and win._openDropdown.Owner==menu.editor then win:
-_CloseDropdown(true)end if instant or win._destroying or not menu.host then
-discard(win,menu)return end h.closing=menu menu.layer.ZIndex=Theme.Layers.
-Popover-2 menu.layer.Interactable=false if not replacing then win:_Animate(menu.
-zoom,Theme.Motion.Exit,{Scale=menu.scale*0.95})end win:_Animate(menu.host,Theme.
-Motion.Fast,{GroupTransparency=1},function()if h.closing==menu then discard(win,
-menu)end end)end local function changed(win,control)if control.ConfigKey then
-win:_ConfigurationChanged()end Overlays.refresh(win)end local function release(
-win,control,key)local active=control.BindActive if not active or(key and active.
-key~=key)then return end control.BindActive,control.RunningBind=nil,nil if not
-control._dead and sameValue(active.value,control.Value)then if not sameValue(
-active.previous,control.Value)then control:Set(copyValue(active.previous),true)
-end end Overlays.renderKeys(win)end local function updateBinding(win,control,b)
-if control.RunningBind and control.RunningBind.binding==b then release(win,
-control,nil)control.RunningBind=nil end changed(win,control)end function
-Overlays.open(win,control,index,all,point)local h=win._hud if win._destroyed or
-control._dead or not win._visible or win._popup then return end local previous=h
-.menu win:_CancelSlider()local anchor=point or(previous and previous.anchor)or
-control.Row.AbsolutePosition-win.Root.AbsolutePosition Overlays.close(win,
-previous~=nil)win:_CloseDropdown(true)if win._keyCapture then win._keyCapture.
-Button.Text=win._keyCapture.Value win._keyCapture=nil end local layer=frame(
-'BindingLayer',win.Root,UDim2.fromScale(1,1))layer.ZIndex=Theme.Layers.Popover-1
-layer:SetAttribute('ConfigExcluded',true)layer:SetAttribute('LocaleExcluded',
-true)local menu={layer=layer,control=control,anchor=anchor,index=index}h.menu=
-menu local dismiss=action(layer,'DismissBindings','',0,0,1)dismiss.Size=UDim2.
-fromScale(1,1)dismiss.BackgroundTransparency=1 dismiss.Activated:Connect(
-function()if h.menu==menu then Overlays.close(win)end end)local b=control.Binds[
-index]local options={}local function entry(name,title,fn,role)table.insert(
-options,{name,title,fn,role})end for j,item in control.Binds do entry('Binding'
-..j,(if item.key==''then localText(win,'Unbound','\u{672a}\u{7ed1}\u{5b9a}')else
-item.key),function()Overlays.open(win,control,j)end,if j==index then'Accent'else
-'Text')end entry('AllBindings',localText(win,'All bindings',
-'\u{6240}\u{6709}\u{6309}\u{952e}'),function()Overlays.open(win,control,index,
-not all)end)if all then for _,other in h.controls do for j,item in other.Binds
-do entry('Jump',win:_Translate(other.BindName)..'   '..(if item.key==''then'-'
-else item.key),function()Overlays.open(win,other,j)end,'TextSecondary')end end
-end entry('AddBinding',localText(win,'Add binding',
-'\u{6dfb}\u{52a0}\u{65b0}\u{6309}\u{952e}'),function()local target=if control.
-BindKind=='toggle'then not control.Value else copyValue(control.Value)table.
-insert(control.Binds,{key='',hold=false,value=target,show=true})changed(win,
-control)Overlays.open(win,control,#control.Binds)end,'Accent')entry('ResetValue'
-,localText(win,'Reset','\u{91cd}\u{7f6e}'),function()release(win,control,nil)
-control.RunningBind=nil control:Set(copyValue(control.BindDefault),true)Overlays
-.renderKeys(win)Overlays.close(win)end,'Danger')local size=win.Root.AbsoluteSize
-local height=math.min(7,#options)*32+12 local scale=math.min(win.Scale.Scale,
-math.max(1,size.X-16)/420,math.max(1,size.Y-16)/236)local x=math.clamp(anchor.X,
-8,math.max(8,size.X-420*scale-8))local y=anchor.Y+4 if y+236*scale>size.Y-8 then
-y=math.max(8,anchor.Y-236*scale-4)end local host=create('CanvasGroup',{Name=
-'BindingHost',Parent=layer,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2
-.fromOffset(420,236),Position=UDim2.fromOffset(x,y),GroupTransparency=if
-previous then 0 else 1})menu.host,menu.scale,menu.height=host,scale,height host.
-ZIndex=2 menu.zoom=create('UIScale',{Parent=host,Scale=if previous then scale
-else scale*0.95})if not previous then win:_Animate(menu.zoom,Theme.Motion.Enter,
-{Scale=scale})win:_Animate(host,Theme.Motion.Enter,{GroupTransparency=0})end
-local first=surface(host,'BindingList',166,if previous then previous.height else
-height)if previous and previous.height~=height then win:_Animate(first,Theme.
-Motion.Fast,{Size=UDim2.fromOffset(166,height)})end first.Active=true local
-scroll=create('ScrollingFrame',{Name='Entries',Parent=first,
-BackgroundTransparency=1,BorderSizePixel=0,Position=UDim2.fromOffset(6,6),Size=
-UDim2.new(1,-12,1,-12),ScrollBarThickness=2,ScrollBarImageColor3='Border',
+,UDim2.new(1,0,0,keyRowHeight))row.LayoutOrder=#h.rows table.insert(h.rows,row)
+label(row,'Name',win:_Translate(control.BindName),9,'Text',UDim2.new(1,-4,0,24))
+local line=frame('KeyValue',row,UDim2.new(1,0,0,36),UDim2.fromOffset(0,24))local
+inset=if control.BindKind=='toggle'then 48 else 92 label(line,'Key',active.key,9
+,'Accent',UDim2.new(1,-inset,1,0))drawBindingValue(win,line,control)end h.keys.
+Size=UDim2.fromOffset(keyWindowWidth,38+math.min(8,#h.rows)*keyRowHeight)place(
+win,h.keys,true)end function Overlays.refresh(win)local h=win._hud if not h or
+win._destroying or win._destroyed then return end finishDrag(win)layoutMetrics(h
+)place(win,h.bar,table.find(h.windows,'Watermark')~=nil)if h.panels[h.bar].
+visible then Overlays.watermark(win)end Overlays.renderKeys(win)end local 
+function discard(win,menu)if not menu then return end local h=win._hud if h.
+closing==menu then h.closing=nil end win:_CancelMotionTree(menu.layer)for _,
+editor in{menu.editor,menu.visibility}do local i=table.find(win._components,
+editor)if i then table.remove(win._components,i)end editor:Destroy()end menu.
+layer:Destroy()end function Overlays.close(win,replacing,instant)local h=win.
+_hud if not h then return end discard(win,h.closing)local menu=h.menu if not
+menu then return end h.menu,h.capture=nil,nil if win._openDropdown and win.
+_openDropdown.Owner==menu.editor then win:_CloseDropdown(true)end if instant or
+win._destroying or not menu.host then discard(win,menu)return end h.closing=menu
+menu.layer.ZIndex=Theme.Layers.Popover-2 menu.layer.Interactable=false if not
+replacing then win:_Animate(menu.zoom,Theme.Motion.Exit,{Scale=menu.scale*0.95})
+end win:_Animate(menu.host,Theme.Motion.Fast,{GroupTransparency=1},function()if
+h.closing==menu then discard(win,menu)end end)end local function changed(win,
+control)if control.ConfigKey then win:_ConfigurationChanged()end Overlays.
+refresh(win)end local function release(win,control,key)local active=control.
+BindActive if not active or(key and active.key~=key)then return end control.
+BindActive,control.RunningBind=nil,nil if not control._dead and sameValue(active
+.value,control.Value)then if not sameValue(active.previous,control.Value)then
+control:Set(copyValue(active.previous),true)end end Overlays.renderKeys(win)end
+local function updateBinding(win,control,b)if control.RunningBind and control.
+RunningBind.binding==b then release(win,control,nil)control.RunningBind=nil end
+changed(win,control)end function Overlays.open(win,control,index,all,point)local
+h=win._hud if win._destroyed or control._dead or not win._visible or win._popup
+then return end local previous=h.menu win:_CancelSlider()local anchor=point or(
+previous and previous.anchor)or control.Row.AbsolutePosition-win.Root.
+AbsolutePosition Overlays.close(win,previous~=nil)win:_CloseDropdown(true)if win
+._keyCapture then win._keyCapture.Button.Text=win._keyCapture.Value win.
+_keyCapture=nil end local layer=frame('BindingLayer',win.Root,UDim2.fromScale(1,
+1))layer.ZIndex=Theme.Layers.Popover-1 layer:SetAttribute('ConfigExcluded',true)
+layer:SetAttribute('LocaleExcluded',true)local menu={layer=layer,control=control
+,anchor=anchor,index=index}h.menu=menu local dismiss=action(layer,
+'DismissBindings','',0,0,1)dismiss.Size=UDim2.fromScale(1,1)dismiss.
+BackgroundTransparency=1 dismiss.Activated:Connect(function()if h.menu==menu
+then Overlays.close(win)end end)local b=control.Binds[index]local options={}
+local function entry(name,title,fn,role)table.insert(options,{name,title,fn,role
+})end for j,item in control.Binds do entry('Binding'..j,(if item.key==''then
+localText(win,'Unbound','\u{672a}\u{7ed1}\u{5b9a}')else item.key),function()
+Overlays.open(win,control,j)end,if j==index then'Accent'else'Text')end entry(
+'AllBindings',localText(win,'All bindings','\u{6240}\u{6709}\u{6309}\u{952e}'),
+function()Overlays.open(win,control,index,not all)end)if all then for _,other in
+h.controls do for j,item in other.Binds do entry('Jump',win:_Translate(other.
+BindName)..'   '..(if item.key==''then'-'else item.key),function()Overlays.open(
+win,other,j)end,'TextSecondary')end end end entry('AddBinding',localText(win,
+'Add binding','\u{6dfb}\u{52a0}\u{65b0}\u{6309}\u{952e}'),function()local target
+=if control.BindKind=='toggle'then not control.Value else copyValue(control.
+Value)table.insert(control.Binds,{key='',hold=false,value=target,show=true})
+changed(win,control)Overlays.open(win,control,#control.Binds)end,'Accent')entry(
+'ResetValue',localText(win,'Reset','\u{91cd}\u{7f6e}'),function()release(win,
+control,nil)control.RunningBind=nil control:Set(copyValue(control.BindDefault),
+true)Overlays.renderKeys(win)Overlays.close(win)end,'Danger')local size=win.Root
+.AbsoluteSize local height=math.min(7,#options)*32+12 local scale=math.min(win.
+Scale.Scale,math.max(1,size.X-16)/420,math.max(1,size.Y-16)/236)local x=math.
+clamp(anchor.X,8,math.max(8,size.X-420*scale-8))local y=anchor.Y+4 if y+236*
+scale>size.Y-8 then y=math.max(8,anchor.Y-236*scale-4)end local host=create(
+'CanvasGroup',{Name='BindingHost',Parent=layer,BackgroundTransparency=1,
+BorderSizePixel=0,Size=UDim2.fromOffset(420,236),Position=UDim2.fromOffset(x,y),
+GroupTransparency=if previous then 0 else 1})menu.host,menu.scale,menu.height=
+host,scale,height host.ZIndex=2 menu.zoom=create('UIScale',{Parent=host,Scale=if
+previous then scale else scale*0.95})if not previous then win:_Animate(menu.zoom
+,Theme.Motion.Enter,{Scale=scale})win:_Animate(host,Theme.Motion.Enter,{
+GroupTransparency=0})end local first=surface(host,'BindingList',166,if previous
+then previous.height else height)if previous and previous.height~=height then
+win:_Animate(first,Theme.Motion.Fast,{Size=UDim2.fromOffset(166,height)})end
+first.Active=true local scroll=create('ScrollingFrame',{Name='Entries',Parent=
+first,BackgroundTransparency=1,BorderSizePixel=0,Position=UDim2.fromOffset(6,6),
+Size=UDim2.new(1,-12,1,-12),ScrollBarThickness=2,ScrollBarImageColor3='Border',
 CanvasSize=UDim2.fromOffset(0,#options*32)})for j,item in options do local
 button=action(scroll,item[1],item[2],0,(j-1)*32,150,item[4])button.TextTruncate=
 Enum.TextTruncate.AtEnd button.Activated:Connect(function()if h.menu==menu then
@@ -1127,11 +1127,11 @@ UDim2.fromOffset(11,32),UDim2.fromOffset(7+(i-1)*11,0))digit.TextXAlignment=Enum
 .TextXAlignment.Center digit.TextTruncate=Enum.TextTruncate.None table.insert(
 digits,digit)end label(cell,'Unit',spec[3],9,'TextSecondary',UDim2.fromOffset(
 spec[2],32),UDim2.fromOffset(spec[1]+10,0))h.cells[id]={frame=cell,digits=digits
-}end h.keys=surface(self.Root,'Keybind',310,38)h.keys:SetAttribute(
-'LocaleExcluded',true)h.title=label(h.keys,'Title','Keybind',12,'Accent',UDim2.
-new(1,-20,0,34),UDim2.fromOffset(10,0))h.body=create('ScrollingFrame',{Name=
-'Bindings',Parent=h.keys,Position=UDim2.fromOffset(10,34),Size=UDim2.new(1,-20,1
-,-38),BorderSizePixel=0,BackgroundTransparency=1,ScrollBarThickness=2,
+}end h.keys=surface(self.Root,'Keybind',keyWindowWidth,38)h.keys:SetAttribute(
+'LocaleExcluded',true)h.title=label(h.keys,'Title','Keybind',10,'Accent',UDim2.
+new(1,-12,0,34),UDim2.fromOffset(6,0))h.body=create('ScrollingFrame',{Name=
+'Bindings',Parent=h.keys,Position=UDim2.fromOffset(6,34),Size=UDim2.new(1,-12,1,
+-38),BorderSizePixel=0,BackgroundTransparency=1,ScrollBarThickness=2,
 ScrollBarImageColor3='Border',CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.
 AutomaticSize.Y})list(h.body,0)draggable(self,h.bar,h.bar)draggable(self,h.keys,
 h.title)self:_Connect(self.Root:GetPropertyChangedSignal('AbsoluteSize'),
