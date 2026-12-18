@@ -249,48 +249,48 @@ margin,rootSize.X/2)),math.clamp(center.Y,math.min(half.Y+margin,rootSize.Y/2),
 math.max(rootSize.Y-half.Y-margin,rootSize.Y/2)))end function Library:SetVisible
 (visible:boolean,showLauncher:boolean?)if self._destroyed then return end self.
 _drag=nil self._launcherDrag=nil self._launcherSuppressClick=false if not
-visible then if self._keyCapture then self._keyCapture.Button.Text=self.
-_keyCapture.Value self._keyCapture=nil end self:_CloseToggleOptions(true)self:
-_CloseAccountSettings(true)self:_CloseDropdown(true)self:_CancelSlider()self:
-_ClosePopup(false,true)end if self._destroyed or self._destroying then return
-end self.MobileLauncher.Visible=showLauncher==true and not visible local changed
-=self._visible~=visible self._visible=visible if visible then self:_UpdateMouse(
-)else self:_ReleaseMouse(true)end if not visible then self.PopoverLayer.Visible=
-false self.ModalLayer.Visible=false end if not changed then return end if
-visible then self.WindowHost.Visible=true elseif not self.WindowHost.Visible
-then self.Window.GroupTransparency=1 self.WindowShadow.GroupTransparency=1 self.
-WindowAnimationScale.Scale=0.96 return end self:_Animate(self.
-WindowAnimationScale,Theme.Motion.Window,{Scale=visible and 1 or 0.96})self:
-_Animate(self.WindowShadow,Theme.Motion.Window,{GroupTransparency=visible and 0
-or 1})self:_Animate(self.Window,Theme.Motion.Window,{GroupTransparency=visible
-and 0 or 1},function()if not self._visible then self.WindowHost.Visible=false
-end end)end function Library:Toggle()self:SetVisible(not self._visible)end
-function Library:_ClampLauncher(position:Vector2):Vector2 local viewport=self.
-Root.AbsoluteSize local size=self.MobileLauncher.AbsoluteSize local maxX=math.
-max(0,viewport.X-size.X)local maxY=math.max(0,viewport.Y-size.Y)local marginX=
-math.min(Theme.Sizes.ViewportMargin,maxX/2)local marginY=math.min(Theme.Sizes.
-ViewportMargin,maxY/2)return Vector2.new(math.clamp(position.X,marginX,maxX-
-marginX),math.clamp(position.Y,marginY,maxY-marginY))end function Library:
-_BindLauncher()local button=self.MobileLauncher local function matches(input:
-InputObject,drag:any):boolean return input==drag.Input or(drag.Input.
-UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.
-UserInputType.MouseMovement)end local function update(input:InputObject)local
-drag=self._launcherDrag if not drag then return end local delta=Vector2.new(
-input.Position.X,input.Position.Y)-drag.Origin if not drag.Moved and delta.
-Magnitude<6 then return end drag.Moved=true self._launcherSuppressClick=true
-local position=self:_ClampLauncher(drag.Position+delta)drag.Target=position end
-self:_Connect(button.InputBegan,function(input:InputObject)if(self._launcherDrag
-and not self._launcherDrag.Released)or not button.Visible or self._destroyed
-then return end if input.UserInputType~=Enum.UserInputType.MouseButton1 and
-input.UserInputType~=Enum.UserInputType.Touch then return end self.
-_launcherSuppressClick=false local viewport=self.Root.AbsoluteSize local
-position=button.Position local origin=Vector2.new(position.X.Scale*viewport.X+
-position.X.Offset,position.Y.Scale*viewport.Y+position.Y.Offset)self.
-_launcherDrag={Input=input,Origin=Vector2.new(input.Position.X,input.Position.Y)
-,Position=origin,Current=origin,Target=origin,Moved=false}end)self:_Connect(
-UserInputService.InputChanged,function(input:InputObject)local drag=self.
-_launcherDrag if drag and not drag.Released and matches(input,drag)then update(
-input)end end)self:_Connect(UserInputService.InputEnded,function(input:
+visible then self:_CloseBindings()if self._keyCapture then self._keyCapture.
+Button.Text=self._keyCapture.Value self._keyCapture=nil end self:
+_CloseToggleOptions(true)self:_CloseAccountSettings(true)self:_CloseDropdown(
+true)self:_CancelSlider()self:_ClosePopup(false,true)end if self._destroyed or
+self._destroying then return end self.MobileLauncher.Visible=showLauncher==true
+and not visible local changed=self._visible~=visible self._visible=visible if
+visible then self:_UpdateMouse()else self:_ReleaseMouse(true)end if not visible
+then self.PopoverLayer.Visible=false self.ModalLayer.Visible=false end if not
+changed then return end if visible then self.WindowHost.Visible=true elseif not
+self.WindowHost.Visible then self.Window.GroupTransparency=1 self.WindowShadow.
+GroupTransparency=1 self.WindowAnimationScale.Scale=0.96 return end self:
+_Animate(self.WindowAnimationScale,Theme.Motion.Window,{Scale=visible and 1 or
+0.96})self:_Animate(self.WindowShadow,Theme.Motion.Window,{GroupTransparency=
+visible and 0 or 1})self:_Animate(self.Window,Theme.Motion.Window,{
+GroupTransparency=visible and 0 or 1},function()if not self._visible then self.
+WindowHost.Visible=false end end)end function Library:Toggle()self:SetVisible(
+not self._visible)end function Library:_ClampLauncher(position:Vector2):Vector2
+local viewport=self.Root.AbsoluteSize local size=self.MobileLauncher.
+AbsoluteSize local maxX=math.max(0,viewport.X-size.X)local maxY=math.max(0,
+viewport.Y-size.Y)local marginX=math.min(Theme.Sizes.ViewportMargin,maxX/2)local
+marginY=math.min(Theme.Sizes.ViewportMargin,maxY/2)return Vector2.new(math.
+clamp(position.X,marginX,maxX-marginX),math.clamp(position.Y,marginY,maxY-
+marginY))end function Library:_BindLauncher()local button=self.MobileLauncher
+local function matches(input:InputObject,drag:any):boolean return input==drag.
+Input or(drag.Input.UserInputType==Enum.UserInputType.MouseButton1 and input.
+UserInputType==Enum.UserInputType.MouseMovement)end local function update(input:
+InputObject)local drag=self._launcherDrag if not drag then return end local
+delta=Vector2.new(input.Position.X,input.Position.Y)-drag.Origin if not drag.
+Moved and delta.Magnitude<6 then return end drag.Moved=true self.
+_launcherSuppressClick=true local position=self:_ClampLauncher(drag.Position+
+delta)drag.Target=position end self:_Connect(button.InputBegan,function(input:
+InputObject)if(self._launcherDrag and not self._launcherDrag.Released)or not
+button.Visible or self._destroyed then return end if input.UserInputType~=Enum.
+UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch
+then return end self._launcherSuppressClick=false local viewport=self.Root.
+AbsoluteSize local position=button.Position local origin=Vector2.new(position.X.
+Scale*viewport.X+position.X.Offset,position.Y.Scale*viewport.Y+position.Y.Offset
+)self._launcherDrag={Input=input,Origin=Vector2.new(input.Position.X,input.
+Position.Y),Position=origin,Current=origin,Target=origin,Moved=false}end)self:
+_Connect(UserInputService.InputChanged,function(input:InputObject)local drag=
+self._launcherDrag if drag and not drag.Released and matches(input,drag)then
+update(input)end end)self:_Connect(UserInputService.InputEnded,function(input:
 InputObject)local drag=self._launcherDrag if drag and(input==drag.Input or(drag.
 Input.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==
 Enum.UserInputType.MouseButton1))then update(input)drag.Released=true end end)
@@ -344,17 +344,18 @@ min(delta,0.1)))drag.current=nextPosition self.WindowHost.Position=UDim2.
 fromOffset(nextPosition.X,nextPosition.Y)if drag.Released and(nextPosition-drag.
 target).Magnitude<0.05 then self.WindowHost.Position=UDim2.fromOffset(drag.
 target.X,drag.target.Y)self._drag=nil end end end)self:_Connect(UserInputService
-.InputBegan,function(input:InputObject,processed:boolean)if self._keyCapture or
-self._keyCaptureInput==input or processed or UserInputService:GetFocusedTextBox(
-)then return end if input.KeyCode==Enum.KeyCode.Escape and self._popup then self
-:_ClosePopup(true)return end if input.KeyCode==Enum.KeyCode.Escape and self.
-_toggleOptions and not self._openDropdown then self:_CloseToggleOptions()return
-end if input.KeyCode==Enum.KeyCode.Escape and self._settingsOpen and not self.
-_openDropdown then self:_CloseAccountSettings()return end if input.KeyCode==Enum
-.KeyCode.Insert or input.KeyCode==Enum.KeyCode.Delete then self:Toggle()end end)
-self:_BindLauncher()end function Library:CreateWindow(config:{title:string?,
-subtitle:string?,theme:string?,gameName:string?,translations:any,configuration:
-any}):any assert(type(config)=='table',
+.InputBegan,function(input:InputObject,processed:boolean)if(self._hud and self.
+_hud.menu and(self._hud.capture or input.KeyCode==Enum.KeyCode.Escape))or self.
+_keyCapture or self._keyCaptureInput==input or processed or UserInputService:
+GetFocusedTextBox()then return end if input.KeyCode==Enum.KeyCode.Escape and
+self._popup then self:_ClosePopup(true)return end if input.KeyCode==Enum.KeyCode
+.Escape and self._toggleOptions and not self._openDropdown then self:
+_CloseToggleOptions()return end if input.KeyCode==Enum.KeyCode.Escape and self.
+_settingsOpen and not self._openDropdown then self:_CloseAccountSettings()return
+end if input.KeyCode==Enum.KeyCode.Insert or input.KeyCode==Enum.KeyCode.Delete
+then self:Toggle()end end)self:_BindLauncher()end function Library:CreateWindow(
+config:{title:string?,subtitle:string?,theme:string?,gameName:string?,
+translations:any,configuration:any}):any assert(type(config)=='table',
 'CreateWindow expects a configuration table')local theme=if config.theme==nil or
 config.theme==''then DefaultTheme else config.theme theme=themeName(theme)
 assert(type(theme)=='string'and Palettes[theme]~=nil,'Unknown theme: '..
@@ -431,39 +432,39 @@ Destroy()end)self:_Connect(UserInputService:GetPropertyChangedSignal(
 'MouseEnabled'),function()self:_UpdateMouse()end)self:_Connect(self.Gui:
 GetPropertyChangedSignal('Enabled'),function()self:_UpdateMouse()end)self:
 _BindInteractions()self:_BindCameraDrag()self:_InitAdvancedLayers()self:
-_Connect(self.Root:GetPropertyChangedSignal('AbsoluteSize'),function()self:
-_ApplyLayout()end)self:_ApplyLayout()self:SetVisible(not self.TouchEnabled,self.
-TouchEnabled)self:_InitConfiguration(config.configuration)return self end
-function Library:CreateSidebar(config:{parent:Instance?}):any assert(type(config
-)=='table','CreateSidebar expects a configuration table')local parent=config.
-parent assert(not self._destroyed,'Window destroyed')if self.Navigation then
-return{BrandHeader=self.BrandHeader,Navigation=self.Navigation,Account=self.
-Account}end local target=parent or self.Sidebar assert(target==self.Sidebar,
-'CreateSidebar expects window.Sidebar')self.BrandHeader=frame('BrandHeader',
-target,UDim2.new(1,0,0,Theme.Sizes.HeaderHeight))self.BrandTitle=label(self.
-BrandHeader,'Title',self.Title,14,'Text',UDim2.new(1,-48,0,30),UDim2.fromOffset(
-24,10))self.BrandTitle.Font=Enum.Font.GothamMedium self.BrandSubtitle=label(self
-.BrandHeader,'Subtitle',self.Subtitle,9,'TextMuted',UDim2.new(1,-48,0,20),UDim2.
-fromOffset(24,42))local brandDivider=frame('BrandDivider',self.BrandHeader,UDim2
-.new(1,0,0,1),UDim2.new(0,0,1,-1))paint(brandDivider,'BackgroundColor3','Border'
-)brandDivider.BackgroundTransparency=0 self.Navigation=create('ScrollingFrame',{
-Name='Navigation',Parent=target,Size=UDim2.new(1,0,1,-152),Position=UDim2.
-fromOffset(0,76),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.
-new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=3,
-ScrollBarImageColor3='Border',ScrollingDirection=Enum.ScrollingDirection.Y,
-ClipsDescendants=true})self.NavigationPadding=create('UIPadding',{Parent=self.
-Navigation,PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12),PaddingTop=
-UDim.new(0,10),PaddingBottom=UDim.new(0,10)})list(self.Navigation,4)self.Account
-=frame('Account',target,UDim2.new(1,0,0,76),UDim2.fromScale(0,1))self.Account.
-AnchorPoint=Vector2.new(0,1)local accountCard=frame('AccountCard',self.Account,
-UDim2.new(1,-20,1,-12),UDim2.fromOffset(10,6))paint(accountCard,
-'BackgroundColor3','Group')accountCard.BackgroundTransparency=0 corner(
-accountCard,Theme.Radius.Group)stroke(accountCard,'GroupBorder')local line=
-frame('Divider',self.Account,UDim2.new(1,0,0,1))paint(line,'BackgroundColor3',
-'Border')line.BackgroundTransparency=0 self.Avatar=create('ImageLabel',{Name=
-'Avatar',Parent=self.Account,Size=UDim2.fromOffset(35,35),Position=UDim2.
-fromOffset(20,20),BackgroundColor3='Control',BackgroundTransparency=0,
-BorderSizePixel=0,Image=string.format(
+_InitOverlays()self:_Connect(self.Root:GetPropertyChangedSignal('AbsoluteSize'),
+function()self:_ApplyLayout()end)self:_ApplyLayout()self:SetVisible(not self.
+TouchEnabled,self.TouchEnabled)self:_InitConfiguration(config.configuration)
+return self end function Library:CreateSidebar(config:{parent:Instance?}):any
+assert(type(config)=='table','CreateSidebar expects a configuration table')local
+parent=config.parent assert(not self._destroyed,'Window destroyed')if self.
+Navigation then return{BrandHeader=self.BrandHeader,Navigation=self.Navigation,
+Account=self.Account}end local target=parent or self.Sidebar assert(target==self
+.Sidebar,'CreateSidebar expects window.Sidebar')self.BrandHeader=frame(
+'BrandHeader',target,UDim2.new(1,0,0,Theme.Sizes.HeaderHeight))self.BrandTitle=
+label(self.BrandHeader,'Title',self.Title,14,'Text',UDim2.new(1,-48,0,30),UDim2.
+fromOffset(24,10))self.BrandTitle.Font=Enum.Font.GothamMedium self.BrandSubtitle
+=label(self.BrandHeader,'Subtitle',self.Subtitle,9,'TextMuted',UDim2.new(1,-48,0
+,20),UDim2.fromOffset(24,42))local brandDivider=frame('BrandDivider',self.
+BrandHeader,UDim2.new(1,0,0,1),UDim2.new(0,0,1,-1))paint(brandDivider,
+'BackgroundColor3','Border')brandDivider.BackgroundTransparency=0 self.
+Navigation=create('ScrollingFrame',{Name='Navigation',Parent=target,Size=UDim2.
+new(1,0,1,-152),Position=UDim2.fromOffset(0,76),BackgroundTransparency=1,
+BorderSizePixel=0,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.
+Y,ScrollBarThickness=3,ScrollBarImageColor3='Border',ScrollingDirection=Enum.
+ScrollingDirection.Y,ClipsDescendants=true})self.NavigationPadding=create(
+'UIPadding',{Parent=self.Navigation,PaddingLeft=UDim.new(0,12),PaddingRight=UDim
+.new(0,12),PaddingTop=UDim.new(0,10),PaddingBottom=UDim.new(0,10)})list(self.
+Navigation,4)self.Account=frame('Account',target,UDim2.new(1,0,0,76),UDim2.
+fromScale(0,1))self.Account.AnchorPoint=Vector2.new(0,1)local accountCard=frame(
+'AccountCard',self.Account,UDim2.new(1,-20,1,-12),UDim2.fromOffset(10,6))paint(
+accountCard,'BackgroundColor3','Group')accountCard.BackgroundTransparency=0
+corner(accountCard,Theme.Radius.Group)stroke(accountCard,'GroupBorder')local
+line=frame('Divider',self.Account,UDim2.new(1,0,0,1))paint(line,
+'BackgroundColor3','Border')line.BackgroundTransparency=0 self.Avatar=create(
+'ImageLabel',{Name='Avatar',Parent=self.Account,Size=UDim2.fromOffset(35,35),
+Position=UDim2.fromOffset(20,20),BackgroundColor3='Control',
+BackgroundTransparency=0,BorderSizePixel=0,Image=string.format(
 'rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150',self.Player.UserId),ScaleType
 =Enum.ScaleType.Crop})create('UICorner',{Parent=self.Avatar,CornerRadius=UDim.
 new(0.5,0)})self.AccountName=label(self.Account,'Username',self.Player.
@@ -647,30 +648,32 @@ end function Library:_Row(parent:Instance,name:string,height:number):Frame
 assert(not self._destroyed,'Window destroyed')assert(parent:IsA('GuiObject')and(
 parent:IsDescendantOf(self.Window)or(self.SettingsPanel and parent:
 IsDescendantOf(self.SettingsPanel))or(self.OptionsLayer and parent:
-IsDescendantOf(self.OptionsLayer))),'Control parent must belong to this window')
-local row=frame(name,parent,UDim2.new(1,0,0,height))local order=parent:
-GetAttribute('NextLayoutOrder')or 0 row.LayoutOrder=order parent:SetAttribute(
-'NextLayoutOrder',order+1)return row end function Library:CreateGroup(config:{
-parent:Instance,title:string}):Frame assert(type(config)=='table',
-'CreateGroup expects a configuration table')local parent,titleText=config.parent
-,config.title local group=self:_Row(parent,'Group',0)group:SetAttribute(
-'ConfigScope',titleText)group.AutomaticSize=Enum.AutomaticSize.Y paint(group,
-'BackgroundColor3','Group')group.BackgroundTransparency=Theme.Transparency.Group
-corner(group,Theme.Radius.Group)stroke(group,'GroupBorder')list(group,0)local
-dimensions=self.Compact and Theme.Mobile or Theme.Sizes local header=frame(
-'Header',group,UDim2.new(1,0,0,dimensions.GroupHeaderHeight))header.LayoutOrder=
-1 label(header,'Title',titleText,11,'TextSecondary',UDim2.new(1,-2*dimensions.
-GroupPaddingX,1,0),UDim2.fromOffset(dimensions.GroupPaddingX,0))local divider=
-frame('Divider',header,UDim2.new(1,0,0,1),UDim2.new(0,0,1,-1))paint(divider,
-'BackgroundColor3','GroupBorder')divider.BackgroundTransparency=0.4 local body=
-frame('Body',group,UDim2.new(1,0,0,0))body.LayoutOrder=2 body.AutomaticSize=Enum
-.AutomaticSize.Y local padding=create('UIPadding',{Parent=body,PaddingLeft=UDim.
-new(0,dimensions.GroupPaddingX),PaddingRight=UDim.new(0,dimensions.GroupPaddingX
-),PaddingTop=UDim.new(0,dimensions.GroupPaddingTop),PaddingBottom=UDim.new(0,
-dimensions.GroupPaddingBottom)})local bodyLayout=list(body,dimensions.ControlGap
-)table.insert(self._groups,{Frame=group,Header=header,Padding=padding,Layout=
-bodyLayout})return body end local function guiScale(instance:any):number local
-scale=1 while instance and instance:IsA('GuiObject')do for _,child in instance:
+IsDescendantOf(self.OptionsLayer))or(self._hud and self._hud.menu and parent:
+IsDescendantOf(self._hud.menu.layer))),
+'Control parent must belong to this window')local row=frame(name,parent,UDim2.
+new(1,0,0,height))local order=parent:GetAttribute('NextLayoutOrder')or 0 row.
+LayoutOrder=order parent:SetAttribute('NextLayoutOrder',order+1)return row end
+function Library:CreateGroup(config:{parent:Instance,title:string}):Frame
+assert(type(config)=='table','CreateGroup expects a configuration table')local
+parent,titleText=config.parent,config.title local group=self:_Row(parent,'Group'
+,0)group:SetAttribute('ConfigScope',titleText)group.AutomaticSize=Enum.
+AutomaticSize.Y paint(group,'BackgroundColor3','Group')group.
+BackgroundTransparency=Theme.Transparency.Group corner(group,Theme.Radius.Group)
+stroke(group,'GroupBorder')list(group,0)local dimensions=self.Compact and Theme.
+Mobile or Theme.Sizes local header=frame('Header',group,UDim2.new(1,0,0,
+dimensions.GroupHeaderHeight))header.LayoutOrder=1 label(header,'Title',
+titleText,11,'TextSecondary',UDim2.new(1,-2*dimensions.GroupPaddingX,1,0),UDim2.
+fromOffset(dimensions.GroupPaddingX,0))local divider=frame('Divider',header,
+UDim2.new(1,0,0,1),UDim2.new(0,0,1,-1))paint(divider,'BackgroundColor3',
+'GroupBorder')divider.BackgroundTransparency=0.4 local body=frame('Body',group,
+UDim2.new(1,0,0,0))body.LayoutOrder=2 body.AutomaticSize=Enum.AutomaticSize.Y
+local padding=create('UIPadding',{Parent=body,PaddingLeft=UDim.new(0,dimensions.
+GroupPaddingX),PaddingRight=UDim.new(0,dimensions.GroupPaddingX),PaddingTop=UDim
+.new(0,dimensions.GroupPaddingTop),PaddingBottom=UDim.new(0,dimensions.
+GroupPaddingBottom)})local bodyLayout=list(body,dimensions.ControlGap)table.
+insert(self._groups,{Frame=group,Header=header,Padding=padding,Layout=bodyLayout
+})return body end local function guiScale(instance:any):number local scale=1
+while instance and instance:IsA('GuiObject')do for _,child in instance:
 GetChildren()do if child.ClassName=='UIScale'then scale*=child.Scale end end
 instance=instance.Parent end return math.max(scale,0.001)end function Library:
 _AttachTag(component:any,config:any)local text=config.tag if text==nil then
@@ -839,17 +842,243 @@ typeof(value)=='EnumItem'and value.EnumType==Enum.KeyCode then value=value.Name
 end assert(type(value)=='string','Keybind value must be a key name')if value==
 'None'then return value end local ok,key=pcall(function()return Enum.KeyCode[
 value]end)assert(ok and typeof(key)=='EnumItem'and key.EnumType==Enum.KeyCode
-and key~=Enum.KeyCode.Unknown,'Unknown key name: '..value)return value end
-function Library:CreateKeybind(config:{description:string?,parent:Instance,text:
-string,default:any,flag:string?,persist:boolean?,callback:any}):any assert(type(
-config)=='table','CreateKeybind expects a configuration table')local initial=
-keyName(config.default)assert(config.callback==nil or type(config.callback)==
-'function','Callback must be a function')local owner=self local row=self:_Row(
-config.parent,'KeybindRow',Theme.Sizes.ToggleRowHeight)label(row,'Label',config.
-text,12,'Text',UDim2.new(0.55,-8,1,0))local button=create('TextButton',{Name=
-'KeyButton',Parent=row,Size=UDim2.new(0.45,0,0,32),Position=UDim2.fromScale(1,
-0.5),AnchorPoint=Vector2.new(1,0.5),Text='',Font=Enum.Font.GothamMedium,TextSize
-=11*Theme.Sizes.FontScale,TextColor3='DropdownText',BackgroundColor3='Dropdown',
+and key~=Enum.KeyCode.Unknown,'Unknown key name: '..value)return value end local
+Overlays={}local function copyValue(value)return if type(value)=='table'then
+table.clone(value)else value end local function sameValue(a,b)if type(a)~=
+'table'or type(b)~='table'then return a==b end if#a~=#b then return false end
+for i,v in a do if b[i]~=v then return false end end return true end local 
+function localText(win,en,zh)return if win.Language==
+'\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then zh else en end local function surface(
+parent,name,width,height)local panel=frame(name,parent,UDim2.fromOffset(width,
+height))panel.BackgroundTransparency=0 paint(panel,'BackgroundColor3','Popover')
+corner(panel,Theme.Radius.Group)stroke(panel,'DropdownBorder')return panel end
+local function action(parent,name,text,x,y,width,role)local button=create(
+'TextButton',{Parent=parent,Name=name,Text=text,Font=Enum.Font.GothamMedium,
+TextSize=10*Theme.Sizes.FontScale,TextColor3=role or'Text',BackgroundColor3=
+'Control',Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(width,28),
+BorderSizePixel=0})corner(button,Theme.Radius.Control)return button end local 
+function valueText(win,value)if type(value)=='boolean'then return if value then
+localText(win,'On','\u{5f00}')else localText(win,'Off','\u{5173}')end if type(
+value)=='table'then local labels={}for _,id in value do table.insert(labels,win:
+_Translate(id))end return if#labels==0 then'-'else table.concat(labels,', ')end
+return win:_Translate(tostring(value))end function Overlays.watermark(win)local
+h=win._hud local parts={'Moon'}for _,id in h.metrics do local value='-'if id==
+'FPS'then value=(h.fps or'-')..' FPS'elseif id=='Ping'then local ok,ping=pcall(
+function()return win.Player:GetNetworkPing()end)value=(if ok and finite(ping)
+then math.round(ping*1000)else'-')..' ms'elseif id=='Time'then value=os.date(
+'%H:%M:%S')elseif id=='Instance'then local ok,count=pcall(function()return game:
+GetService('Stats').InstanceCount end)value=(if ok and finite(count)then count
+else'-')..' Instances'end table.insert(parts,value)end h.text.Text=table.concat(
+parts,'   \u{b7}   ')end function Overlays.refresh(win)local h=win._hud if not h
+or win._destroying or win._destroyed then return end h.bar.Visible=table.find(h.
+windows,'Watermark')~=nil h.keys.Visible=table.find(h.windows,'Keybind')~=nil if
+h.bar.Visible then Overlays.watermark(win)end for _,row in h.rows do row:
+Destroy()end table.clear(h.rows)if not h.keys.Visible then return end for _,
+control in h.controls do for _,b in control.Binds do if not b.show then continue
+end local row=frame('Binding',h.body,UDim2.new(1,0,0,26))row.LayoutOrder=#h.rows
+table.insert(h.rows,row)label(row,'Key',if b.key==''then'-'else b.key,11,
+'Accent',UDim2.fromOffset(56,26))label(row,'Name',win:_Translate(control.
+BindName),11,'Text',UDim2.fromOffset(110,26),UDim2.fromOffset(56,0))local mode=
+if b.hold then localText(win,'Hold','\u{6309}\u{4f4f}')else localText(win,
+'Toggle','\u{5207}\u{6362}')local detail=label(row,'Detail',mode..' \u{b7} '..
+valueText(win,b.value),10,'TextSecondary',UDim2.new(1,-168,1,0),UDim2.
+fromOffset(168,0))detail.TextXAlignment=Enum.TextXAlignment.Right detail.
+TextSize=15 end end h.title.Text='Keybind   \u{b7}   '..#h.rows h.keys.Size=
+UDim2.fromOffset(300,38+math.min(8,#h.rows)*26)end function Overlays.close(win)
+local h=win._hud if not h or not h.menu then return end local menu=h.menu h.menu
+,h.capture=nil,nil for _,editor in{menu.editor,menu.visibility}do local i=table.
+find(win._components,editor)if i then table.remove(win._components,i)end editor:
+Destroy()end menu.layer:Destroy()end local function changed(win,control)if
+control.ConfigKey then win:_ConfigurationChanged()end Overlays.refresh(win)end
+local function release(win,control,key)local active=control.BindActive if not
+active or(key and active.key~=key)then return end control.BindActive=nil if not
+control._dead and sameValue(active.value,control.Value)then control:Set(
+copyValue(active.previous),true)end end local function updateBinding(win,control
+,b)release(win,control,nil)b.previous=nil changed(win,control)end function
+Overlays.open(win,control,index,all)local h=win._hud if win._destroyed or
+control._dead or not win._visible or win._popup then return end Overlays.close(
+win)win:_CloseDropdown(true)if win._keyCapture then win._keyCapture.Button.Text=
+win._keyCapture.Value win._keyCapture=nil end local layer=frame('BindingLayer',
+win.Root,UDim2.fromScale(1,1))layer.ZIndex=Theme.Layers.Popover-1 layer:
+SetAttribute('ConfigExcluded',true)layer:SetAttribute('LocaleExcluded',true)
+local menu={layer=layer,control=control}h.menu=menu local dismiss=action(layer,
+'DismissBindings','',0,0,1)dismiss.Size=UDim2.fromScale(1,1)dismiss.
+BackgroundTransparency=1 dismiss.Activated:Connect(function()Overlays.close(win)
+end)local b=control.Binds[index]local options={}local function entry(name,title,
+fn,role)table.insert(options,{name,title,fn,role})end for j,item in control.
+Binds do entry('Binding'..j,(if item.key==''then localText(win,'Unbound',
+'\u{672a}\u{7ed1}\u{5b9a}')else item.key)..'     \u{203a}',function()Overlays.
+open(win,control,j)end,if j==index then'Accent'else'Text')end entry(
+'AllBindings',localText(win,'All bindings','\u{6240}\u{6709}\u{6309}\u{952e}')..
+'    \u{2304}',function()Overlays.open(win,control,index,not all)end)if all then
+for _,other in h.controls do for j,item in other.Binds do entry('Jump',win:
+_Translate(other.BindName)..'   '..(if item.key==''then'-'else item.key),
+function()Overlays.open(win,other,j)end,'TextSecondary')end end end entry(
+'AddBinding',localText(win,'+  Add binding',
+'\u{ff0b} \u{6dfb}\u{52a0}\u{65b0}\u{6309}\u{952e}'),function()table.insert(
+control.Binds,{key='',hold=false,value=copyValue(control.Value),show=true})
+changed(win,control)Overlays.open(win,control,#control.Binds)end,'Accent')entry(
+'ResetValue',localText(win,'Reset','\u{91cd}\u{7f6e}'),function()release(win,
+control,nil)control:Set(copyValue(control.BindDefault),true)Overlays.close(win)
+end,'Danger')local size=win.Root.AbsoluteSize local height=math.min(7,#options)*
+32+12 local scale=math.min(win.Scale.Scale,math.max(1,size.X-16)/420,math.max(1,
+size.Y-16)/math.max(height,226))local anchor=control.BindButton.AbsolutePosition
+-win.Root.AbsolutePosition local x=math.clamp(anchor.X-140*scale,8,math.max(8,
+size.X-420*scale-8))local y=anchor.Y+control.BindButton.AbsoluteSize.Y+4 if y+
+math.max(height,226)*scale>size.Y-8 then y=math.max(8,anchor.Y-math.max(height,
+226)*scale-4)end local host=frame('BindingHost',layer,UDim2.fromOffset(420,math.
+max(height,226)),UDim2.fromOffset(x,y))host.ZIndex=2 create('UIScale',{Parent=
+host,Scale=scale})local first=surface(host,'BindingList',166,height)first.Active
+=true local scroll=create('ScrollingFrame',{Name='Entries',Parent=first,
+BackgroundTransparency=1,BorderSizePixel=0,Position=UDim2.fromOffset(6,6),Size=
+UDim2.new(1,-12,1,-12),ScrollBarThickness=2,ScrollBarImageColor3='Border',
+CanvasSize=UDim2.fromOffset(0,#options*32)})for j,item in options do local
+button=action(scroll,item[1],item[2],0,(j-1)*32,150,item[4])button.TextTruncate=
+Enum.TextTruncate.AtEnd button.Activated:Connect(item[3])end if not b then
+return end local second=surface(host,'BindingDetail',246,226)second.Position=
+UDim2.fromOffset(174,0)second.Active=true local function caption(en,zh,y)label(
+second,en,localText(win,en,zh),12,'Text',UDim2.fromOffset(86,28),UDim2.
+fromOffset(12,y))end caption('Key','\u{6309}\u{952e}',8)local key=action(second,
+'Capture',if b.key==''then'-'else b.key,104,8,130,'Accent')key.TextTruncate=Enum
+.TextTruncate.AtEnd key.Activated:Connect(function()h.capture={binding=b,button=
+key}key.Text='...'end)caption('Mode','\u{6a21}\u{5f0f}',46)for j,title in{
+localText(win,'Toggle','\u{5207}\u{6362}'),localText(win,'Hold',
+'\u{6309}\u{4f4f}')}do local hold=j==2 local button=action(second,'Mode'..j,
+title,104+(j-1)*67,46,63,if hold==b.hold then'Accent'else'TextMuted')button.
+TextSize=16 if hold==b.hold then paint(button,'BackgroundColor3','Accent')paint(
+button,'TextColor3','Background')end button.Activated:Connect(function()b.hold=
+hold updateBinding(win,control,b)Overlays.open(win,control,index)end)end local
+slot=frame('Value',second,UDim2.fromOffset(222,62),UDim2.fromOffset(12,82))local
+cfg={parent=slot,text=localText(win,'Value','\u{503c}'),default=copyValue(b.
+value),persist=false,callback=function(value)if h.menu~=menu then return end b.
+value=copyValue(value)updateBinding(win,control,b)end}if control.BindKind==
+'toggle'then menu.editor=win:CreateToggle(cfg)elseif control.BindKind==
+'dropdown'then cfg.options,cfg.multiple,cfg.optionColors=control.Options,control
+.Multiple,control.OptionColors menu.editor=win:CreateDropdown(cfg)elseif control
+.BindKind=='slider'then cfg.min,cfg.max,cfg.step=control.Minimum,control.Maximum
+,control.Step cfg.suffix,cfg.valueLabels=control.BindSuffix,control.BindLabels
+menu.editor=win:CreateSlider(cfg)else cfg.maxLength,cfg.placeholder=control.
+MaxLength,''menu.editor=win:CreateInput(cfg)end local visibility=frame(
+'Visibility',second,UDim2.fromOffset(222,44),UDim2.fromOffset(12,143))menu.
+visibility=win:CreateToggle({parent=visibility,text=localText(win,'Visible',
+'\u{53ef}\u{89c6}'),default=b.show,persist=false,callback=function(value)if h.
+menu~=menu then return end b.show=value changed(win,control)end})action(second,
+'DeleteBinding',localText(win,'Delete','\u{5220}\u{9664}'),12,188,222,'Danger').
+Activated:Connect(function()release(win,control,nil)table.remove(control.Binds,
+index)changed(win,control)Overlays.open(win,control,0)end)end local function 
+exportBinds(control)if not control.Binds or#control.Binds==0 then return nil end
+local result={}for _,b in control.Binds do table.insert(result,{key=b.key,hold=b
+.hold,show=b.show,value=copyValue(b.value)})end return result end local function 
+restoreBinds(win,control,entries)if not control.Binds then return end control.
+Binds={}if type(entries)~='table'then return end for _,b in ipairs(entries)do if
+type(b)~='table'or type(b.key)~='string'or type(b.show)~='boolean'or type(b.hold
+)~='boolean'then continue end if b.key~=''and(b.key=='Escape'or b.key=='None'or
+not pcall(keyName,b.key))then continue end if control.BindKind=='dropdown'and
+not control.Multiple and type(b.value)~='string'then continue end if win:
+_ValidateConfigValue(control,b.value)then table.insert(control.Binds,{key=b.key,
+hold=b.hold,show=b.show,value=copyValue(b.value)})end end end function Overlays.
+attach(win,control,config,kind)local h=win._hud if not h or not table.find({
+'toggle','dropdown','slider','input'},kind)then return end control.Binds,control
+.BindName,control.BindKind={},config.text,kind control.BindDefault=copyValue(
+control.Value)control.BindSuffix,control.BindLabels=config.suffix,config.
+valueLabels table.insert(h.controls,control)local button=action(control.Row,
+'BindingButton','\u{b7}\u{b7}\u{b7}',0,0,24,'TextSecondary')control.BindButton=
+button button.AnchorPoint=Vector2.new(0,0.5)button.Position=UDim2.new(1,5,0.5,0)
+local resize=control.Resize local function reserveSpace()local size=control.Row.
+Size control.Row.Size=UDim2.new(1,-29,size.Y.Scale,size.Y.Offset)button.Size=
+UDim2.fromOffset(24,math.min(26,size.Y.Offset))end control.Resize=function()
+resize()reserveSpace()end reserveSpace()control:Connect(button.Activated,
+function()Overlays.open(win,control,0)end)local destroy=control.Destroy control.
+Destroy=function(self)if self._dead then return end destroy(self)if win.
+_destroying or win._destroyed then return end if h.menu and h.menu.control==
+control then Overlays.close(win)end local pos=table.find(h.controls,control)if
+pos then table.remove(h.controls,pos)end Overlays.refresh(win)end if kind==
+'dropdown'then local refresh=control.Refresh control.Refresh=function(self,
+options,value)refresh(self,options,value)if h.menu and h.menu.control==self then
+Overlays.close(win)end self.BindActive=nil self.BindDefault=copyValue(self.Value
+)for _,b in self.Binds do b.previous=nil if self.Multiple then local selected={}
+for _,id in self.Options do if table.find(b.value,id)then table.insert(selected,
+id)end end b.value=selected elseif not table.find(self.Options,b.value)then b.
+value=self.Value end end Overlays.refresh(win)end end end local function 
+dispatch(win,input,processed)local h=win._hud if win._destroying or win.
+_destroyed then return end local code=input.KeyCode if not code or code==Enum.
+KeyCode.Unknown or not code.Name then return end if h.capture then local capture
+=h.capture h.capture=nil win._keyCaptureInput=input capture.binding.key=if code
+==Enum.KeyCode.Escape then''else code.Name capture.button.Text=if capture.
+binding.key==''then'-'else code.Name updateBinding(win,h.menu.control,capture.
+binding)return end if processed or win._keyCapture or win._keyCaptureInput==
+input or win._popup or UserInputService:GetFocusedTextBox()then return end if h.
+menu and code==Enum.KeyCode.Escape then Overlays.close(win)return end if h.down[
+code.Name]then return end h.down[code.Name]=true for _,control in table.clone(h.
+controls)do if control._dead then continue end for _,b in control.Binds do if b.
+key~=code.Name then continue end release(win,control,nil)local current,target=
+copyValue(control.Value),copyValue(b.value)if b.hold then control.BindActive={
+key=b.key,previous=current,value=target}elseif sameValue(current,target)then if
+b.previous~=nil then target=b.previous elseif control.BindKind=='toggle'then
+target=not current elseif control.BindKind=='dropdown'and not control.Multiple
+then target=control.Options[1]==current and(control.Options[2]or current)or
+control.Options[1]else target=copyValue(control.BindDefault)end else b.previous=
+current end if not sameValue(current,target)then control:Set(target,true)end
+break end end end function Library:_CloseBindings()Overlays.close(self)end
+function Library:_ReleaseBindings()local h=self._hud if not h then return end
+table.clear(h.down)for _,control in table.clone(h.controls)do release(self,
+control,nil)end end function Library:_InitOverlays()local h={controls={},rows={}
+,windows={},metrics={'FPS','Ping','Time','Instance'},down={}}self._hud=h h.bar=
+surface(self.Root,'Watermark',1,32)h.bar.Position=UDim2.fromOffset(16,16)h.bar.
+AutomaticSize=Enum.AutomaticSize.X h.bar:SetAttribute('LocaleExcluded',true)h.
+text=label(h.bar,'Metrics','',11,'Accent',UDim2.fromOffset(0,32),UDim2.
+fromOffset(12,0))h.text.AutomaticSize=Enum.AutomaticSize.X h.text.TextTruncate=
+Enum.TextTruncate.None create('UIPadding',{Parent=h.bar,PaddingRight=UDim.new(0,
+12)})h.keys=surface(self.Root,'Keybind',300,38)h.keys:SetAttribute(
+'LocaleExcluded',true)h.keys.Position=UDim2.fromOffset(16,46)h.title=label(h.
+keys,'Title','Keybind',12,'Accent',UDim2.new(1,-24,0,32),UDim2.fromOffset(12,0))
+h.body=create('ScrollingFrame',{Name='Bindings',Parent=h.keys,Position=UDim2.
+fromOffset(12,32),Size=UDim2.new(1,-24,1,-38),BorderSizePixel=0,
+BackgroundTransparency=1,ScrollBarThickness=2,ScrollBarImageColor3='Border',
+CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})list(h.body,0)
+local scale=create('UIScale',{Parent=h.bar})local keyScale=create('UIScale',{
+Parent=h.keys})local function fit()local width=math.max(1,self.Root.AbsoluteSize
+.X-32)scale.Scale=math.min(Theme.Sizes.UIScale,width/560)keyScale.Scale=math.
+min(Theme.Sizes.UIScale,width/300)end fit()self:_Connect(self.Root:
+GetPropertyChangedSignal('AbsoluteSize'),function()fit()Overlays.close(self)end)
+Overlays.refresh(self)local frames,elapsed=0,0 self:_Connect(RunService.
+RenderStepped,function(dt)if not h.bar.Visible then return end frames+=1 elapsed
++=dt if elapsed>=0.5 then h.fps=math.round(frames/elapsed)frames,elapsed=0,0
+Overlays.watermark(self)end end)self:_Connect(UserInputService.InputBegan,
+function(input,processed)dispatch(self,input,processed)end)self:_Connect(
+UserInputService.InputEnded,function(input)local key=input.KeyCode and input.
+KeyCode.Name if not key or not h.down[key]then return end h.down[key]=nil for _,
+control in table.clone(h.controls)do release(self,control,key)end end)self:
+_Connect(UserInputService.WindowFocusReleased,function()Overlays.close(self)self
+:_ReleaseBindings()end)end function Overlays.load(win,data)local h=win._hud if
+not h then return end local function selection(ids,fallback)if type(ids)~=
+'table'then return fallback end local result={}for _,id in fallback do if table.
+find(ids,id)then table.insert(result,id)end end return result end if type(data)
+~='table'then data={}end h.windows=selection(data.windows or{},{'Watermark',
+'Keybind'})h.metrics=selection(data.metrics,{'FPS','Ping','Time','Instance'})if
+h.switch then h.switch:Set(h.windows,false)h.fields:Set(h.metrics,false)h.fields
+.Row.Visible=table.find(h.windows,'Watermark')~=nil end Overlays.refresh(win)end
+function Overlays.settings(win,body,caption)local h=win._hud if not h then
+return end h.switch=win:CreateDropdown({parent=body,text='Overlays',options={
+'Watermark','Keybind'},multiple=true,default=h.windows,persist=false,callback=
+function(values)h.windows=values h.fields.Row.Visible=table.find(values,
+'Watermark')~=nil Overlays.refresh(win)win:_ConfigurationChanged()end})caption(h
+.switch,'Overlays','\u{60ac}\u{6d6e}\u{7a97}\u{53e3}')h.fields=win:
+CreateDropdown({parent=body,text='Watermark fields',options={'FPS','Ping','Time'
+,'Instance'},multiple=true,default=h.metrics,persist=false,callback=function(
+values)h.metrics=values Overlays.refresh(win)win:_ConfigurationChanged()end})
+caption(h.fields,'Watermark fields','Watermark \u{5185}\u{5bb9}')h.fields.Row.
+Visible=table.find(h.windows,'Watermark')~=nil end function Library:
+CreateKeybind(config:{description:string?,parent:Instance,text:string,default:
+any,flag:string?,persist:boolean?,callback:any}):any assert(type(config)==
+'table','CreateKeybind expects a configuration table')local initial=keyName(
+config.default)assert(config.callback==nil or type(config.callback)=='function',
+'Callback must be a function')local owner=self local row=self:_Row(config.parent
+,'KeybindRow',Theme.Sizes.ToggleRowHeight)label(row,'Label',config.text,12,
+'Text',UDim2.new(0.55,-8,1,0))local button=create('TextButton',{Name='KeyButton'
+,Parent=row,Size=UDim2.new(0.45,0,0,32),Position=UDim2.fromScale(1,0.5),
+AnchorPoint=Vector2.new(1,0.5),Text='',Font=Enum.Font.GothamMedium,TextSize=11*
+Theme.Sizes.FontScale,TextColor3='DropdownText',BackgroundColor3='Dropdown',
 BorderSizePixel=0,AutoButtonColor=false})corner(button,Theme.Radius.Control)
 stroke(button,'DropdownBorder')local component=self:_Component(row)component.
 Button=button component.Value=initial function component:Set(value:any,_notify:
@@ -860,27 +1089,27 @@ owner._destroyed or not owner._visible or owner._popup then return end if owner.
 _keyCapture then owner._keyCapture.Button.Text=owner._keyCapture.Value end owner
 ._keyCapture=component button.Text='...'end)component:Connect(UserInputService.
 InputBegan,function(input:InputObject,processed:boolean)if component._dead then
-return end if owner._keyCaptureInput==input then return end if owner._keyCapture
-==component then owner._keyCaptureInput=input if input.KeyCode==Enum.KeyCode.
-Unknown then return end if input.KeyCode==Enum.KeyCode.Escape then component:
-Set(component.Value,false)elseif input.KeyCode==Enum.KeyCode.Backspace or input.
-KeyCode==Enum.KeyCode.Delete then component:Set('None',false)owner:
-_ControlChanged(component)else component:Set(input.KeyCode.Name,false)owner:
-_ControlChanged(component)end return end if processed or owner._keyCapture or
-not owner._visible or owner._popup or UserInputService:GetFocusedTextBox()then
-return end if component.Value~='None'and input.KeyCode==Enum.KeyCode[component.
-Value]then invoke(config.callback,component.Value)end end)component.Resize=
-function()row.Size=UDim2.new(1,0,0,if owner.Compact then Theme.Mobile.
-ToggleRowHeight else Theme.Sizes.ToggleRowHeight)end component:Set(initial,false
-)self:_RegisterConfig(component,config,'keybind')self:_Describe(component,config
-)return component end function Library:CreateStat(config:{parent:Instance,text:
-string,default:number,prefix:string?,suffix:string?,compact:boolean?,display:
-string?}):any assert(type(config)=='table',
-'CreateStat expects a configuration table')assert(finite(config.default),
-'Stat default must be finite')assert(config.prefix==nil or type(config.prefix)==
-'string','Stat prefix must be a string')assert(config.suffix==nil or type(config
-.suffix)=='string','Stat suffix must be a string')assert(config.display==nil or
-config.display=='value'or config.display=='change',
+return end if(owner._hud and owner._hud.capture)or owner._keyCaptureInput==input
+then return end if owner._keyCapture==component then owner._keyCaptureInput=
+input if input.KeyCode==Enum.KeyCode.Unknown then return end if input.KeyCode==
+Enum.KeyCode.Escape then component:Set(component.Value,false)elseif input.
+KeyCode==Enum.KeyCode.Backspace or input.KeyCode==Enum.KeyCode.Delete then
+component:Set('None',false)owner:_ControlChanged(component)else component:Set(
+input.KeyCode.Name,false)owner:_ControlChanged(component)end return end if
+processed or owner._keyCapture or not owner._visible or owner._popup or
+UserInputService:GetFocusedTextBox()then return end if component.Value~='None'
+and input.KeyCode==Enum.KeyCode[component.Value]then invoke(config.callback,
+component.Value)end end)component.Resize=function()row.Size=UDim2.new(1,0,0,if
+owner.Compact then Theme.Mobile.ToggleRowHeight else Theme.Sizes.ToggleRowHeight
+)end component:Set(initial,false)self:_RegisterConfig(component,config,'keybind'
+)self:_Describe(component,config)return component end function Library:
+CreateStat(config:{parent:Instance,text:string,default:number,prefix:string?,
+suffix:string?,compact:boolean?,display:string?}):any assert(type(config)==
+'table','CreateStat expects a configuration table')assert(finite(config.default)
+,'Stat default must be finite')assert(config.prefix==nil or type(config.prefix)
+=='string','Stat prefix must be a string')assert(config.suffix==nil or type(
+config.suffix)=='string','Stat suffix must be a string')assert(config.display==
+nil or config.display=='value'or config.display=='change',
 'Stat display must be value or change')local row=self:_Row(config.parent,
 'StatRow',if config.compact then 58 else 72)row.Size=UDim2.new(1,0,0,if config.
 compact then 58 else 72)label(row,'Label',config.text,11,'TextSecondary',UDim2.
@@ -1607,9 +1836,13 @@ local rosterColors={Whitelist=Color3.fromRGB(101,203,145),Blacklist=Color3.
 fromRGB(237,114,114)}local rosterLabels={None='\u{65e0}',Whitelist=
 '\u{767d}\u{540d}\u{5355}',Blacklist='\u{9ed1}\u{540d}\u{5355}',Online=
 '\u{5728}\u{7ebf}',Offline='\u{79bb}\u{7ebf}',['No other players']=
-'\u{6682}\u{65e0}\u{5176}\u{4ed6}\u{73a9}\u{5bb6}',Players='\u{73a9}\u{5bb6}'}
-local function rosterId(player)assert(typeof(player)=='Instance'and player:IsA(
-'Player'),'Expected Player')return tostring(player.UserId)end function Library:
+'\u{6682}\u{65e0}\u{5176}\u{4ed6}\u{73a9}\u{5bb6}',Players='\u{73a9}\u{5bb6}',[
+'No matching players']=
+'\u{6ca1}\u{6709}\u{5339}\u{914d}\u{7684}\u{73a9}\u{5bb6}',[
+'Username, display name or UserID']=
+'\u{7528}\u{6237}\u{540d}\u{3001}\u{6635}\u{79f0}\u{6216} UserID'}local function 
+rosterId(player)assert(typeof(player)=='Instance'and player:IsA('Player'),
+'Expected Player')return tostring(player.UserId)end function Library:
 GetPlayerStatus(player)local id=rosterId(player)local entry=self._roster and
 self._roster.Records[id]return if entry then entry.Status else'None'end function
 Library:IsWhitelisted(player)return self:GetPlayerStatus(player)=='Whitelist'end
@@ -1646,49 +1879,67 @@ id~=localId then records[id]=entry end end end end local writing,dirty=false,
 false local function save()if not persist then return end if writing then dirty=
 true return end writing=true repeat dirty=false local ok,issue=self:
 _ConfigWrite(path,records)if not ok then if self._roster==roster then
-storageError(issue)end break end until not dirty writing=false end local heading
-=label(root,'PlayerCount','',12,'TextSecondary',UDim2.new(1,0,0,28))local empty=
-label(root,'EmptyRoster','',12,'TextMuted',UDim2.new(1,0,0,80))empty.
-TextXAlignment=Enum.TextXAlignment.Center self:_BindLocale(empty,'Text',function
-()return text('No other players')end)local count,serial=0,0 local function 
-updateCount()empty.Visible=count==0 self:_BindLocale(heading,'Text',function()
-return text('Players')..'  \u{b7}  '..count end)end local function render(id)
-local current,entry,card=online[id],records[id],cards[id]local status=if entry
-then entry.Status else'None'if not current and status~='Blacklist'then if card
-then cards[id]=nil local index=table.find(self._components,card.Menu)if index
-then table.remove(self._components,index)end card.Menu:Destroy()card.Frame:
-Destroy()count-=1 updateCount()end return end if not card then serial+=1 local
-row=frame('Player_'..id,root,UDim2.new(1,0,0,64))row.BackgroundTransparency=0
-paint(row,'BackgroundColor3','Group')corner(row,Theme.Radius.Group)stroke(row,
-'Border')local avatar=create('ImageLabel',{Name='Avatar',Parent=row,
-BackgroundTransparency=1,Size=UDim2.fromOffset(44,44),Position=UDim2.fromOffset(
-10,10),Image='rbxthumb://type=AvatarHeadShot&id='..id..'&w=150&h=150',ScaleType=
-Enum.ScaleType.Crop})corner(avatar,9)local display=label(row,'DisplayName','',12
-,'Text',UDim2.fromOffset(0,25),UDim2.fromOffset(66,7))local username=label(row,
-'Username','',10,'TextSecondary',UDim2.new(0.825,-81,0,22),UDim2.fromOffset(66,
-34))local presence=label(row,'Presence','',9,'TextMuted',UDim2.fromOffset(0,22))
-presence.AutomaticSize=Enum.AutomaticSize.X presence.TextTruncate=Enum.
-TextTruncate.None presence.TextXAlignment=Enum.TextXAlignment.Center presence.
-BackgroundTransparency=0.9 presence.AnchorPoint=Vector2.new(0,0.5)create(
-'UIPadding',{Parent=presence,PaddingLeft=UDim.new(0,7),PaddingRight=UDim.new(0,7
-)})corner(presence,4)local slot=frame('Status',row,UDim2.new(0.175,-5,1,0),UDim2
-.new(0.825,-5,0,0))local menu=self:CreateDropdown({parent=slot,text='',persist=
-false,options={'None','Whitelist','Blacklist'},default=status,optionColors=
-rosterColors,callback=function(value)if self._roster==roster and cards[id]==card
-then roster.Change(id,value,online[id])end end})menu.StatusText=text local 
-function positionTag()local scale=guiScale(row)local available=math.max(0,math.
-floor((row.AbsoluteSize.X*0.825-presence.AbsoluteSize.X)/scale)-89)display.Size=
-UDim2.fromOffset(available,25)local nameWidth=math.min(available,math.ceil(
-display.TextBounds.X/scale))presence.Position=UDim2.fromOffset(74+nameWidth,19.5
-)end menu:Connect(row:GetPropertyChangedSignal('AbsoluteSize'),positionTag)menu:
-Connect(presence:GetPropertyChangedSignal('AbsoluteSize'),positionTag)menu:
-Connect(display:GetPropertyChangedSignal('TextBounds'),positionTag)menu.Resize=
-function()positionTag()menu.Row.Size=UDim2.fromScale(1,1)menu.Trigger.Size=UDim2
-.new(1,0,0,if self.Compact then Theme.Mobile.InputHeight else Theme.Sizes.
-InputHeight)end menu.Resize()card={Frame=row,Menu=menu,Display=display,Username=
-username,Presence=presence,Order=serial}cards[id]=card count+=1 updateCount()end
-local info=current or entry card.Display.Text=info.DisplayName card.Username.
-Text='@'..info.Name card.Frame.LayoutOrder=card.Order+(if current then 0 else
+storageError(issue)end break end until not dirty writing=false end local header=
+frame('RosterHeader',root,UDim2.new(1,0,0,30))local heading=label(header,
+'PlayerCount','',12,'TextSecondary',UDim2.new(0.45,-8,1,0))local search=create(
+'TextBox',{Name='PlayerSearch',Parent=header,Size=UDim2.new(0.55,0,1,0),Position
+=UDim2.fromScale(0.45,0),BackgroundColor3='Control',BorderSizePixel=0,Font=Enum.
+Font.GothamMedium,TextSize=11*Theme.Sizes.FontScale,TextColor3='Text',
+PlaceholderColor3='TextMuted',Text='',ClearTextOnFocus=false,ClipsDescendants=
+true,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.
+AtEnd})corner(search,4)stroke(search,'Border')create('UIPadding',{Parent=search,
+PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,8)})self:_BindLocale(search,
+'PlaceholderText',function()return text('Username, display name or UserID')end)
+local empty=label(root,'EmptyRoster','',12,'TextMuted',UDim2.new(1,0,0,80))empty
+.TextXAlignment=Enum.TextXAlignment.Center local count,serial,matched,query=0,0,
+0,''local function updateCount()empty.Visible=matched==0 self:_BindLocale(empty,
+'Text',function()return text(if query==''then'No other players'else
+'No matching players')end)self:_BindLocale(heading,'Text',function()return text(
+'Players')..'  \u{b7}  '..(if query==''then''else matched..'/')..count end)end
+local function filterCard(id,card)local visible=query==''or string.find(id,query
+,1,true)~=nil or string.find(string.lower(card.Username.Text),query,1,true)~=nil
+or string.find(string.lower(card.Display.Text),query,1,true)~=nil if visible~=
+card.Matched then matched+=if visible then 1 else-1 card.Matched=visible end
+card.Frame.Visible=visible end self:_Connect(search:GetPropertyChangedSignal(
+'Text'),function()query=string.lower(string.match(search.Text,'^%s*(.-)%s*$'))
+for id,card in cards do filterCard(id,card)end updateCount()end)local function 
+render(id)local current,entry,card=online[id],records[id],cards[id]local status=
+if entry then entry.Status else'None'if not current and status~='Blacklist'then
+if card then cards[id]=nil local index=table.find(self._components,card.Menu)if
+index then table.remove(self._components,index)end card.Menu:Destroy()card.Frame
+:Destroy()count-=1 if card.Matched then matched-=1 end updateCount()end return
+end if not card then serial+=1 local row=frame('Player_'..id,root,UDim2.new(1,0,
+0,64))row.BackgroundTransparency=0 paint(row,'BackgroundColor3','Group')corner(
+row,Theme.Radius.Group)stroke(row,'Border')local avatar=create('ImageLabel',{
+Name='Avatar',Parent=row,BackgroundTransparency=1,Size=UDim2.fromOffset(44,44),
+Position=UDim2.fromOffset(10,10),Image='rbxthumb://type=AvatarHeadShot&id='..id
+..'&w=150&h=150',ScaleType=Enum.ScaleType.Crop})corner(avatar,9)local display=
+label(row,'DisplayName','',12,'Text',UDim2.fromOffset(0,25),UDim2.fromOffset(66,
+7))local username=label(row,'Username','',10,'TextSecondary',UDim2.new(0.825,-81
+,0,22),UDim2.fromOffset(66,34))local presence=label(row,'Presence','',9,
+'TextMuted',UDim2.fromOffset(0,22))presence.AutomaticSize=Enum.AutomaticSize.X
+presence.TextTruncate=Enum.TextTruncate.None presence.TextXAlignment=Enum.
+TextXAlignment.Center presence.BackgroundTransparency=0.9 presence.AnchorPoint=
+Vector2.new(0,0.5)create('UIPadding',{Parent=presence,PaddingLeft=UDim.new(0,7),
+PaddingRight=UDim.new(0,7)})corner(presence,4)local slot=frame('Status',row,
+UDim2.new(0.175,-5,1,0),UDim2.new(0.825,-5,0,0))local menu=self:CreateDropdown({
+parent=slot,text='',persist=false,options={'None','Whitelist','Blacklist'},
+default=status,optionColors=rosterColors,callback=function(value)if self._roster
+==roster and cards[id]==card then roster.Change(id,value,online[id])end end})
+menu.StatusText=text local function positionTag()local scale=guiScale(row)local
+available=math.max(0,math.floor((row.AbsoluteSize.X*0.825-presence.AbsoluteSize.
+X)/scale)-89)display.Size=UDim2.fromOffset(available,25)local nameWidth=math.
+min(available,math.ceil(display.TextBounds.X/scale))presence.Position=UDim2.
+fromOffset(74+nameWidth,19.5)end menu:Connect(row:GetPropertyChangedSignal(
+'AbsoluteSize'),positionTag)menu:Connect(presence:GetPropertyChangedSignal(
+'AbsoluteSize'),positionTag)menu:Connect(display:GetPropertyChangedSignal(
+'TextBounds'),positionTag)menu.Resize=function()positionTag()menu.Row.Size=UDim2
+.fromScale(1,1)menu.Trigger.Size=UDim2.new(1,0,0,if self.Compact then Theme.
+Mobile.InputHeight else Theme.Sizes.InputHeight)end menu.Resize()card={Frame=row
+,Menu=menu,Display=display,Username=username,Presence=presence,Order=serial,
+Matched=false}cards[id]=card count+=1 end local info=current or entry card.
+Display.Text=info.DisplayName card.Username.Text='@'..info.Name filterCard(id,
+card)updateCount()card.Frame.LayoutOrder=card.Order+(if current then 0 else
 1000000)local tint=if current then'Success'else'TextMuted'paint(card.Presence,
 'TextColor3',tint)paint(card.Presence,'BackgroundColor3',tint)self:_BindLocale(
 card.Presence,'Text',function()return text(if online[id]then'Online'else
@@ -1755,29 +2006,29 @@ BackgroundTransparency=active and 0 or 1})end)self:_ApplyLayout()if not self.
 ActiveTab then self:SelectTab(tabName)else page.Visible=false end return tab end
 function Library:SetLanguage(language:string)assert(language=='English'or
 language=='\u{7b80}\u{4f53}\u{4e2d}\u{6587}','Unsupported language')if self.
-_destroyed then return end self.Language=language self:_RefreshLocale()self.Gui:
-SetAttribute('MoonLanguage',language)for _,binding in self._settingsText or{}do
-binding.Instance[binding.Property]=if language==
-'\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then binding.Chinese else binding.English end
-for _,dropdown in pairs({self.LanguageDropdown,self.AccountLanguageDropdown})do
-if dropdown.Value~=language then dropdown:Set(language,false)end end self:
-_ConfigurationChanged()end local function profileName(value:any):boolean if
-type(value)~='string'or#value==0 or#value>48 or not value:match('^[%w_%- ]+$')or
-value:match('^%s')or value:match('%s$')then return false end local upper=string.
-upper(value)return upper~='SETTINGS'and upper~='CON'and upper~='PRN'and upper~=
-'AUX'and upper~='NUL'and not upper:match('^COM%d$')and not upper:match('^LPT%d$'
-)end function Library:_ConfigRead(path:string):(any,string?)local state=self.
-Configuration if not state or not state.IO then return nil,
-'File storage is unavailable in this environment.'end local ok,result=pcall(
-function()if not state.IO.isfile(path)and not state.IO.isfile(path..'.bak')then
-return nil end local source=if state.IO.isfile(path)then state.IO.readfile(path)
-else state.IO.readfile(path..'.bak')assert(type(source)=='string'and#source<=
-1048576,'Configuration file is too large')local decoded,value=pcall(game:
-GetService('HttpService').JSONDecode,game:GetService('HttpService'),source)if
-decoded then return value end if state.IO.isfile(path..'.bak')then local backup=
-state.IO.readfile(path..'.bak')assert(type(backup)=='string'and#backup<=1048576,
-'Configuration backup is too large')return game:GetService('HttpService'):
-JSONDecode(backup)end error(value)end)return if ok then result else nil,if ok
+_destroyed then return end self.Language=language self:_CloseBindings()self:
+_RefreshLocale()Overlays.refresh(self)self.Gui:SetAttribute('MoonLanguage',
+language)for _,binding in self._settingsText or{}do binding.Instance[binding.
+Property]=if language=='\u{7b80}\u{4f53}\u{4e2d}\u{6587}'then binding.Chinese
+else binding.English end for _,dropdown in pairs({self.LanguageDropdown,self.
+AccountLanguageDropdown})do if dropdown.Value~=language then dropdown:Set(
+language,false)end end self:_ConfigurationChanged()end local function 
+profileName(value:any):boolean if type(value)~='string'or#value==0 or#value>48
+or not value:match('^[%w_%- ]+$')or value:match('^%s')or value:match('%s$')then
+return false end local upper=string.upper(value)return upper~='SETTINGS'and
+upper~='CON'and upper~='PRN'and upper~='AUX'and upper~='NUL'and not upper:match(
+'^COM%d$')and not upper:match('^LPT%d$')end function Library:_ConfigRead(path:
+string):(any,string?)local state=self.Configuration if not state or not state.IO
+then return nil,'File storage is unavailable in this environment.'end local ok,
+result=pcall(function()if not state.IO.isfile(path)and not state.IO.isfile(path
+..'.bak')then return nil end local source=if state.IO.isfile(path)then state.IO.
+readfile(path)else state.IO.readfile(path..'.bak')assert(type(source)=='string'
+and#source<=1048576,'Configuration file is too large')local decoded,value=pcall(
+game:GetService('HttpService').JSONDecode,game:GetService('HttpService'),source)
+if decoded then return value end if state.IO.isfile(path..'.bak')then local
+backup=state.IO.readfile(path..'.bak')assert(type(backup)=='string'and#backup<=
+1048576,'Configuration backup is too large')return game:GetService('HttpService'
+):JSONDecode(backup)end error(value)end)return if ok then result else nil,if ok
 then nil else tostring(result)end function Library:_ConfigWrite(path:string,
 value:any):(boolean,string?)local state=self.Configuration if not state or not
 state.IO then return false,'File storage is unavailable in this environment.'end
@@ -1855,26 +2106,27 @@ _destroyed or not state.AutoSave or state.Suspended then return end local ok,
 issue=self:SaveConfiguration()if not ok then state.Error=issue state.Suspended=
 true self:Notify({message=tostring(issue),duration=5})end end)end function
 Library:_ConfigValue(component:any):any local value=component.Value if component
-.ConfigKind=='color'then return{color=value:ToHex(),transparency=component.
-Transparency}end return if type(value)=='table'then table.clone(value)else value
-end function Library:_ValidateConfigValue(component:any,value:any):boolean local
-kind=component.ConfigKind if kind=='keybind'then local ok=pcall(keyName,value)
-return ok end if kind=='toggle'then return type(value)=='boolean'end if kind==
-'slider'then return finite(value)and value>=component.Minimum and value<=
-component.Maximum end if kind=='input'then return type(value)=='string'and#value
-<=(component.MaxLength or 1024)end if kind=='color'then return type(value)==
-'table'and type(value.color)=='string'and#value.color==6 and value.color:match(
-'^%x+$')~=nil and finite(value.transparency)and value.transparency>=0 and value.
-transparency<=1 end if kind=='dropdown'then if not component.Multiple then
-return table.find(component.Options,value)~=nil end if type(value)~='table'or#
-value>#component.Options then return false end for key,item in value do if type(
-key)~='number'or key%1~=0 or key<1 or key>#value or not table.find(component.
-Options,item)then return false end end return true end return false end function
-Library:_ApplyConfigValue(component:any,value:any)if component.ConfigKind==
-'color'then component:SetTransparency(value.transparency,false)component:Set(
-Color3.fromHex(value.color),true)else component:Set(value,true,true)end end
-function Library:_RegisterConfig(component:any,config:any,kind:string)assert(
-config.persist==nil or type(config.persist)=='boolean',
+.BindActive and sameValue(value,component.BindActive.value)then value=component.
+BindActive.previous end if component.ConfigKind=='color'then return{color=value:
+ToHex(),transparency=component.Transparency}end return if type(value)=='table'
+then table.clone(value)else value end function Library:_ValidateConfigValue(
+component:any,value:any):boolean local kind=component.ConfigKind if kind==
+'keybind'then local ok=pcall(keyName,value)return ok end if kind=='toggle'then
+return type(value)=='boolean'end if kind=='slider'then return finite(value)and
+value>=component.Minimum and value<=component.Maximum end if kind=='input'then
+return type(value)=='string'and#value<=(component.MaxLength or 1024)end if kind
+=='color'then return type(value)=='table'and type(value.color)=='string'and#
+value.color==6 and value.color:match('^%x+$')~=nil and finite(value.transparency
+)and value.transparency>=0 and value.transparency<=1 end if kind=='dropdown'then
+if not component.Multiple then return table.find(component.Options,value)~=nil
+end if type(value)~='table'or#value>#component.Options then return false end for
+key,item in value do if type(key)~='number'or key%1~=0 or key<1 or key>#value or
+not table.find(component.Options,item)then return false end end return true end
+return false end function Library:_ApplyConfigValue(component:any,value:any)if
+component.ConfigKind=='color'then component:SetTransparency(value.transparency,
+false)component:Set(Color3.fromHex(value.color),true)else component:Set(value,
+true,true)end end function Library:_RegisterConfig(component:any,config:any,kind
+:string)assert(config.persist==nil or type(config.persist)=='boolean',
 'Control persist must be boolean')local state=self.Configuration if not state
 then return end local current=config.parent while current and current~=self.Gui
 do if current:GetAttribute('ConfigExcluded')then return end current=current.
@@ -1885,21 +2137,23 @@ current=current.Parent end key=table.concat(path,'/')end assert(type(key)==
 'string'and#key>0 and#key<=256,'Configuration flag must be 1\u{2013}256 bytes')
 assert(not state.Controls[key]or state.Controls[key]._dead,
 'Duplicate configuration flag: '..key)assert(not state.Excluded[key]or state.
-Excluded[key]._dead,'Duplicate configuration flag: '..key)if config.persist==
-false then state.Controls[key]=nil state.Excluded[key]=component return end
-state.Excluded[key]=nil component.ConfigKind,component.ConfigKey=kind,key state.
-Controls[key]=component local originalSet=component.Set component.Set=function(
-control:any,...:any)originalSet(control,...)if not control._dead then self:
-_ControlChanged(control)end end if kind=='color'then local originalTransparency=
-component.SetTransparency component.SetTransparency=function(control:any,...:any
-)originalTransparency(control,...)if not control._dead then self:
-_ControlChanged(control)end end end if state.AutoLoad and state.Stored[key]~=nil
-then local saved=state.Stored[key]if saved.kind==kind and self:
-_ValidateConfigValue(component,saved.value)then state.Busy=true self:
-_ApplyConfigValue(component,saved.value)state.Busy=false else state.Suspended=
-true state.Error='Invalid configuration value: '..key self:Notify({message=state
-.Error,duration=5})end end end function Library:SaveConfiguration(name:string?):
-(boolean,string?)local state=self.Configuration if not state then return false,
+Excluded[key]._dead,'Duplicate configuration flag: '..key)Overlays.attach(self,
+component,config,kind)if config.persist==false then state.Controls[key]=nil
+state.Excluded[key]=component return end state.Excluded[key]=nil component.
+ConfigKind,component.ConfigKey=kind,key state.Controls[key]=component local
+originalSet=component.Set component.Set=function(control:any,...:any)
+originalSet(control,...)if not control._dead then self:_ControlChanged(control)
+end end if kind=='color'then local originalTransparency=component.
+SetTransparency component.SetTransparency=function(control:any,...:any)
+originalTransparency(control,...)if not control._dead then self:_ControlChanged(
+control)end end end if state.AutoLoad and state.Stored[key]~=nil then local
+saved=state.Stored[key]if saved.kind==kind and self:_ValidateConfigValue(
+component,saved.value)then state.Busy=true self:_ApplyConfigValue(component,
+saved.value)restoreBinds(self,component,saved.bindings)if saved.bindings then
+Overlays.refresh(self)end state.Busy=false else state.Suspended=true state.Error
+='Invalid configuration value: '..key self:Notify({message=state.Error,duration=
+5})end end end function Library:SaveConfiguration(name:string?):(boolean,string?
+)local state=self.Configuration if not state then return false,
 'Configuration is not initialized'end name=name or state.Selected if not
 profileName(name)then return false,
 'Use 1\u{2013}48 letters, digits, spaces, - or _ for a profile name.'end if not
@@ -1907,24 +2161,26 @@ table.find(state.Profiles,name)and#state.Profiles>=100 then return false,
 'Maximum of 100 profiles reached'end local values=if state.StoredName==name then
 table.clone(state.Stored)else{}for key,component in state.Excluded do if not
 component._dead then values[key]=nil end end for key,component in state.Controls
-do if not component._dead then values[key]={kind=component.ConfigKind,value=self
-:_ConfigValue(component)}end end local ok,issue=self:_ConfigWrite(state.Folder..
-'/'..name..'.json',{version=1,values=values,theme=self.ThemeName or DefaultTheme
-,language=self.Language or'English'})if not ok then return false,issue end state
-.Selected,state.Stored,state.Dirty,state.Suspended,state.StoredName=name,values,
-false,false,name state.Error=nil if not table.find(state.Profiles,name)then
-table.insert(state.Profiles,name)table.sort(state.Profiles)end local
-preferencesOK,preferencesIssue=self:_SaveConfigPreferences()self:
-_SyncConfigurationUI()return preferencesOK,preferencesIssue end function Library
-:LoadConfiguration(name:string?):(boolean,string?)local state=self.Configuration
-if not state then return false,'Configuration is not initialized'end name=name
-or state.Selected if not profileName(name)then return false,
-'Invalid profile name'end local saved,issue=self:_ConfigRead(state.Folder..'/'..
-name..'.json')if not table.find(state.Profiles,name)and#state.Profiles>=100 then
-return false,'Maximum of 100 profiles reached'end if issue then return false,
-issue end if saved==nil then return false,'Profile does not exist: '..name end
-if type(saved)~='table'or saved.version~=1 or type(saved.values)~='table'or not
-Palettes[themeName(saved.theme)]or(saved.language~='English'and saved.language~=
+do if not component._dead then values[key]={kind=component.ConfigKind,bindings=
+exportBinds(component),value=self:_ConfigValue(component)}end end local ok,issue
+=self:_ConfigWrite(state.Folder..'/'..name..'.json',{version=1,values=values,
+overlays={windows=table.clone(self._hud.windows),metrics=table.clone(self._hud.
+metrics)},theme=self.ThemeName or DefaultTheme,language=self.Language or
+'English'})if not ok then return false,issue end state.Selected,state.Stored,
+state.Dirty,state.Suspended,state.StoredName=name,values,false,false,name state.
+Error=nil if not table.find(state.Profiles,name)then table.insert(state.Profiles
+,name)table.sort(state.Profiles)end local preferencesOK,preferencesIssue=self:
+_SaveConfigPreferences()self:_SyncConfigurationUI()return preferencesOK,
+preferencesIssue end function Library:LoadConfiguration(name:string?):(boolean,
+string?)local state=self.Configuration if not state then return false,
+'Configuration is not initialized'end name=name or state.Selected if not
+profileName(name)then return false,'Invalid profile name'end local saved,issue=
+self:_ConfigRead(state.Folder..'/'..name..'.json')if not table.find(state.
+Profiles,name)and#state.Profiles>=100 then return false,
+'Maximum of 100 profiles reached'end if issue then return false,issue end if
+saved==nil then return false,'Profile does not exist: '..name end if type(saved)
+~='table'or saved.version~=1 or type(saved.values)~='table'or not Palettes[
+themeName(saved.theme)]or(saved.language~='English'and saved.language~=
 '\u{7b80}\u{4f53}\u{4e2d}\u{6587}')then return false,
 'Invalid configuration file'end local count=0 for key,entry in saved.values do
 count+=1 if count>1000 or type(key)~='string'or#key>256 or type(entry)~='table'
@@ -1933,10 +2189,12 @@ local component=state.Controls[key]if component and not component._dead and(
 entry.kind~=component.ConfigKind or not self:_ValidateConfigValue(component,
 entry.value))then return false,'Invalid configuration value: '..key end end if
 state.Timer then pcall(task.cancel,state.Timer)state.Timer=nil end state.Busy=
-true self:_CancelSlider()self:_CloseDropdown(true)local ok,failure=pcall(
-function()self:SetTheme(saved.theme)self:SetLanguage(saved.language)for key,
-component in state.Controls do if not component._dead and saved.values[key]then
-self:_ApplyConfigValue(component,saved.values[key].value)end end end)state.Busy=
+true self:_CloseBindings()self:_ReleaseBindings()self:_CancelSlider()self:
+_CloseDropdown(true)local ok,failure=pcall(function()self:SetTheme(saved.theme)
+self:SetLanguage(saved.language)for key,component in state.Controls do if not
+component._dead then local entry=saved.values[key]if entry then self:
+_ApplyConfigValue(component,entry.value)end restoreBinds(self,component,entry
+and entry.bindings)end end Overlays.load(self,saved.overlays)end)state.Busy=
 false if not ok then return false,tostring(failure)end state.Selected,state.
 Stored,state.Dirty,state.Suspended,state.StoredName=name,saved.values,false,
 false,name state.Error=nil if not table.find(state.Profiles,name)then table.
@@ -2053,24 +2311,24 @@ self.AccountLanguageDropdown=self:CreateDropdown({parent=body,text='Language',
 options={'English','\u{7b80}\u{4f53}\u{4e2d}\u{6587}'},default=self.Language or
 'English',callback=function(language)self:SetLanguage(language)end})caption(self
 .AccountLanguageDropdown,'Language','\u{8bed}\u{8a00}')self:CreateDivider({
-parent=body})local configLabel=self:CreateText({parent=body,text='Configuration'
-})self:_SettingsText(configLabel,'Text','Configuration','\u{914d}\u{7f6e}')self:
-_CreateProfileControls(body,true)self:_Connect(dismiss.Activated,function()self:
-_CloseAccountSettings()end)end function Library:OpenAccountSettings()if self.
-_destroyed or not self._visible or self._popup or self.ModalLayer.Visible then
-return end self:CreateSidebar({})if self._settingsOpen then return end self:
-_CloseToggleOptions(true)if not self.SettingsPanel then self:
-_CreateAccountSettings()end self:_CloseDropdown(true)self:_CancelSlider()local
-size=self.Root.AbsoluteSize local margin=Theme.Sizes.ViewportMargin local scale=
-math.min(self.Scale.Scale,math.max(1,size.X-margin*2)/400,math.max(1,size.Y-
-margin*2)/492)self.SettingsScale.Scale=scale local position=self.AccountButton.
-AbsolutePosition-self.Root.AbsolutePosition local width,height=400*scale,492*
-scale self.SettingsPanel.Position=UDim2.fromOffset(math.clamp(position.X,margin,
-math.max(margin,size.X-width-margin)),math.clamp(position.Y-height,margin,math.
-max(margin,size.Y-height-margin)))self._settingsOpen=true self.SettingsLayer.
-Visible=true self.AccountButton:SetAttribute('Expanded',true)self:_EnterPopover(
-self.SettingsPanel)end function Library:CreateConfigurationPage(config:{}):any
-assert(type(config)=='table',
+parent=body})Overlays.settings(self,body,caption)local configLabel=self:
+CreateText({parent=body,text='Configuration'})self:_SettingsText(configLabel,
+'Text','Configuration','\u{914d}\u{7f6e}')self:_CreateProfileControls(body,true)
+self:_Connect(dismiss.Activated,function()self:_CloseAccountSettings()end)end
+function Library:OpenAccountSettings()if self._destroyed or not self._visible or
+self._popup or self.ModalLayer.Visible then return end self:CreateSidebar({})if
+self._settingsOpen then return end self:_CloseToggleOptions(true)if not self.
+SettingsPanel then self:_CreateAccountSettings()end self:_CloseDropdown(true)
+self:_CancelSlider()local size=self.Root.AbsoluteSize local margin=Theme.Sizes.
+ViewportMargin local scale=math.min(self.Scale.Scale,math.max(1,size.X-margin*2)
+/400,math.max(1,size.Y-margin*2)/492)self.SettingsScale.Scale=scale local
+position=self.AccountButton.AbsolutePosition-self.Root.AbsolutePosition local
+width,height=400*scale,492*scale self.SettingsPanel.Position=UDim2.fromOffset(
+math.clamp(position.X,margin,math.max(margin,size.X-width-margin)),math.clamp(
+position.Y-height,margin,math.max(margin,size.Y-height-margin)))self.
+_settingsOpen=true self.SettingsLayer.Visible=true self.AccountButton:
+SetAttribute('Expanded',true)self:_EnterPopover(self.SettingsPanel)end function
+Library:CreateConfigurationPage(config:{}):any assert(type(config)=='table',
 'CreateConfigurationPage expects a configuration table')if self.
 ConfigurationPage then return self.ConfigurationPage end local tab=self:AddTab({
 name='Configuration'})tab.Page:SetAttribute('ConfigExcluded',true)tab.Page:
@@ -2214,25 +2472,25 @@ self._popup==popup then self:_ClosePopup(true)end end))table.insert(connections,
 confirm.Activated:Connect(function()if self._popup==popup then self:_ClosePopup(
 false,false,confirmCallback)end end))return{Close=function()if self._popup==
 popup then self:_ClosePopup(false)end end}end function Library:Destroy()if self.
-_destroyed or self._destroying then return end self._destroying=true self.
-_roster=nil self:_ReleaseMouse()for _,properties in self._localeBindings or{}do
-for _,binding in properties do if binding.Connection then binding.Connection:
-Disconnect()end if binding.Destroying then binding.Destroying:Disconnect()end
-end end self._localeBindings=nil windows[self.Gui]=nil local configuration=self.
-Configuration if configuration then if configuration.Timer then pcall(task.
-cancel,configuration.Timer)configuration.Timer=nil end if configuration.Ready
-and configuration.AutoSave and configuration.Dirty and not configuration.
-Suspended then local ok,issue=self:SaveConfiguration()if not ok then
-configuration.Error=issue end end end self:_CloseToggleOptions(true)self:
-_CloseAccountSettings(true)self:_CloseDropdown(true)self:_CancelSlider()self:
-_ClosePopup(false,true)self:_FinishClosingViews()local notices={}for notice in
-self._toasts do table.insert(notices,notice)end for _,notice in notices do
-notice:Destroy()end for _,connection in self._motionConnections or{}do
-connection:Disconnect()end for instance,tween in self._visualTweens do tween:
-Cancel()tween:Destroy()self._visualTweens[instance]=nil end table.clear(self.
-_motionConnections or{})table.clear(self._motionGoals or{})self._destroyed=true
-self._drag=nil self._launcherDrag=nil for _,component in self._components do
-component:Destroy()end table.clear(self._components)table.clear(self._groups)for
-_,connection in self._connections do connection:Disconnect()end table.clear(self
-._connections)table.clear(self._columns)table.clear(self._tabs)self.Gui:Destroy(
-)end return Library
+_destroyed or self._destroying then return end self._destroying=true self:
+_CloseBindings()self:_ReleaseBindings()self._roster=nil self:_ReleaseMouse()for
+_,properties in self._localeBindings or{}do for _,binding in properties do if
+binding.Connection then binding.Connection:Disconnect()end if binding.Destroying
+then binding.Destroying:Disconnect()end end end self._localeBindings=nil windows
+[self.Gui]=nil local configuration=self.Configuration if configuration then if
+configuration.Timer then pcall(task.cancel,configuration.Timer)configuration.
+Timer=nil end if configuration.Ready and configuration.AutoSave and
+configuration.Dirty and not configuration.Suspended then local ok,issue=self:
+SaveConfiguration()if not ok then configuration.Error=issue end end end self:
+_CloseToggleOptions(true)self:_CloseAccountSettings(true)self:_CloseDropdown(
+true)self:_CancelSlider()self:_ClosePopup(false,true)self:_FinishClosingViews()
+local notices={}for notice in self._toasts do table.insert(notices,notice)end
+for _,notice in notices do notice:Destroy()end for _,connection in self.
+_motionConnections or{}do connection:Disconnect()end for instance,tween in self.
+_visualTweens do tween:Cancel()tween:Destroy()self._visualTweens[instance]=nil
+end table.clear(self._motionConnections or{})table.clear(self._motionGoals or{})
+self._destroyed=true self._drag=nil self._launcherDrag=nil for _,component in
+self._components do component:Destroy()end table.clear(self._components)table.
+clear(self._groups)for _,connection in self._connections do connection:
+Disconnect()end table.clear(self._connections)table.clear(self._columns)table.
+clear(self._tabs)self.Gui:Destroy()end return Library
