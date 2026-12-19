@@ -864,58 +864,68 @@ width,role)local button=create('TextButton',{Parent=parent,Name=name,Text=text,
 Font=Enum.Font.GothamMedium,TextSize=10*Theme.Sizes.FontScale,TextColor3=role or
 'Text',BackgroundColor3='Control',Position=UDim2.fromOffset(x,y),Size=UDim2.
 fromOffset(width,28),BorderSizePixel=0})corner(button,Theme.Radius.Control)
-return button end local keyWindowWidth,keyRowHeight=155,60 local function 
-drawBindingValue(win,row,control)local value=control.Value if control.BindKind==
-'toggle'then local track=frame('ToggleButton',row,UDim2.fromOffset(40,22),UDim2.
-new(1,-44,0.5,-11))track.BackgroundTransparency=0 paint(track,'BackgroundColor3'
-,if value then'ToggleOn'else'ToggleOff')corner(track,11)local knob=frame('Knob',
-track,UDim2.fromOffset(14,14),UDim2.fromOffset(if value then 22 else 4,4))knob.
-BackgroundTransparency=0 paint(knob,'BackgroundColor3',if value then
-'ToggleKnobOn'else'ToggleKnobOff')corner(knob,7)elseif control.BindKind==
-'dropdown'then local trigger=frame('Trigger',row,UDim2.fromOffset(84,29),UDim2.
-new(1,-88,0.5,-14))trigger.BackgroundTransparency=Theme.Transparency.Dropdown
-paint(trigger,'BackgroundColor3','Dropdown')corner(trigger,Theme.Radius.Control)
-stroke(trigger,'DropdownBorder')local source=control.Trigger:FindFirstChild(
-'SelectedText')local id=if not control.Multiple then value elseif#value==1 then
-value[1]else nil label(trigger,'SelectedText',source.Text,9,(id and control.
-OptionColors[id])or'DropdownText',UDim2.new(1,-28,1,0),UDim2.fromOffset(7,0))for
-i,angle in{45,-45}do local arrow=frame('Arrow'..i,trigger,UDim2.fromOffset(6,1),
-UDim2.new(1,if i==1 then-16 else-12,0.5,0))arrow.Rotation=angle arrow.
-BackgroundTransparency=0 paint(arrow,'BackgroundColor3','TextMuted')end else
-local text=if control.BindKind=='slider'then control.ValueInput.Text else
-tostring(value)local detail=label(row,'Value',text,9,'TextSecondary',UDim2.
-fromOffset(84,36),UDim2.new(1,-88,0,0))detail.TextXAlignment=Enum.TextXAlignment
-.Right end end function Overlays.watermark(win)local h=win._hud for _,id in h.
-metrics do local value='-'if id=='FPS'then value=if h.fps then tostring(math.
-clamp(h.fps,0,999))else'-'elseif id=='Ping'then local ok,ping=pcall(function()
-return win.Player:GetNetworkPing()end)if ok and finite(ping)then value=tostring(
-math.clamp(math.round(ping*1000),0,999))end elseif id=='Time'then value=os.date(
-'%H:%M:%S')end local digits=h.cells[id].digits for i,field in digits do local j=
-i+#value-#digits local digit=if j<1 then''else value:sub(j,j)if field.Text~=
-digit then field.Text=digit end end end end local metricSizes={FPS={33,36,'FPS'}
-,Ping={33,27,'ms'},Time={88,0,''}}local function layoutMetrics(h)local x=58 for
-id,cell in h.cells do cell.frame.Visible=table.find(h.metrics,id)~=nil end for _
-,id in h.metrics do local cell=h.cells[id].frame cell.Position=UDim2.fromOffset(
-x,0)x+=cell.Size.X.Offset end h.bar.Size=UDim2.fromOffset(x+6,32)end local 
-function bounds(win,panel)local size=win.Root.AbsoluteSize local w,height=panel.
-Size.X.Offset,panel.Size.Y.Offset local scale=math.min(Theme.Sizes.UIScale,math.
-max(1,size.X-16)/w,math.max(1,size.Y-16)/height)return scale,math.max(0,size.X-w
-*scale-16),math.max(0,size.Y-height*scale-16)end local function place(win,panel,
-visible)local h=win._hud local state=h.panels[panel]local scale,x,y=bounds(win,
-panel)local pos=h.positions[panel.Name]local px=if pos then x*pos.x else math.
-min(8,x)local py=if pos then y*pos.y else math.min(if panel==h.bar then 8 else
-38,y)panel.Position=UDim2.fromOffset(8+px,8+py)if state.visible==visible then if
-not visible then state.zoom.Scale=scale elseif state.scale~=scale then win:
-_Animate(state.zoom,Theme.Motion.Fast,{Scale=scale})end state.scale=scale return
-end state.visible,state.scale=visible,scale if visible then if not panel.Visible
-then panel.GroupTransparency=1 state.zoom.Scale=scale*0.94 end panel.Visible=
-true end win:_Animate(state.zoom,Theme.Motion.Enter,{Scale=if visible then scale
-else scale*0.94})win:_Animate(panel,if visible then Theme.Motion.Enter else
-Theme.Motion.Exit,{GroupTransparency=if visible then 0 else 1},function()if not
-state.visible then panel.Visible=false end end)end local function finishDrag(win
-)local h=win._hud local drag=h.drag if not drag then return end h.drag=nil if
-drag.target then local _,x,y=bounds(win,drag.panel)win:_Animate(drag.panel,Theme
-.Motion.Fast,{Position=UDim2.fromOffset(8+drag.target.X,8+drag.target.Y),
+return button end local keyMetrics=game:GetService('TextService')local
+keyRowHeight,keyGap=36,5 local function keyWidth(text,size)local pixels=math.
+ceil(size*Theme.Sizes.FontScale)if not keyMetrics then return#text*pixels end
+return math.ceil(keyMetrics:GetTextSize(text,pixels,Enum.Font.GothamMedium,
+Vector2.new(1000000,1000000)).X)+2 end local function keyValue(control)if
+control.BindKind=='toggle'then return'',40 end if control.BindKind=='dropdown'
+then local text=control.Trigger:FindFirstChild('SelectedText').Text:gsub('[%c]+'
+,' ')return text,keyWidth(text,9)+28 end local text=if control.BindKind==
+'slider'then control.ValueInput.Text else tostring(control.Value)text=text:gsub(
+'[%c]+',' ')return text,math.max(12,keyWidth(text,9))end local function 
+drawBindingValue(row,control,text,width)local value=control.Value if control.
+BindKind=='toggle'then local track=frame('ToggleButton',row,UDim2.fromOffset(40,
+22),UDim2.new(1,-50,0.5,-11))track.BackgroundTransparency=0 paint(track,
+'BackgroundColor3',if value then'ToggleOn'else'ToggleOff')corner(track,11)local
+knob=frame('Knob',track,UDim2.fromOffset(14,14),UDim2.fromOffset(if value then
+22 else 4,4))knob.BackgroundTransparency=0 paint(knob,'BackgroundColor3',if
+value then'ToggleKnobOn'else'ToggleKnobOff')corner(knob,7)elseif control.
+BindKind=='dropdown'then local trigger=frame('Trigger',row,UDim2.fromOffset(
+width,29),UDim2.new(1,-width-10,0.5,-14))trigger.BackgroundTransparency=Theme.
+Transparency.Dropdown paint(trigger,'BackgroundColor3','Dropdown')corner(trigger
+,Theme.Radius.Control)stroke(trigger,'DropdownBorder')local id=if not control.
+Multiple then value elseif#value==1 then value[1]else nil label(trigger,
+'SelectedText',text,9,(id and control.OptionColors[id])or'DropdownText',UDim2.
+new(1,-28,1,0),UDim2.fromOffset(7,0))for i,angle in{45,-45}do local arrow=frame(
+'Arrow'..i,trigger,UDim2.fromOffset(6,1),UDim2.new(1,if i==1 then-16 else-12,0.5
+,0))arrow.Rotation=angle arrow.BackgroundTransparency=0 paint(arrow,
+'BackgroundColor3','TextMuted')end else local detail=label(row,'Value',text,9,
+'TextSecondary',UDim2.fromOffset(width,keyRowHeight),UDim2.new(1,-width-10,0,0))
+detail.TextXAlignment=Enum.TextXAlignment.Right end end function Overlays.
+watermark(win)local h=win._hud for _,id in h.metrics do local value='-'if id==
+'FPS'then value=if h.fps then tostring(math.clamp(h.fps,0,999))else'-'elseif id
+=='Ping'then local ok,ping=pcall(function()return win.Player:GetNetworkPing()end
+)if ok and finite(ping)then value=tostring(math.clamp(math.round(ping*1000),0,
+999))end elseif id=='Time'then value=os.date('%H:%M:%S')end local digits=h.cells
+[id].digits for i,field in digits do local j=i+#value-#digits local digit=if j<1
+then''else value:sub(j,j)if field.Text~=digit then field.Text=digit end end end
+end local metricSizes={FPS={33,36,'FPS'},Ping={33,27,'ms'},Time={88,0,''}}local 
+function layoutMetrics(h)local x=58 for id,cell in h.cells do cell.frame.Visible
+=table.find(h.metrics,id)~=nil end for _,id in h.metrics do local cell=h.cells[
+id].frame cell.Position=UDim2.fromOffset(x,0)x+=cell.Size.X.Offset end h.bar.
+Size=UDim2.fromOffset(x+6,32)end local function bounds(win,panel)local size=win.
+Root.AbsoluteSize local w,height=panel.Size.X.Offset,panel.Size.Y.Offset local
+scale=math.min(Theme.Sizes.UIScale,math.max(1,size.X-16)/w,math.max(1,size.Y-16)
+/height)return scale,math.max(0,size.X-w*scale-16),math.max(0,size.Y-height*
+scale-16)end local function place(win,panel,visible)local h=win._hud local state
+=h.panels[panel]local scale,x,y=bounds(win,panel)local pos=h.positions[panel.
+Name]local px=if pos then x*pos.x else math.min(8,x)local py=if pos then y*pos.y
+else math.min(if panel==h.bar then 8 else 38,y)panel.Position=UDim2.fromOffset(8
++px,8+py)if state.visible==visible then if not visible then state.zoom.Scale=
+scale elseif state.scale~=scale then win:_Animate(state.zoom,Theme.Motion.Fast,{
+Scale=scale})end state.scale=scale return end state.visible,state.scale=visible,
+scale if visible then if not panel.Visible then panel.GroupTransparency=1 state.
+zoom.Scale=scale*0.94 end panel.Visible=true end win:_Animate(state.zoom,Theme.
+Motion.Enter,{Scale=if visible then scale else scale*0.94})win:_Animate(panel,if
+visible then Theme.Motion.Enter else Theme.Motion.Exit,{GroupTransparency=if
+visible then 0 else 1},function()if not state.visible then panel.Visible=false
+end end)end local function finishDrag(win)local h=win._hud local drag=h.drag if
+not drag then return end h.drag=nil if drag.panel==h.keys and h.pendingSize then
+h.keys.Size,h.pendingSize=h.pendingSize,nil place(win,h.keys,true)end if drag.
+target then local _,x,y=bounds(win,drag.panel)drag.target=Vector2.new(math.
+clamp(drag.target.X,0,x),math.clamp(drag.target.Y,0,y))win:_Animate(drag.panel,
+Theme.Motion.Fast,{Position=UDim2.fromOffset(8+drag.target.X,8+drag.target.Y),
 GroupTransparency=0})h.positions[drag.panel.Name]={x=drag.target.X/math.max(1,x)
 ,y=drag.target.Y/math.max(1,y)}win:_ConfigurationChanged()end end local function 
 draggable(win,panel,handle)local h=win._hud local zoom=create('UIScale',{Parent=
@@ -924,26 +934,51 @@ Window+1 h.panels[panel]={zoom=zoom,visible=false,scale=Theme.Sizes.UIScale}win:
 _Connect(handle.InputBegan,function(input)if not win._visible or win._popup or h
 .menu or h.drag or not h.panels[panel].visible then return end local touch=input
 .UserInputType==Enum.UserInputType.Touch if not touch and input.UserInputType~=
-Enum.UserInputType.MouseButton1 then return end win:_CancelMotionTree(panel)
-panel.GroupTransparency=0 zoom.Scale=h.panels[panel].scale h.drag={panel=panel,
-input=input,touch=touch,start=input.Position,origin=Vector2.new(panel.Position.X
-.Offset-8,panel.Position.Y.Offset-8)}end)end function Library:_FinishOverlayDrag
-()if self._hud then finishDrag(self)self._hud.touch=nil end end function
-Overlays.renderKeys(win)local h=win._hud if not h or win._destroying or win.
-_destroyed then return end if h.drag and h.drag.panel==h.keys then finishDrag(
-win)end for _,row in h.rows do row:Destroy()end table.clear(h.rows)if not table.
-find(h.windows,'Keybind')then place(win,h.keys,false)return end for _,control in
-h.controls do local active=control.RunningBind if not active or not active.
-binding.show or control._dead then continue end local row=frame('Binding',h.body
-,UDim2.new(1,0,0,keyRowHeight))row.LayoutOrder=#h.rows table.insert(h.rows,row)
-label(row,'Name',win:_Translate(control.BindName),9,'Text',UDim2.new(1,-4,0,24))
-local line=frame('KeyValue',row,UDim2.new(1,0,0,36),UDim2.fromOffset(0,24))local
-inset=if control.BindKind=='toggle'then 48 else 92 label(line,'Key',active.key,9
-,'Accent',UDim2.new(1,-inset,1,0))drawBindingValue(win,line,control)end h.keys.
-Size=UDim2.fromOffset(keyWindowWidth,38+math.min(8,#h.rows)*keyRowHeight)place(
-win,h.keys,true)end function Overlays.refresh(win)local h=win._hud if not h or
-win._destroying or win._destroyed then return end finishDrag(win)layoutMetrics(h
-)place(win,h.bar,table.find(h.windows,'Watermark')~=nil)if h.panels[h.bar].
+Enum.UserInputType.MouseButton1 then return end win:_CancelMotionTree(panel,true
+)win:_CancelMotionTree(zoom)panel.GroupTransparency=0 zoom.Scale=h.panels[panel]
+.scale h.drag={panel=panel,input=input,touch=touch,start=input.Position,origin=
+Vector2.new(panel.Position.X.Offset-8,panel.Position.Y.Offset-8)}end)end
+function Library:_FinishOverlayDrag()if self._hud then finishDrag(self)self._hud
+.touch=nil end end local function bindingRow(win,control,active,top)local h=win.
+_hud local name=win:_Translate(control.BindName):gsub('[%c]+',' ')local key='['
+..active.key..']'local text,valueWidth=keyValue(control)local keySize=keyWidth(
+key,9)local nameWidth=keyWidth(name,9)local available=math.max(120,math.floor((
+win.Root.AbsoluteSize.X-16)/Theme.Sizes.UIScale)-44-keySize)local minimum=if
+control.BindKind=='dropdown'then 60 else 40 valueWidth=math.min(valueWidth,math.
+max(minimum,available-math.min(nameWidth,math.floor(available/2))))nameWidth=
+math.min(nameWidth,available-valueWidth)local width=nameWidth+keySize+valueWidth
++44 local old=h.entries[control]if old and old.active==active and old.name==name
+and old.text==text and old.width==width then if old.top~=top then old.top=top
+win:_Animate(old.row,Theme.Motion.Enter,{Position=UDim2.fromOffset(0,top),
+GroupTransparency=0})end return old.row end if old then win:_CancelMotionTree(
+old.row)old.row:Destroy()end local row=surface(h.keys,'Binding',width,
+keyRowHeight)row.Position=UDim2.fromOffset(0,top)label(row,'Name',name,9,'Text',
+UDim2.fromOffset(nameWidth,keyRowHeight),UDim2.fromOffset(10,0))label(row,'Key',
+key,9,'Accent',UDim2.fromOffset(keySize,keyRowHeight),UDim2.fromOffset(nameWidth
++22,0))drawBindingValue(row,control,text,valueWidth)h.entries[control]={row=row,
+active=active,name=name,text=text,width=width,top=top}row.GroupTransparency=1
+win:_Animate(row,Theme.Motion.Enter,{GroupTransparency=0})return row end
+function Overlays.renderKeys(win)local h=win._hud if not h or win._destroying or
+win._destroyed then return end if h.drag and h.drag.panel==h.keys then
+finishDrag(win)end local shown=table.find(h.windows,'Keybind')~=nil local width,
+height=h.title.Size.X.Offset,h.title.Size.Y.Offset local live={}table.clear(h.
+rows)for _,control in h.controls do local active=control.RunningBind if not
+shown or not active or not active.binding.show or control._dead then continue
+end live[control]=true local row=bindingRow(win,control,active,height+keyGap)
+table.insert(h.rows,row)width=math.max(width,row.Size.X.Offset)height+=
+keyRowHeight+keyGap end for control,entry in h.entries do if live[control]then
+continue end h.entries[control]=nil local row=entry.row win:_Animate(row,Theme.
+Motion.Exit,{GroupTransparency=1},function()row:Destroy()end)end local target=
+UDim2.fromOffset(width,height)h.pendingSize=nil h.layoutVersion+=1 local
+previous=h.keys.Size h.keys.Size=UDim2.fromOffset(math.max(width,previous.X.
+Offset),math.max(height,previous.Y.Offset))place(win,h.keys,shown)if previous.X.
+Offset>width or previous.Y.Offset>height then local version=h.layoutVersion task
+.delay(Theme.Motion.Enter,function()if win._destroyed or win._destroying or
+version~=h.layoutVersion then return end if h.drag and h.drag.panel==h.keys then
+h.pendingSize=target return end h.keys.Size=target place(win,h.keys,shown)end)
+end end function Overlays.refresh(win)local h=win._hud if not h or win.
+_destroying or win._destroyed then return end finishDrag(win)layoutMetrics(h)
+place(win,h.bar,table.find(h.windows,'Watermark')~=nil)if h.panels[h.bar].
 visible then Overlays.watermark(win)end Overlays.renderKeys(win)end local 
 function discard(win,menu)if not menu then return end local h=win._hud if h.
 closing==menu then h.closing=nil end win:_CancelMotionTree(menu.layer)for _,
@@ -1129,21 +1164,20 @@ UDim2.fromOffset(11,32),UDim2.fromOffset(7+(i-1)*11,0))digit.TextXAlignment=Enum
 .TextXAlignment.Center digit.TextTruncate=Enum.TextTruncate.None table.insert(
 digits,digit)end label(cell,'Unit',spec[3],9,'TextSecondary',UDim2.fromOffset(
 spec[2],32),UDim2.fromOffset(spec[1]+10,0))h.cells[id]={frame=cell,digits=digits
-}end h.keys=surface(self.Root,'Keybind',keyWindowWidth,38)h.keys:SetAttribute(
-'LocaleExcluded',true)h.title=label(h.keys,'Title','Keybind',10,'Accent',UDim2.
-new(1,-12,0,34),UDim2.fromOffset(6,0))h.body=create('ScrollingFrame',{Name=
-'Bindings',Parent=h.keys,Position=UDim2.fromOffset(6,34),Size=UDim2.new(1,-12,1,
--38),BorderSizePixel=0,BackgroundTransparency=1,ScrollBarThickness=2,
-ScrollBarImageColor3='Border',CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.
-AutomaticSize.Y})list(h.body,0)draggable(self,h.bar,h.bar)draggable(self,h.keys,
-h.title)self:_Connect(self.Root:GetPropertyChangedSignal('AbsoluteSize'),
-function()self:_FinishOverlayDrag()Overlays.close(self)for panel,state in h.
-panels do place(self,panel,state.visible)end end)self:_Connect(UserInputService.
-InputChanged,function(input)if h.touch and h.touch.input==input and(input.
-Position-h.touch.start).Magnitude>9 then h.touch=nil end local d=h.drag if not d
-or not(if d.touch then input==d.input else input.UserInputType==Enum.
-UserInputType.MouseMovement)then return end local _,x,y=bounds(self,d.panel)
-local delta=input.Position-d.start d.target=Vector2.new(math.clamp(d.origin.X+
+}end local titleWidth=keyWidth('Keybind',10)+20 h.keys=create('CanvasGroup',{
+Name='Keybind',Parent=self.Root,Size=UDim2.fromOffset(titleWidth,32),
+BackgroundTransparency=1,BorderSizePixel=0,GroupTransparency=1})h.keys:
+SetAttribute('LocaleExcluded',true)h.entries,h.layoutVersion={},0 h.title=
+surface(h.keys,'Title',titleWidth,32)label(h.title,'Caption','Keybind',10,
+'Accent',UDim2.new(1,-20,1,0),UDim2.fromOffset(10,0))draggable(self,h.bar,h.bar)
+draggable(self,h.keys,h.title)self:_Connect(self.Root:GetPropertyChangedSignal(
+'AbsoluteSize'),function()self:_FinishOverlayDrag()Overlays.close(self)place(
+self,h.bar,h.panels[h.bar].visible)Overlays.renderKeys(self)end)self:_Connect(
+UserInputService.InputChanged,function(input)if h.touch and h.touch.input==input
+and(input.Position-h.touch.start).Magnitude>9 then h.touch=nil end local d=h.
+drag if not d or not(if d.touch then input==d.input else input.UserInputType==
+Enum.UserInputType.MouseMovement)then return end local _,x,y=bounds(self,d.panel
+)local delta=input.Position-d.start d.target=Vector2.new(math.clamp(d.origin.X+
 delta.X,0,x),math.clamp(d.origin.Y+delta.Y,0,y))end)Overlays.refresh(self)local
 frames,elapsedlocal frames,elapsed=0,0 self:_Connect(RunService.RenderStepped,
 function(dt)local drag=h.drag if drag and drag.target then local panel=drag.
@@ -1912,55 +1946,55 @@ Connect(function(state)if self._visualTweens[instance]~=tween then return end
 self._motionConnections[instance]:Disconnect()self._motionConnections[instance]=
 nil self._visualTweens[instance]=nil self._motionGoals[instance]=nil tween:
 Destroy()if state==Enum.PlaybackState.Completed and completed then completed()
-end end)tween:Play()end function Library:_CancelMotionTree(root:Instance)local
-remove={}for instance in self._visualTweens do if instance==root or instance:
-IsDescendantOf(root)then table.insert(remove,instance)end end for _,instance in
-remove do if self._motionGoals then self._motionGoals[instance]=nil end local
-connection=self._motionConnections and self._motionConnections[instance]if
-connection then connection:Disconnect()self._motionConnections[instance]=nil end
-local tween=self._visualTweens[instance]tween:Cancel()tween:Destroy()self.
-_visualTweens[instance]=nil end end function Library:_EnterPopover(host:
-CanvasGroup)local destination=host.Position host.Position=destination+UDim2.
-fromOffset(0,4)host.GroupTransparency=1 self:_Animate(host,Theme.Motion.Enter,{
-Position=destination,GroupTransparency=0})end function Library:_FinishView(view:
-any)if view.Finished then return end view.Finished=true if self._closingViews
-then self._closingViews[view]=nil end self:_CancelMotionTree(view.Host)view.Host
-:Destroy()local backdrop=view.Dimmer or view.Dismiss self:_CancelMotionTree(
-backdrop)backdrop:Destroy()local active=if view.Dimmer then self._popup else
-self._openDropdown local closing=false for other in self._closingViews or{}do if
-other.Layer==view.Layer then closing=true break end end view.Layer.Visible=
-active~=nil or closing if view.OnClosed and not self._destroyed and not self.
-_destroying then view.OnClosed()end end function Library:_FinishClosingViews(
-layer:Instance?)local views={}for view in self._closingViews or{}do if layer==
-nil or view.Layer==layer then table.insert(views,view)end end for _,view in
-views do self:_FinishView(view)end end function Library:_RetireView(view:any,
-instant:boolean?)if instant then self:_FinishView(view)return end self.
-_closingViews=self._closingViews or{}self._closingViews[view]=true if view.
-Dimmer then self:_Animate(view.Dimmer,Theme.Motion.Exit,{BackgroundTransparency=
-1})end self:_Animate(view.Host,Theme.Motion.Exit,{Position=view.Host.Position+
-UDim2.fromOffset(0,6),GroupTransparency=1},function()self:_FinishView(view)end)
-end function Library:SelectTab(tabName:string)assert(not self._destroyed,
-'Window destroyed')local selected=nil for _,tab in self._tabs do if tab.Name==
-tabName then selected=tab break end end assert(selected,'Unknown tab: '..tabName
-)local changed=self.ActiveTab~=selected self:_CloseToggleOptions(true)self:
-_CloseDropdown()self:_CancelSlider()local focused=UserInputService:
-GetFocusedTextBox()if focused then focused:ReleaseFocus()end self.ContentScroll.
-Visible=false for _,tab in self._tabs do local active=tab==selected tab.Page.
-Visible=active tab.Fade.Visible=active self:_Animate(tab.Button,Theme.Motion.
-Fast,{BackgroundColor3=active and'TabSelected'or'TabHover',
-BackgroundTransparency=active and 0 or 1})self:_Animate(tab.Label,Theme.Motion.
-Fast,{TextColor3=active and'Text'or'TextSecondary'})tab.Button:SetAttribute(
-'Selected',active)end self.ActiveTab=selected self:_BindLocale(self.HeaderTitle,
-'Text',tabName)self:_BindLocale(self.HeaderSubtitle,'Text',function()return self
-:_Translate(self.Title)..' / '..self:_Translate(tabName)end)self.Gui:
-SetAttribute('ActiveTab',tabName)if changed then selected.Fade.GroupTransparency
-=1 self:_Animate(selected.Fade,Theme.Motion.Enter,{GroupTransparency=0})end end
-local rosterColors={Whitelist=Color3.fromRGB(101,203,145),Blacklist=Color3.
-fromRGB(237,114,114)}local rosterLabels={None='\u{65e0}',Whitelist=
-'\u{767d}\u{540d}\u{5355}',Blacklist='\u{9ed1}\u{540d}\u{5355}',Online=
-'\u{5728}\u{7ebf}',Offline='\u{79bb}\u{7ebf}',['No other players']=
-'\u{6682}\u{65e0}\u{5176}\u{4ed6}\u{73a9}\u{5bb6}',Players='\u{73a9}\u{5bb6}',[
-'No matching players']=
+end end)tween:Play()end function Library:_CancelMotionTree(root:Instance,
+rootOnly:boolean?)local remove={}for instance in self._visualTweens do if
+instance==root or(not rootOnly and instance:IsDescendantOf(root))then table.
+insert(remove,instance)end end for _,instance in remove do if self._motionGoals
+then self._motionGoals[instance]=nil end local connection=self.
+_motionConnections and self._motionConnections[instance]if connection then
+connection:Disconnect()self._motionConnections[instance]=nil end local tween=
+self._visualTweens[instance]tween:Cancel()tween:Destroy()self._visualTweens[
+instance]=nil end end function Library:_EnterPopover(host:CanvasGroup)local
+destination=host.Position host.Position=destination+UDim2.fromOffset(0,4)host.
+GroupTransparency=1 self:_Animate(host,Theme.Motion.Enter,{Position=destination,
+GroupTransparency=0})end function Library:_FinishView(view:any)if view.Finished
+then return end view.Finished=true if self._closingViews then self._closingViews
+[view]=nil end self:_CancelMotionTree(view.Host)view.Host:Destroy()local
+backdrop=view.Dimmer or view.Dismiss self:_CancelMotionTree(backdrop)backdrop:
+Destroy()local active=if view.Dimmer then self._popup else self._openDropdown
+local closing=false for other in self._closingViews or{}do if other.Layer==view.
+Layer then closing=true break end end view.Layer.Visible=active~=nil or closing
+if view.OnClosed and not self._destroyed and not self._destroying then view.
+OnClosed()end end function Library:_FinishClosingViews(layer:Instance?)local
+views={}for view in self._closingViews or{}do if layer==nil or view.Layer==layer
+then table.insert(views,view)end end for _,view in views do self:_FinishView(
+view)end end function Library:_RetireView(view:any,instant:boolean?)if instant
+then self:_FinishView(view)return end self._closingViews=self._closingViews or{}
+self._closingViews[view]=true if view.Dimmer then self:_Animate(view.Dimmer,
+Theme.Motion.Exit,{BackgroundTransparency=1})end self:_Animate(view.Host,Theme.
+Motion.Exit,{Position=view.Host.Position+UDim2.fromOffset(0,6),GroupTransparency
+=1},function()self:_FinishView(view)end)end function Library:SelectTab(tabName:
+string)assert(not self._destroyed,'Window destroyed')local selected=nil for _,
+tab in self._tabs do if tab.Name==tabName then selected=tab break end end
+assert(selected,'Unknown tab: '..tabName)local changed=self.ActiveTab~=selected
+self:_CloseToggleOptions(true)self:_CloseDropdown()self:_CancelSlider()local
+focused=UserInputService:GetFocusedTextBox()if focused then focused:
+ReleaseFocus()end self.ContentScroll.Visible=false for _,tab in self._tabs do
+local active=tab==selected tab.Page.Visible=active tab.Fade.Visible=active self:
+_Animate(tab.Button,Theme.Motion.Fast,{BackgroundColor3=active and'TabSelected'
+or'TabHover',BackgroundTransparency=active and 0 or 1})self:_Animate(tab.Label,
+Theme.Motion.Fast,{TextColor3=active and'Text'or'TextSecondary'})tab.Button:
+SetAttribute('Selected',active)end self.ActiveTab=selected self:_BindLocale(self
+.HeaderTitle,'Text',tabName)self:_BindLocale(self.HeaderSubtitle,'Text',function
+()return self:_Translate(self.Title)..' / '..self:_Translate(tabName)end)self.
+Gui:SetAttribute('ActiveTab',tabName)if changed then selected.Fade.
+GroupTransparency=1 self:_Animate(selected.Fade,Theme.Motion.Enter,{
+GroupTransparency=0})end end local rosterColors={Whitelist=Color3.fromRGB(101,
+203,145),Blacklist=Color3.fromRGB(237,114,114)}local rosterLabels={None=
+'\u{65e0}',Whitelist='\u{767d}\u{540d}\u{5355}',Blacklist=
+'\u{9ed1}\u{540d}\u{5355}',Online='\u{5728}\u{7ebf}',Offline='\u{79bb}\u{7ebf}',
+['No other players']='\u{6682}\u{65e0}\u{5176}\u{4ed6}\u{73a9}\u{5bb6}',Players=
+'\u{73a9}\u{5bb6}',['No matching players']=
 '\u{6ca1}\u{6709}\u{5339}\u{914d}\u{7684}\u{73a9}\u{5bb6}',[
 'Username, display name or UserID']=
 '\u{7528}\u{6237}\u{540d}\u{3001}\u{6635}\u{79f0}\u{6216} UserID'}local function 
